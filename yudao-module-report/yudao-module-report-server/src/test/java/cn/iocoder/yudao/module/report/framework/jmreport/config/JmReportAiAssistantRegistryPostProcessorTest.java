@@ -16,22 +16,22 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author 芋道源码
  */
-class JmReportAiAssistantRegistryPostProcessorTest {
+public class JmReportAiAssistantRegistryPostProcessorTest {
 
     /**
      * 积木自带 AI 助手实现的 Bean 名，见其 @Service 注解
      */
-    private static final String JIMU_BEAN_NAME = "jimuSpringAiAssistantServiceImpl";
+    private static final String JIMU_BEAN_NAME = "jimuAiAssistantServiceImpl";
 
     @Test
-    void testPostProcessBeanDefinitionRegistry_jimuAiUnavailable() {
+    public void testPostProcessBeanDefinitionRegistry_jimuAiUnavailable() {
         DefaultListableBeanFactory registry = scanJimuAiAssistantService();
 
         new JmReportAiAssistantRegistryPostProcessor(false).postProcessBeanDefinitionRegistry(registry);
 
         assertFalse(registry.containsBeanDefinition(JIMU_BEAN_NAME));
         assertTrue(registry.containsBeanDefinition(JmReportAiAssistantRegistryPostProcessor.DISABLED_BEAN_NAME));
-        IJimuAiAssistantService service = registry.getBean(IJimuAiAssistantService.class);
+        JmReportAiAssistantDisabledServiceImpl service = (JmReportAiAssistantDisabledServiceImpl) registry.getBean(IJimuAiAssistantService.class);
         assertInstanceOf(JmReportAiAssistantDisabledServiceImpl.class, service);
         assertFalse(service.isConfigured());
         assertThrows(JimuReportException.class, () -> service.callAi("system", "user"));
@@ -40,7 +40,7 @@ class JmReportAiAssistantRegistryPostProcessorTest {
     }
 
     @Test
-    void testPostProcessBeanDefinitionRegistry_jimuAiAvailable() {
+    public void testPostProcessBeanDefinitionRegistry_jimuAiAvailable() {
         DefaultListableBeanFactory registry = scanJimuAiAssistantService();
 
         new JmReportAiAssistantRegistryPostProcessor(true).postProcessBeanDefinitionRegistry(registry);
@@ -50,8 +50,8 @@ class JmReportAiAssistantRegistryPostProcessorTest {
     }
 
     @Test
-    void testIsJimuAiAvailable() {
-        // 测试 classpath 不含 Spring AI（积木依赖已排除 org.springframework.ai）
+    public void testIsJimuAiAvailable() {
+        // 测试 classpath 有 Spring AI 2.x 的 ChatClient，但不含 Spring AI 1.x 的 OpenAiApi（积木依赖已排除 org.springframework.ai）
         assertFalse(JmReportAiAssistantRegistryPostProcessor.isJimuAiAvailable(getClass().getClassLoader()));
     }
 

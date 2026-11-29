@@ -186,9 +186,9 @@ spring:
         - id: ai-admin-api # 路由的编号
           uri: grayLb://ai-server
           predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
-            - Path=/admin-api/ai/**
+            - Path=/admin-api/ai1/**
           filters:
-            - RewritePath=/admin-api/ai/v3/api-docs, /v3/api-docs # 配置，保证转发到 /v3/api-docs
+            - RewritePath=/admin-api/ai1/v3/api-docs, /v3/api-docs # 配置，保证转发到 /v3/api-docs
         - id: ai-mcp-server # 路由的编号（MCP Server）
           uri: grayLb://ai-server
           predicates: # 断言，作为路由的匹配条件，对应 RouteDefinition 数组
@@ -304,7 +304,7 @@ knife4j:
         url: /admin-api/crm/v3/api-docs
       - name: ai-server
         service-name: ai-server
-        url: /admin-api/ai/v3/api-docs
+        url: /admin-api/ai1/v3/api-docs
       - name: iot-server
         service-name: iot-server
         url: /admin-api/iot/v3/api-docs

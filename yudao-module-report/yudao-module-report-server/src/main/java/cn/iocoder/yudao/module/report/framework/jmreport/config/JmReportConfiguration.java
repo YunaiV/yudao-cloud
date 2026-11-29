@@ -28,19 +28,14 @@ public class JmReportConfiguration {
         return new JmReportTokenServiceImpl(oAuth2TokenApi, permissionApi, securityProperties);
     }
 
-    @Bean // 暂时注释：可以按需实现后打开
+    /**
+     * 积木仪表盘的外部数据服务（IOnlDragExternalService）：已注册，并用 @Primary 优先采用芋道的实现，
+     * 需要对接字典、日志等数据时在 {@link JmOnlDragExternalServiceImpl} 中扩展
+     */
+    @Bean
     @Primary
     public JmOnlDragExternalServiceImpl jmOnlDragExternalService2() {
         return new JmOnlDragExternalServiceImpl();
-    }
-
-    /**
-     * 积木内置 AI 依赖的 Spring AI 1.x 不可用时，把它的 AI 助手替换为未配置状态，避免启动失败
-     */
-    @Bean
-    public static JmReportAiAssistantRegistryPostProcessor jmReportAiAssistantRegistryPostProcessor() {
-        return new JmReportAiAssistantRegistryPostProcessor(
-                JmReportAiAssistantRegistryPostProcessor.isJimuAiAvailable(JmReportConfiguration.class.getClassLoader()));
     }
 
 }

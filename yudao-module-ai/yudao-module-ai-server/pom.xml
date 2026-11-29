@@ -141,7 +141,11 @@
             <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
         </dependency>
         <dependency>
-            <!-- 阿里百炼 DashScope 官方 SDK：万相 / HappyHorse 视频 -->
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <!-- 阿里百炼 DashScope 官方 SDK：通义 OCR、万相 / HappyHorse 视频 -->
             <groupId>com.alibaba</groupId>
             <artifactId>dashscope-sdk-java</artifactId>
             <exclusions>
@@ -157,13 +161,30 @@
             <groupId>com.volcengine</groupId>
             <artifactId>volcengine-java-sdk-ark-runtime</artifactId>
         </dependency>
+        <!-- OCR 文字识别：腾讯云、火山引擎官方 SDK（阿里百炼、硅基流动、百度走 HTTP，无需额外依赖） -->
         <dependency>
-            <!-- HTTP 客户端：语音的 RestClient 使用（JDK8 没有 java.net.http）；版本由 yudao-dependencies 管理 -->
-            <groupId>org.apache.httpcomponents.client5</groupId>
-            <artifactId>httpclient5</artifactId>
+            <!-- 腾讯云 OCR：GeneralAccurateOCR -->
+            <groupId>com.tencentcloudapi</groupId>
+            <artifactId>tencentcloud-sdk-java-ocr</artifactId>
         </dependency>
         <dependency>
-            <!-- 火山引擎视觉智能：即梦视频的 V4 签名（不是方舟 Ark runtime）；版本与 TinyFlow 已间接引入的一致 -->
+            <!-- 腾讯云 SDK 公共包：语音识别直接使用；与 ocr、tts 统一版本（含 TinyFlow 间接引入的同名构件） -->
+            <groupId>com.tencentcloudapi</groupId>
+            <artifactId>tencentcloud-sdk-java-common</artifactId>
+            <exclusions>
+                <!-- 保留统一管理的 logging-interceptor 及现有 commons-logging，避免 SDK 改写版本 -->
+                <exclusion>
+                    <groupId>com.squareup.okhttp3</groupId>
+                    <artifactId>logging-interceptor</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <!-- 火山引擎视觉智能：OCRNormal（不是方舟 Ark runtime）；版本与 TinyFlow 已间接引入的一致 -->
             <groupId>com.volcengine</groupId>
             <artifactId>volc-sdk-java</artifactId>
             <exclusions>
@@ -200,7 +221,6 @@
             <groupId>com.tencentcloudapi</groupId>
             <artifactId>tencentcloud-sdk-java-tts</artifactId>
         </dependency>
-
         <!-- 向量存储：https://db-engines.com/en/ranking/vector+dbms -->
         <dependency>
             <!-- Qdrant：https://qdrant.tech/ -->

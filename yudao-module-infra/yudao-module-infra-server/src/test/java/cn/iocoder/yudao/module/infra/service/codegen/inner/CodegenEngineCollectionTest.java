@@ -42,11 +42,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 
 import javax.sql.DataSource;
-import javax.tools.Diagnostic;
-import javax.tools.DiagnosticCollector;
-import javax.tools.JavaCompiler;
-import javax.tools.JavaFileObject;
-import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -59,6 +54,7 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -75,6 +71,7 @@ import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -147,7 +144,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 + "                .and(ObjectUtil.isNotEmpty(reqVO.getRefIds()), w -> w.isNull(InfraStudentDO::getRefIds)\n"
                 + "                        .or().not(jsonArrayContains(InfraStudentDO::getRefIds, reqVO.getRefIds())))\n"
                 + "                .orderByDesc(InfraStudentDO::getId));"), mapper);
-        assertTrue(mapper.contains("private static Consumer<LambdaQueryWrapper<InfraStudentDO>> jsonArrayContains("
+        assertTrue(mapper.contains("static Consumer<LambdaQueryWrapper<InfraStudentDO>> jsonArrayContains("
                 + "SFunction<InfraStudentDO, ?> column, Object value) {"));
         assertTrue(mapper.contains(".likeIfPresent(InfraStudentDO::getName, reqVO.getName())"));
         // 断言：H2 建表使用 varchar
@@ -373,6 +370,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     public void testExecute_runtime_h2(CodegenVOTypeEnum voType) throws Exception {
         // 准备参数
         codegenProperties.setVoType(voType.getType()).setImportEnable(true);
+        codegenEngine.setJakartaEnable(false);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = new CodegenTableDO().setId(1L).setScene(CodegenSceneEnum.ADMIN.getScene())
                 .setTableName("infra_codegen_collection").setTableComment("代码生成集合字段测试表")
@@ -416,9 +414,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     private void assertCrudAndQuery(BaseMapperX<Object> mapper, Class<?> doClass, Method selectPage,
                                     Class<?> pageReqVOClass, DataSource dataSource) throws Exception {
         // 新增
-        Object a = newDO(doClass, "a", List.of("1", "2"), List.of(1, 12), List.of(1L, BIG_LONG));
-        Object b = newDO(doClass, "b", List.of("2"), Collections.emptyList(), null);
-        Object c = newDO(doClass, "c", List.of("12"), null, List.of(2L));
+        Object a = newDO(doClass, "a", java.util.Arrays.asList("1", "2"), java.util.Arrays.asList(1, 12), java.util.Arrays.asList(1L, BIG_LONG));
+        Object b = newDO(doClass, "b", java.util.Arrays.asList("2"), Collections.emptyList(), null);
+        Object c = newDO(doClass, "c", java.util.Arrays.asList("12"), null, java.util.Arrays.asList(2L));
         mapper.insert(a);
         mapper.insert(b);
         mapper.insert(c);
@@ -432,21 +430,21 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertNull(selectRaw(dataSource, idB, "ref_ids"));
         // 断言：读取时转换为 List，元素类型正确，超过 JavaScript 安全整数的 Long 不丢失精度
         Object dbA = mapper.selectById(idA);
-        assertEquals(List.of("1", "2"), get(dbA, "tags"));
-        assertEquals(List.of(1, 12), get(dbA, "levels"));
-        assertEquals(List.of(1L, BIG_LONG), get(dbA, "refIds"));
+        assertEquals(java.util.Arrays.asList("1", "2"), get(dbA, "tags"));
+        assertEquals(java.util.Arrays.asList(1, 12), get(dbA, "levels"));
+        assertEquals(java.util.Arrays.asList(1L, BIG_LONG), get(dbA, "refIds"));
         assertEquals(Collections.emptyList(), get(mapper.selectById(idB), "levels"));
 
         // 断言：= 包含该元素，按元素边界匹配，"1" 不会匹配 "12"
-        assertEquals(Set.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "1"));
-        assertEquals(Set.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "2"));
-        assertEquals(Set.of("c"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "12"));
-        assertEquals(Set.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "levels", 12));
+        assertEquals(com.google.common.collect.ImmutableSet.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "1"));
+        assertEquals(com.google.common.collect.ImmutableSet.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "2"));
+        assertEquals(com.google.common.collect.ImmutableSet.of("c"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "12"));
+        assertEquals(com.google.common.collect.ImmutableSet.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "levels", 12));
         // 断言：!= 为空，或不包含该元素
-        assertEquals(Set.of("b", "c"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", BIG_LONG));
-        assertEquals(Set.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", 2L));
+        assertEquals(com.google.common.collect.ImmutableSet.of("b", "c"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", BIG_LONG));
+        assertEquals(com.google.common.collect.ImmutableSet.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", 2L));
         // 断言：未传筛选值时不过滤
-        assertEquals(Set.of("a", "b", "c"), selectNames(mapper, selectPage, pageReqVOClass, null, null));
+        assertEquals(com.google.common.collect.ImmutableSet.of("a", "b", "c"), selectNames(mapper, selectPage, pageReqVOClass, null, null));
 
         // 更新：清空为 []；null 不覆盖（MyBatis Plus 默认 NOT_NULL 更新策略）
         Object updateA = newInstance(doClass);
@@ -463,10 +461,10 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     private static void assertSaveReqVOJson(Class<?> saveReqVOClass) throws Exception {
         Object reqVO = JsonUtils.parseObject("{\"name\":\"a\",\"tags\":[\"1\"],\"levels\":[1,2],\"refIds\":[\""
                 + BIG_LONG + "\",3]}", saveReqVOClass);
-        assertEquals(List.of("1"), get(reqVO, "tags"));
-        assertEquals(List.of(1, 2), get(reqVO, "levels"));
-        assertEquals(List.of(BIG_LONG, 3L), get(reqVO, "refIds"));
-        assertNotNull(saveReqVOClass.getDeclaredField("tags").getAnnotation(jakarta.validation.constraints.NotEmpty.class));
+        assertEquals(java.util.Arrays.asList("1"), get(reqVO, "tags"));
+        assertEquals(java.util.Arrays.asList(1, 2), get(reqVO, "levels"));
+        assertEquals(java.util.Arrays.asList(BIG_LONG, 3L), get(reqVO, "refIds"));
+        assertNotNull(saveReqVOClass.getDeclaredField("tags").getAnnotation(javax.validation.constraints.NotEmpty.class));
     }
 
     /**
@@ -479,23 +477,23 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         // 导入：写入真实的 Excel 文件后，按照项目的导入方式读取
         Object row = newInstance(importExcelVOClass);
         set(row, "name", "a");
-        set(row, "tags", List.of("1", "2"));
-        set(row, "levels", List.of(2));
-        set(row, "refIds", List.of(1L, BIG_LONG));
-        byte[] excel = writeExcel(importExcelVOClass, List.of(row));
+        set(row, "tags", java.util.Arrays.asList("1", "2"));
+        set(row, "levels", java.util.Arrays.asList(2));
+        set(row, "refIds", java.util.Arrays.asList(1L, BIG_LONG));
+        byte[] excel = writeExcel(importExcelVOClass, java.util.Arrays.asList(row));
         assertEquals("男、女", readExcelRows(excel).get(0).get("标签"));
         List<?> list = ExcelUtils.read(new MockMultipartFile("file", "import.xlsx", null, excel), importExcelVOClass);
         assertEquals(1, list.size());
-        assertEquals(List.of("1", "2"), get(list.get(0), "tags"));
-        assertEquals(List.of(2), get(list.get(0), "levels"));
-        assertEquals(List.of(1L, BIG_LONG), get(list.get(0), "refIds"));
+        assertEquals(java.util.Arrays.asList("1", "2"), get(list.get(0), "tags"));
+        assertEquals(java.util.Arrays.asList(2), get(list.get(0), "levels"));
+        assertEquals(java.util.Arrays.asList(1L, BIG_LONG), get(list.get(0), "refIds"));
 
         // 导出
         Object export = newInstance(exportClass);
         set(export, "name", "a");
-        set(export, "refIds", List.of(BIG_LONG));
-        set(export, "scores", List.of(1L, BIG_LONG));
-        Map<String, String> exportRow = readExcelRows(writeExcel(exportClass, List.of(export))).get(0);
+        set(export, "refIds", java.util.Arrays.asList(BIG_LONG));
+        set(export, "scores", java.util.Arrays.asList(1L, BIG_LONG));
+        Map<String, String> exportRow = readExcelRows(writeExcel(exportClass, java.util.Arrays.asList(export))).get(0);
         assertEquals("大号", exportRow.get("关联编号"));
         assertEquals("[1,\"" + BIG_LONG + "\"]", exportRow.get("分数"));
     }
@@ -533,7 +531,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         columns.add(buildScalarColumn("name", "name", "String", "input", "名字")
                 .setNullable(false).setCreateOperation(true).setUpdateOperation(true)
                 .setListOperation(true).setListOperationCondition("LIKE").setListOperationResult(true));
-        columns.addAll(buildCollectionColumns(List.of()));
+        columns.addAll(buildCollectionColumns(java.util.Arrays.asList()));
         // BaseDO 的字段：不会生成到 DO 中，但需要生成到 H2 建表语句中
         columns.add(buildScalarColumn("creator", "creator", "String", "input", "创建者"));
         columns.add(buildScalarColumn("create_time", "createTime", "LocalDateTime", "datetime", "创建时间")
@@ -575,34 +573,42 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
     }
 
-    private Path compile(Map<String, String> sources) throws IOException {
-        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-        assertNotNull(compiler, "需要使用 JDK（而不是 JRE）运行该单测");
+    private Path compile(Map<String, String> sources) throws IOException, InterruptedException {
+        assertNotNull(ToolProvider.getSystemJavaCompiler(), "需要使用 JDK（而不是 JRE）运行该单测");
         Path sourceDir = Files.createDirectories(tempDir.resolve("src"));
         Path classesDir = Files.createDirectories(tempDir.resolve("classes"));
         // 与项目根目录的 lombok.config 保持一致
-        Files.writeString(sourceDir.resolve("lombok.config"), "config.stopBubbling = true\n"
-                + "lombok.tostring.callsuper=CALL\nlombok.equalsandhashcode.callsuper=CALL\nlombok.accessors.chain=true\n",
-                StandardCharsets.UTF_8);
+        Files.write(sourceDir.resolve("lombok.config"), ("config.stopBubbling = true\n"
+                + "lombok.tostring.callsuper=CALL\nlombok.equalsandhashcode.callsuper=CALL\nlombok.accessors.chain=true\n").getBytes(StandardCharsets.UTF_8));
         List<File> files = new ArrayList<>();
         for (Map.Entry<String, String> entry : sources.entrySet()) {
             Path file = sourceDir.resolve(StrUtil.subAfter(entry.getKey(), JAVA_SOURCE_ROOT, false));
             Files.createDirectories(file.getParent());
-            Files.writeString(file, entry.getValue(), StandardCharsets.UTF_8);
+            Files.write(file, entry.getValue().getBytes(StandardCharsets.UTF_8));
             files.add(file.toFile());
         }
         String classpath = resolveClasspath();
-        DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
-        try (StandardJavaFileManager fileManager = compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8)) {
-            List<String> options = Arrays.asList("-encoding", "UTF-8", "-nowarn", "-parameters",
-                    "-classpath", classpath, "-processorpath", classpath,
-                    "-processor", "lombok.launch.AnnotationProcessorHider$AnnotationProcessor",
-                    "-d", classesDir.toString());
-            Boolean success = compiler.getTask(null, fileManager, diagnostics, options, null,
-                    fileManager.getJavaFileObjectsFromFiles(files)).call();
-            assertTrue(Boolean.TRUE.equals(success), () -> "生成代码编译失败：\n" + diagnostics.getDiagnostics().stream()
-                    .filter(diagnostic -> diagnostic.getKind() == Diagnostic.Kind.ERROR)
-                    .map(Object::toString).collect(Collectors.joining("\n")));
+        // JDK 8 的进程内编译器会隔离 tools.jar，导致 Lombok 找不到 javac 类型。
+        Path javaHome = Paths.get(System.getProperty("java.home"));
+        String compilerName = File.separatorChar == '/' ? "javac" : "javac.exe";
+        Path javac = javaHome.resolve("bin").resolve(compilerName);
+        if (!Files.isRegularFile(javac)) {
+            javac = javaHome.getParent().resolve("bin").resolve(compilerName);
+        }
+        List<String> command = new ArrayList<>(Arrays.asList(javac.toString(), "-encoding", "UTF-8", "-nowarn", "-parameters",
+                "-classpath", classpath, "-processorpath", classpath,
+                "-processor", "lombok.launch.AnnotationProcessorHider$AnnotationProcessor",
+                "-d", classesDir.toString()));
+        files.forEach(file -> command.add(file.getPath()));
+        Path log = tempDir.resolve("javac.log");
+        Process compiler = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        try {
+            assertTrue(compiler.waitFor(30, TimeUnit.SECONDS), "编译生成代码超时");
+            assertEquals(0, compiler.exitValue(), new String(Files.readAllBytes(log), StandardCharsets.UTF_8));
+        } finally {
+            if (compiler.isAlive()) {
+                compiler.destroyForcibly();
+            }
         }
         return classesDir;
     }
@@ -680,7 +686,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         Field field = DictFrameworkUtils.class.getDeclaredField("dictDataApi");
         field.setAccessible(true);
         DictDataCommonApi oldDictDataApi = (DictDataCommonApi) field.get(null);
-        List<DictDataRespDTO> dictDatas = List.of(
+        List<DictDataRespDTO> dictDatas = java.util.Arrays.asList(
                 new DictDataRespDTO().setDictType("system_user_sex").setValue("1").setLabel("男").setStatus(0),
                 new DictDataRespDTO().setDictType("system_user_sex").setValue("2").setLabel("女").setStatus(0),
                 new DictDataRespDTO().setDictType("system_user_sex").setValue(String.valueOf(BIG_LONG)).setLabel("大号").setStatus(0));
@@ -830,7 +836,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
         teacherColumns.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等级", false));
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
-                List.of(contact, teacher), List.of(contactColumns, teacherColumns));
+                java.util.Arrays.asList(contact, teacher), java.util.Arrays.asList(contactColumns, teacherColumns));
         assertNoUnresolvedReference(result);
         return result;
     }
@@ -875,7 +881,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
      */
     private void exportResult(Map<String, String> result, String name) {
         String outputPath = System.getProperty("codegen.collectionOutput");
-        if (outputPath != null && !outputPath.isBlank()) {
+        if (outputPath != null && !cn.hutool.core.util.StrUtil.isBlank(outputPath)) {
             writeResult(result, outputPath + "/" + name);
         }
     }

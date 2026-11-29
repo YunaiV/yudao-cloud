@@ -85,4 +85,9 @@ public interface FileApi {
         return result != null && result.isSuccess() ? result.getData() : url;
     }
 
+    @GetMapping(PREFIX + "/registered-file-content")
+    @Operation(summary = "按登记地址读取文件内容")
+    CommonResult<byte[]> getRegisteredFileContent(@RequestParam("url") String url,
+                                                 @RequestParam("maxBytes") long maxBytes);
+
 }

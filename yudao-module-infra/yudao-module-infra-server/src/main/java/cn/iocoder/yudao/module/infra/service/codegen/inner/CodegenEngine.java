@@ -304,7 +304,7 @@ public class CodegenEngine {
     /**
      * 是否使用 jakarta 包，用于解决 Spring Boot 2.X 和 3.X 的兼容性问题
      *
-     * true  - 使用 jakarta.validation.constraints.*
+     * true  - 使用 javax.validation.constraints.*
      * false - 使用 javax.validation.constraints.*
      */
     @Setter // 允许设置的原因，是因为单测需要手动改变
@@ -334,8 +334,8 @@ public class CodegenEngine {
         config.setResourceMode(TemplateConfig.ResourceMode.CLASSPATH);
         this.templateEngine = new VelocityEngine(config);
         // 设置 javaxEnable，按照是否使用 JDK17 来判断
-        this.jakartaEnable = SystemUtil.getJavaInfo().isJavaVersionAtLeast(1700) // 17.00 * 100
-                && ClassUtils.isPresent("jakarta.annotation.Resource", ClassUtils.getDefaultClassLoader());
+        this.jakartaEnable = SystemUtil.getJavaInfo().getVersionFloat() >= 17
+                && ClassUtils.isPresent("javax.annotation.Resource", ClassUtils.getDefaultClassLoader());
         // 设置 cloudEnable，按照是否使用 Spring Cloud 来判断
         this.cloudEnable = ClassUtils.isPresent("cn.iocoder.yudao.module.infra.framework.rpc.config.RpcConfiguration",
                 ClassUtils.getDefaultClassLoader());

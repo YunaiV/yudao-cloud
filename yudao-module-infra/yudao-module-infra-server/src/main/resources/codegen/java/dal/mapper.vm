@@ -102,7 +102,7 @@ public interface ${table.className}Mapper extends BaseMapperX<${table.className}
      *
      * 集合字段通过 JacksonTypeHandler 存储为 JSON 数组字符串，例如说 ["a","b"]、[1,2]，所以按照元素的边界匹配
      */
-    private static Consumer<LambdaQueryWrapper<${table.className}DO>> jsonArrayContains(SFunction<${table.className}DO, ?> column, Object value) {
+    static Consumer<LambdaQueryWrapper<${table.className}DO>> jsonArrayContains(SFunction<${table.className}DO, ?> column, Object value) {
         String json = JsonUtils.toJsonString(value);
         return w -> w.eq(column, "[" + json + "]")
                 .or().likeRight(column, "[" + json + ",")

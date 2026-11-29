@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.ai1.service.agent;
 
 import cn.iocoder.yudao.framework.common.biz.system.permission.PermissionCommonApi;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
 import cn.iocoder.yudao.module.ai1.controller.admin.agent.vo.AiAgentDraftGenerateReqVO;
 import cn.iocoder.yudao.module.ai1.controller.admin.agent.vo.AiAgentDraftRespVO;
@@ -94,6 +95,7 @@ public class AiAgentServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testValidateAgentUsable_privateOther() {
+        when(permissionApi.hasAnyPermissions(OTHER_ID, AiPermissionConstants.AGENT_UPDATE)).thenReturn(CommonResult.success(false));
         AiAgentDO agent = insertAgent(OWNER_ID, false, CommonStatusEnum.ENABLE.getStatus());
         assertServiceException(() -> agentService.validateAgentUsable(agent.getId(), OTHER_ID),
                 AGENT_NOT_ACCESSIBLE, agent.getName());
@@ -101,6 +103,7 @@ public class AiAgentServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testValidateAgentUsable_privateOthersForManager() {
+        when(permissionApi.hasAnyPermissions(OTHER_ID, AiPermissionConstants.AGENT_UPDATE)).thenReturn(CommonResult.success(false));
         // 他人创建、未公开的 Agent：其他普通用户不可用，Agent 管理员可用（按 ai1:agent:update 权限）
         AiAgentDO agent = insertAgent(OWNER_ID, false, CommonStatusEnum.ENABLE.getStatus());
         mockManager(MANAGER_ID);
@@ -125,6 +128,7 @@ public class AiAgentServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testIsAgentVisible() {
+        when(permissionApi.hasAnyPermissions(OTHER_ID, AiPermissionConstants.AGENT_UPDATE)).thenReturn(CommonResult.success(false));
         AiAgentDO privateAgent = insertAgent(OWNER_ID, false, CommonStatusEnum.ENABLE.getStatus());
         mockManager(MANAGER_ID);
 
@@ -539,7 +543,7 @@ public class AiAgentServiceImplTest extends BaseDbUnitTest {
     // ========== 工具方法 ==========
 
     private void mockManager(Long userId) {
-        when(permissionApi.hasAnyPermissions(eq(userId), eq(AiPermissionConstants.AGENT_UPDATE))).thenReturn(cn.iocoder.yudao.framework.common.pojo.CommonResult.success(true));
+        when(permissionApi.hasAnyPermissions(eq(userId), eq(AiPermissionConstants.AGENT_UPDATE))).thenReturn(CommonResult.success(true));
     }
 
     private AiAgentDO insertAgent(Long userId, boolean publicStatus, Integer status) {

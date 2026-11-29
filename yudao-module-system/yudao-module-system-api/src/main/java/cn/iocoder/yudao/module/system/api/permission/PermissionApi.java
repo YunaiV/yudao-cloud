@@ -24,4 +24,8 @@ public interface PermissionApi extends PermissionCommonApi {
     @Parameter(name = "roleIds", description = "角色编号集合", example = "1,2", required = true)
     CommonResult<Set<Long>> getUserRoleIdListByRoleIds(@RequestParam("roleIds") Collection<Long> roleIds);
 
+    @GetMapping(PREFIX + "/enabled-user-role-code-list")
+    @Operation(summary = "获得用户开启的角色标识集合")
+    CommonResult<Set<String>> getEnabledUserRoleCodeList(@RequestParam("userId") Long userId);
+
 }

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.system.api.permission;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.biz.system.permission.dto.DeptDataPermissionRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.permission.RoleDO;
 import cn.iocoder.yudao.module.system.service.permission.PermissionService;
 import org.springframework.context.annotation.Primary;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,7 @@ import java.util.Collection;
 import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
 @RestController // 提供 RESTful API 接口，给 Feign 调用
 @Validated
@@ -24,6 +26,11 @@ public class PermissionApiImpl implements PermissionApi {
     @Override
     public CommonResult<Set<Long>> getUserRoleIdListByRoleIds(Collection<Long> roleIds) {
         return success(permissionService.getUserRoleIdListByRoleId(roleIds));
+    }
+
+    @Override
+    public CommonResult<Set<String>> getEnabledUserRoleCodeList(Long userId) {
+        return success(convertSet(permissionService.getEnableUserRoleListByUserIdFromCache(userId), RoleDO::getCode));
     }
 
     @Override

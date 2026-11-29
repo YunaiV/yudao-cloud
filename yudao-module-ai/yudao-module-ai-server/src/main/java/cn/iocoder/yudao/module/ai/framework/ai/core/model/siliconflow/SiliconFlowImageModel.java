@@ -47,30 +47,30 @@ import java.util.stream.Collectors;
  */
 public class SiliconFlowImageModel implements ImageModel {
 
-    private static final Logger logger = LoggerFactory.getLogger(SiliconFlowImageModel.class);
+	private static final Logger logger = LoggerFactory.getLogger(SiliconFlowImageModel.class);
 
-    private static final ImageModelObservationConvention DEFAULT_OBSERVATION_CONVENTION = new DefaultImageModelObservationConvention();
+	private static final ImageModelObservationConvention DEFAULT_OBSERVATION_CONVENTION = new DefaultImageModelObservationConvention();
 
-    private final SiliconFlowImageOptions defaultOptions;
+	private final SiliconFlowImageOptions defaultOptions;
 
-    private final RetryTemplate retryTemplate;
+	private final RetryTemplate retryTemplate;
 
-    private final SiliconFlowImageApi siliconFlowImageApi;
+	private final SiliconFlowImageApi siliconFlowImageApi;
 
-    private final ObservationRegistry observationRegistry;
+	private final ObservationRegistry observationRegistry;
 
     @Setter
-    private ImageModelObservationConvention observationConvention = DEFAULT_OBSERVATION_CONVENTION;
+	private ImageModelObservationConvention observationConvention = DEFAULT_OBSERVATION_CONVENTION;
 
-    public SiliconFlowImageModel(SiliconFlowImageApi siliconFlowImageApi) {
-        this(siliconFlowImageApi, SiliconFlowImageOptions.builder().build(), RetryUtils.DEFAULT_RETRY_TEMPLATE);
-    }
+	public SiliconFlowImageModel(SiliconFlowImageApi siliconFlowImageApi) {
+		this(siliconFlowImageApi, SiliconFlowImageOptions.builder().build(), RetryUtils.DEFAULT_RETRY_TEMPLATE);
+	}
 
-    public SiliconFlowImageModel(SiliconFlowImageApi siliconFlowImageApi, SiliconFlowImageOptions options, RetryTemplate retryTemplate) {
-        this(siliconFlowImageApi, options, retryTemplate, ObservationRegistry.NOOP);
-    }
+	public SiliconFlowImageModel(SiliconFlowImageApi siliconFlowImageApi, SiliconFlowImageOptions options, RetryTemplate retryTemplate) {
+		this(siliconFlowImageApi, options, retryTemplate, ObservationRegistry.NOOP);
+	}
 
-    public SiliconFlowImageModel(SiliconFlowImageApi siliconFlowImageApi, SiliconFlowImageOptions options, RetryTemplate retryTemplate,
+	public SiliconFlowImageModel(SiliconFlowImageApi siliconFlowImageApi, SiliconFlowImageOptions options, RetryTemplate retryTemplate,
                                  ObservationRegistry observationRegistry) {
 		Assert.notNull(siliconFlowImageApi, "SiliconFlowImageApi must not be null");
 		Assert.notNull(options, "options must not be null");
@@ -100,17 +100,17 @@ public class SiliconFlowImageModel implements ImageModel {
 				ResponseEntity<SiliconFlowImageApi.SiliconFlowImageResponse> imageResponseEntity = this.retryTemplate
 					.execute(ctx -> this.siliconFlowImageApi.createImage(imageRequest));
 
-                    ImageResponse imageResponse = convertResponse(imageResponseEntity, imageRequest);
+				ImageResponse imageResponse = convertResponse(imageResponseEntity, imageRequest);
 
-                    observationContext.setResponse(imageResponse);
+				observationContext.setResponse(imageResponse);
 
-                    return imageResponse;
-                });
-    }
+				return imageResponse;
+			});
+	}
 
-    private SiliconFlowImageApi.SiliconflowImageRequest createRequest(ImagePrompt imagePrompt,
+	private SiliconFlowImageApi.SiliconflowImageRequest createRequest(ImagePrompt imagePrompt,
                                                                       SiliconFlowImageOptions requestImageOptions) {
-        String instructions = imagePrompt.getInstructions().get(0).getText();
+		String instructions = imagePrompt.getInstructions().get(0).getText();
 
 		// 未设置的选项保持 null，不发送；模型未设置时，使用默认模型
 		return new SiliconFlowImageApi.SiliconflowImageRequest(instructions,

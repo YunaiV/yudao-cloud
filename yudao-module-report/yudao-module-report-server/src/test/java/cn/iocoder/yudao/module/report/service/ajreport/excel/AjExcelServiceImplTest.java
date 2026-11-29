@@ -2128,6 +2128,8 @@ public class AjExcelServiceImplTest extends BaseDbUnitTest {
                 // 断言：对照，同一线程的后台取数仍带着登录身份，说明上面不是因为线程里没有登录用户
                 Map<String, Object> contextData = new HashMap<>();
                 contextData.put("yr", "2025");
+                when(adminUserApi.getUser(101L)).thenReturn(success(null));
+                when(permissionApi.getEnabledUserRoleCodeList(101L)).thenReturn(success(Collections.emptySet()));
                 assertEquals(101L, dataSetService.getDataSetDataPage("sales_login", contextData).getList().get(0).getLongValue("name"));
             } finally {
                 SecurityContextHolder.clearContext();

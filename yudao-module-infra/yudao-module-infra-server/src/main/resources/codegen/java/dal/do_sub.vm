@@ -1,6 +1,6 @@
 #set ($subTable = $subTables.get($subIndex))##当前表
 #set ($subColumns = $subColumnsList.get($subIndex))##当前字段数组
-package ${basePackage}.module.${subTable.moduleName}.dal.dataobject.${subTable.businessName};
+package ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName};
 
 import lombok.*;
 import java.util.*;
@@ -70,7 +70,7 @@ public class ${subTable.className}DO extends BaseDO {
 #end
 ## 2. 处理字段定义
 #if ($codegenHelper.isCollection($column))## 集合字段：JSON 数组存储
-    @TableField(typeHandler = JacksonTypeHandler.class)
+    @TableField(typeHandler = Jackson3TypeHandler.class)
 #end
     private ${codegenHelper.getJavaType($column)} ${column.javaField};
 #end

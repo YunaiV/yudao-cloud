@@ -23,11 +23,11 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.module.SimpleModule;
 import org.apache.fesod.sheet.FesodSheet;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.apache.ibatis.mapping.Environment;
@@ -82,7 +82,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link CodegenEngine} 的集合（多选 checkbox）字段测试
  *
- * 集合字段使用 JSON 数组存储：javaType 保留元素类型，生成 List&lt;T&gt;，通过 JacksonTypeHandler 转换。包括：
+ * 集合字段使用 JSON 数组存储：javaType 保留元素类型，生成 List&lt;T&gt;，通过 Jackson3TypeHandler 转换。包括：
  * 1. 后端、前端：断言生成的代码
  * 2. 运行时：将真实生成的 DO、Mapper、VO 代码动态编译，基于 H2 + MyBatis Plus 验证 JSON 数组的保存、读取、更新、查询，
  * 以及基于真实 Excel 文件的导入、导出
@@ -115,11 +115,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_vo");
 
-        // 断言：DO 开启 autoResultMap，集合字段使用 JacksonTypeHandler + List<T>
+        // 断言：DO 开启 autoResultMap，集合字段使用 Jackson3TypeHandler + List<T>
         String doContent = findFile(result, "/InfraStudentDO.java");
-        assertTrue(doContent.contains("import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;"));
+        assertTrue(doContent.contains("import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;"));
         assertTrue(doContent.contains("@TableName(value = \"infra_student\", autoResultMap = true)"));
-        assertTrue(doContent.contains("@TableField(typeHandler = JacksonTypeHandler.class)\n    private List<String> tags;"));
+        assertTrue(doContent.contains("@TableField(typeHandler = Jackson3TypeHandler.class)\n    private List<String> tags;"));
         assertTrue(doContent.contains("private List<Integer> levels;"));
         assertTrue(doContent.contains("private List<Long> refIds;"));
         assertTrue(doContent.contains("private List<Long> scores;"));
@@ -174,10 +174,10 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         String doContent = findFile(result, "/InfraStudentDO.java");
         assertTrue(doContent.contains("@ExcelProperty(value = \"标签\", converter = MultiDictConvert.class)\n"
                 + "    @DictFormat(\"system_user_sex\") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中\n"
-                + "    @TableField(typeHandler = JacksonTypeHandler.class)\n"
+                + "    @TableField(typeHandler = Jackson3TypeHandler.class)\n"
                 + "    private List<String> tags;"));
         assertTrue(doContent.contains("@ExcelProperty(value = \"分数\", converter = JsonConvert.class)\n"
-                + "    @TableField(typeHandler = JacksonTypeHandler.class)\n"
+                + "    @TableField(typeHandler = Jackson3TypeHandler.class)\n"
                 + "    private List<Long> scores;"));
     }
 
@@ -213,14 +213,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         // 断言：主表、子表分别判断 autoResultMap
         String studentDO = findFile(result, "/InfraStudentDO.java");
         assertTrue(studentDO.contains("@TableName(\"infra_student\")"));
-        assertFalse(studentDO.contains("JacksonTypeHandler"));
+        assertFalse(studentDO.contains("Jackson3TypeHandler"));
         String contactDO = findFile(result, "/InfraStudentContactDO.java");
         assertTrue(contactDO.contains("@TableName(value = \"infra_student_contact\", autoResultMap = true)"));
-        assertTrue(contactDO.contains("@TableField(typeHandler = JacksonTypeHandler.class)\n    private List<String> tags;"));
-        assertTrue(contactDO.contains("@TableField(typeHandler = JacksonTypeHandler.class)\n    private List<Long> refIds;"));
+        assertTrue(contactDO.contains("@TableField(typeHandler = Jackson3TypeHandler.class)\n    private List<String> tags;"));
+        assertTrue(contactDO.contains("@TableField(typeHandler = Jackson3TypeHandler.class)\n    private List<Long> refIds;"));
         String teacherDO = findFile(result, "/InfraStudentTeacherDO.java");
         assertTrue(teacherDO.contains("@TableName(value = \"infra_student_teacher\", autoResultMap = true)"));
-        assertTrue(teacherDO.contains("@TableField(typeHandler = JacksonTypeHandler.class)\n    private List<Integer> levels;"));
+        assertTrue(teacherDO.contains("@TableField(typeHandler = Jackson3TypeHandler.class)\n    private List<Integer> levels;"));
     }
 
     // ==================== 前端 ====================
@@ -651,24 +651,24 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     /**
      * 使用编译后的类执行回调：模拟 YudaoJacksonAutoConfiguration + YudaoMybatisAutoConfiguration，
-     * Long 超过安全范围时序列化为字符串；执行结束后，还原 JsonUtils、JacksonTypeHandler 的 ObjectMapper
+     * Long 超过安全范围时序列化为字符串；执行结束后，还原 JsonUtils、Jackson3TypeHandler 的 ObjectMapper
      */
     private static void runWithClassLoader(Path classesDir, RuntimeCallback callback) throws Exception {
         ObjectMapper oldJsonUtilsMapper = JsonUtils.getObjectMapper();
-        ObjectMapper oldTypeHandlerMapper = JacksonTypeHandler.getObjectMapper();
+        ObjectMapper oldTypeHandlerMapper = Jackson3TypeHandler.getObjectMapper();
         ClassLoader oldContextClassLoader = Thread.currentThread().getContextClassLoader();
         try (URLClassLoader classLoader = new URLClassLoader(new URL[]{classesDir.toUri().toURL()},
                 CodegenEngineCollectionTest.class.getClassLoader())) {
             Thread.currentThread().setContextClassLoader(classLoader);
-            ObjectMapper objectMapper = oldJsonUtilsMapper.copy().registerModule(new SimpleModule()
+            ObjectMapper objectMapper = oldJsonUtilsMapper.rebuild().addModule(new SimpleModule()
                     .addSerializer(Long.class, NumberSerializer.INSTANCE)
-                    .addSerializer(Long.TYPE, NumberSerializer.INSTANCE));
+                    .addSerializer(Long.TYPE, NumberSerializer.INSTANCE)).build();
             JsonUtils.init(objectMapper);
-            JacksonTypeHandler.setObjectMapper(objectMapper);
+            Jackson3TypeHandler.setObjectMapper(objectMapper);
             callback.run(classLoader);
         } finally {
             JsonUtils.init(oldJsonUtilsMapper);
-            JacksonTypeHandler.setObjectMapper(oldTypeHandlerMapper);
+            Jackson3TypeHandler.setObjectMapper(oldTypeHandlerMapper);
             Thread.currentThread().setContextClassLoader(oldContextClassLoader);
         }
     }

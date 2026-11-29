@@ -35,7 +35,7 @@ import cn.iocoder.yudao.module.infra.enums.codegen.CodegenTemplateTypeEnum;
 import cn.iocoder.yudao.module.infra.enums.codegen.CodegenVOTypeEnum;
 import cn.iocoder.yudao.module.infra.framework.codegen.config.CodegenProperties;
 import com.baomidou.mybatisplus.annotation.DbType;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Maps;
@@ -376,7 +376,7 @@ public class CodegenEngine {
         globalBindingMap.put("CollectionUtilsClassName", CollectionUtils.class.getName());
         // 模板 Helper：集合（多选）字段等通用逻辑
         globalBindingMap.put("codegenHelper", new CodegenHelper());
-        globalBindingMap.put("JacksonTypeHandlerClassName", JacksonTypeHandler.class.getName());
+        globalBindingMap.put("JacksonTypeHandlerClassName", Jackson3TypeHandler.class.getName());
         globalBindingMap.put("JsonUtilsClassName", JsonUtils.class.getName());
     }
 

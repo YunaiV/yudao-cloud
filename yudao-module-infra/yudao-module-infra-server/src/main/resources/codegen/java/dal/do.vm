@@ -90,7 +90,7 @@ public class ${table.className}DO extends BaseDO {
 #end
 ## 3. 处理字段定义
 #if ($codegenHelper.isCollection($column))## 集合字段：JSON 数组存储
-    @TableField(typeHandler = JacksonTypeHandler.class)
+    @TableField(typeHandler = Jackson3TypeHandler.class)
 #end
     private ${codegenHelper.getJavaType($column)} ${column.javaField};
 #end

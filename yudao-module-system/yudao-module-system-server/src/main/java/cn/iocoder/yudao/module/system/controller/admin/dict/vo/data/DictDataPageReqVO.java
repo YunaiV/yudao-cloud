@@ -6,11 +6,9 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 @Schema(description = "管理后台 - 字典类型分页列表 Request VO")
 @Data
-@EqualsAndHashCode(callSuper = true)
 public class DictDataPageReqVO extends PageParam {
 
     @Schema(description = "字典标签", example = "芋道")

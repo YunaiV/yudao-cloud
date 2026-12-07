@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.report.framework.ajreport.core.util;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import lombok.extern.slf4j.Slf4j;
 
@@ -50,7 +51,7 @@ public final class AjDashboardImageUtils {
         if (StrUtil.isBlank(url)) {
             return null;
         }
-        String result = StrUtil.subBefore(StrUtil.subBefore(url.trim(), '?', false), '#', false);
+        String result = HttpUtils.removeUrlPathQueryAndFragment(url.trim());
         return result.isEmpty() || result.length() > MAX_URL_LENGTH ? null : result;
     }
 

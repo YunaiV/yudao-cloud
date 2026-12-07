@@ -143,4 +143,13 @@ public class NumberUtils {
                 .doubleValue();
     }
 
+    public static Long getIntegerBound(BigDecimal value, boolean lower, long minValue, long maxValue) {
+        BigDecimal min = BigDecimal.valueOf(minValue);
+        BigDecimal max = BigDecimal.valueOf(maxValue);
+        if (lower ? NumberUtil.isGreater(value, max) : NumberUtil.isLess(value, min)) {
+            return null;
+        }
+        return value.max(min).min(max).longValue();
+    }
+
 }

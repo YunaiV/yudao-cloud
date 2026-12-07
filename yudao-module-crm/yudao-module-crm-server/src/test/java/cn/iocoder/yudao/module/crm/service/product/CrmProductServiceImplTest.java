@@ -14,6 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.Mockito.lenient;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -53,9 +56,14 @@ public class CrmProductServiceImplTest extends BaseMockitoUnitTest {
         LogRecordContext.clear();
     }
 
+    @BeforeEach
+    void mockFeignValidation() {
+        lenient().when(adminUserApi.validateUserList(anyCollection())).thenReturn(success(true));
+    }
+
     @Test
     public void testDeleteProduct_success() {
-        // mock 数据
+        // mock 方法（产品记录）
         CrmProductDO product = new CrmProductDO().setId(1L).setName("芋道产品");
         when(productMapper.selectById(1L)).thenReturn(product);
         // mock 方法（未被合同、商机引用）
@@ -83,7 +91,7 @@ public class CrmProductServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDeleteProduct_contractExists() {
-        // mock 数据
+        // mock 方法（产品记录）
         when(productMapper.selectById(1L)).thenReturn(new CrmProductDO().setId(1L).setName("芋道产品"));
         // mock 方法（被合同引用）
         when(contractService.getContractProductCountByProductId(1L)).thenReturn(1L);
@@ -97,7 +105,7 @@ public class CrmProductServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDeleteProduct_businessExists() {
-        // mock 数据
+        // mock 方法（产品记录）
         when(productMapper.selectById(1L)).thenReturn(new CrmProductDO().setId(1L).setName("芋道产品"));
         // mock 方法（被商机引用）
         when(contractService.getContractProductCountByProductId(1L)).thenReturn(0L);

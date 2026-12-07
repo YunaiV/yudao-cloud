@@ -28,7 +28,7 @@ public class MesWmStockTakingPlanParamServiceImpl implements MesWmStockTakingPla
     @Resource
     private MesWmStockTakingPlanParamMapper stockTakingPlanParamMapper;
     @Resource
-    @Lazy
+    @Lazy // 延迟加载，避免循环依赖
     private MesWmStockTakingPlanService stockTakingPlanService;
 
     @Override

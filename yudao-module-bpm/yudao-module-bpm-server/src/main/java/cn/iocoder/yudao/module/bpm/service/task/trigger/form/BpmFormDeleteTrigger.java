@@ -6,7 +6,8 @@ import cn.iocoder.yudao.module.bpm.controller.admin.definition.vo.model.simple.B
 import cn.iocoder.yudao.module.bpm.enums.definition.BpmTriggerTypeEnum;
 import cn.iocoder.yudao.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import cn.iocoder.yudao.module.bpm.framework.flowable.core.util.SimpleModelUtils;
-import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceService;
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceUpdateService;
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceQueryService;
 import cn.iocoder.yudao.module.bpm.service.task.trigger.BpmTrigger;
 import tools.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
@@ -28,7 +29,10 @@ import java.util.Set;
 public class BpmFormDeleteTrigger implements BpmTrigger {
 
     @Resource
-    private BpmProcessInstanceService processInstanceService;
+    private BpmProcessInstanceUpdateService processInstanceService;
+
+    @Resource
+    private BpmProcessInstanceQueryService processInstanceQueryService;
 
     @Override
     public BpmTriggerTypeEnum getType() {
@@ -45,7 +49,7 @@ public class BpmFormDeleteTrigger implements BpmTrigger {
         }
 
         // 2. 获取流程变量
-        Map<String, Object> processVariables = processInstanceService.getProcessInstance(processInstanceId).getProcessVariables();
+        Map<String, Object> processVariables = processInstanceQueryService.getProcessInstance(processInstanceId).getProcessVariables();
 
         // 3.1 获取需要删除的表单字段
         Set<String> deleteFields = new HashSet<>();

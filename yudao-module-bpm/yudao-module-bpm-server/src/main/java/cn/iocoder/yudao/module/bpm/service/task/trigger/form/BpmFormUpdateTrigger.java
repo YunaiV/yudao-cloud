@@ -1,12 +1,13 @@
 package cn.iocoder.yudao.module.bpm.service.task.trigger.form;
 
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceQueryService;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.module.bpm.controller.admin.definition.vo.model.simple.BpmSimpleModelNodeVO.TriggerSetting.FormTriggerSetting;
 import cn.iocoder.yudao.module.bpm.enums.definition.BpmTriggerTypeEnum;
 import cn.iocoder.yudao.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import cn.iocoder.yudao.module.bpm.framework.flowable.core.util.SimpleModelUtils;
-import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceService;
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceUpdateService;
 import cn.iocoder.yudao.module.bpm.service.task.trigger.BpmTrigger;
 import tools.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
@@ -26,7 +27,10 @@ import java.util.Map;
 public class BpmFormUpdateTrigger implements BpmTrigger {
 
     @Resource
-    private BpmProcessInstanceService processInstanceService;
+    private BpmProcessInstanceUpdateService processInstanceService;
+
+    @Resource
+    private BpmProcessInstanceQueryService processInstanceQueryService;
 
     @Override
     public BpmTriggerTypeEnum getType() {
@@ -43,7 +47,7 @@ public class BpmFormUpdateTrigger implements BpmTrigger {
         }
 
         // 2. 获取流程变量
-        Map<String, Object> processVariables = processInstanceService.getProcessInstance(processInstanceId).getProcessVariables();
+        Map<String, Object> processVariables = processInstanceQueryService.getProcessInstance(processInstanceId).getProcessVariables();
 
         // 3. 更新流程变量
         for (FormTriggerSetting setting : settings) {

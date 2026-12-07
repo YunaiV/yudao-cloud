@@ -8,8 +8,9 @@ import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import cn.iocoder.yudao.module.bpm.enums.task.BpmProcessInstanceStatusEnum;
+import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -22,8 +23,6 @@ import java.util.List;
 @TableName(value = "oa_supply_apply", autoResultMap = true)
 @KeySequence("oa_supply_apply_seq")
 @Data
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
 public class OaSupplyApplyDO extends BaseDO {
 
     /**

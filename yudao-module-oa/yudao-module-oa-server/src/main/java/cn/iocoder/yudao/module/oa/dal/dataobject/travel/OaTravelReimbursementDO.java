@@ -10,8 +10,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -25,8 +23,6 @@ import java.util.List;
 @TableName(value = "oa_travel_reimbursement", autoResultMap = true)
 @KeySequence("oa_travel_reimbursement_seq")
 @Data
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
 public class OaTravelReimbursementDO extends BaseDO {
 
     /**

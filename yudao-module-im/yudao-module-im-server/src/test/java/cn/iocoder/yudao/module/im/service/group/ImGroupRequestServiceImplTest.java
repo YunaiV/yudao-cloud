@@ -26,7 +26,6 @@ import org.mockito.Mock;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.util.Collection;
-import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.module.im.enums.ErrorCodeConstants.*;
@@ -122,7 +121,7 @@ public class ImGroupRequestServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testApplyJoinGroup_insertDuplicateKey_reuseOldRequest() {
-        // 准备：群是 APPLY 模式，首次查询不存在，插入时命中唯一键
+        // mock 方法（群开启审批，首次查询不存在，插入时命中唯一键）
         ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
                 .joinApproval(true)
                 .status(CommonStatusEnum.ENABLE.getStatus()).build();
@@ -137,6 +136,7 @@ public class ImGroupRequestServiceImplTest extends BaseMockitoUnitTest {
         when(groupRequestMapper.selectByGroupIdAndUserId(10L, 1L)).thenReturn(null, old);
         when(groupRequestMapper.insert(any(ImGroupRequestDO.class))).thenThrow(new DuplicateKeyException("dup"));
 
+        // 准备参数
         ImGroupRequestApplyReqVO reqVO = new ImGroupRequestApplyReqVO();
         reqVO.setGroupId(10L);
         reqVO.setApplyContent("我想进群");
@@ -144,9 +144,8 @@ public class ImGroupRequestServiceImplTest extends BaseMockitoUnitTest {
 
         // 调用
         ImGroupRequestDO result = groupRequestService.applyJoinGroup(1L, reqVO);
-
         // 断言：复用并重置旧申请
-        verify(groupRequestMapper).updateApplyByIdReset(eq(50L), eq("我想进群"),
+        verify(groupRequestMapper).updateApplyResetById(eq(50L), eq("我想进群"),
                 eq(ImGroupAddSourceEnum.SEARCH.getSource()), any());
         assertEquals(50L, result.getId());
         assertEquals(ImGroupRequestHandleResultEnum.UNHANDLED.getResult(), result.getHandleResult());
@@ -318,6 +317,7 @@ public class ImGroupRequestServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testCreateInviteRequestList_insertDuplicateKey_reuseOldRequest() {
+        // mock 方法（群开启审批，首次查询不存在，插入时命中唯一键）
         ImGroupDO group = ImGroupDO.builder().id(10L).ownerUserId(99L)
                 .joinApproval(true)
                 .status(CommonStatusEnum.ENABLE.getStatus()).build();
@@ -334,9 +334,8 @@ public class ImGroupRequestServiceImplTest extends BaseMockitoUnitTest {
 
         // 调用
         groupRequestService.createInviteRequestList(10L, 1L, ListUtil.of(2L));
-
         // 断言：复用并重置旧邀请申请
-        verify(groupRequestMapper).updateInviteByIdReset(eq(50L), eq(1L),
+        verify(groupRequestMapper).updateInviteResetById(eq(50L), eq(1L),
                 eq(ImGroupAddSourceEnum.INVITE.getSource()), any());
         verify(websocketService).sendNotificationAsync(eq(99L), anyInt(), anyInt(), any());
     }

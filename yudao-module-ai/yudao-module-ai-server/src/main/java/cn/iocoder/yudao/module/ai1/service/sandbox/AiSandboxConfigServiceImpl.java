@@ -370,7 +370,7 @@ public class AiSandboxConfigServiceImpl implements AiSandboxConfigService {
         }
         // 3. 可用用户：只能选择本租户存在的用户（用户表按租户隔离）
         if (CollUtil.isNotEmpty(config.getUserIds())) {
-            adminUserApi.validateUserList(config.getUserIds());
+            adminUserApi.validateUserList(config.getUserIds()).checkError();
         }
         // 4. 开启时须至少选择一个可用用户
         if (CommonStatusEnum.isEnable(config.getStatus())) {

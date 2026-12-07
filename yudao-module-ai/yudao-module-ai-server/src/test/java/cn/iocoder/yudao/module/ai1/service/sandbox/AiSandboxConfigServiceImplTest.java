@@ -34,6 +34,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.Mockito.lenient;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.module.ai1.enums.ErrorCodeConstants.*;
@@ -80,6 +83,11 @@ public class AiSandboxConfigServiceImplTest extends BaseDbUnitTest {
         // Runner：默认关闭（Spring 上下文在测试间复用，需要重置）
         ReflectionTestUtils.setField(sandboxConfigService, "runnerEnabled", false);
         root = Files.createDirectory(tempDir.resolve("root"));
+    }
+
+    @BeforeEach
+    void mockFeignValidation() {
+        lenient().when(adminUserApi.validateUserList(anyCollection())).thenReturn(success(true));
     }
 
     @Test

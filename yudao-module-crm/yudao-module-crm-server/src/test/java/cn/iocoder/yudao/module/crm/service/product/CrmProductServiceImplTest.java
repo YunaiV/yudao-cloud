@@ -14,6 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.Mockito.lenient;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,6 +54,11 @@ public class CrmProductServiceImplTest extends BaseMockitoUnitTest {
     @AfterEach
     public void tearDown() {
         LogRecordContext.clear();
+    }
+
+    @BeforeEach
+    void mockFeignValidation() {
+        lenient().when(adminUserApi.validateUserList(anyCollection())).thenReturn(success(true));
     }
 
     @Test

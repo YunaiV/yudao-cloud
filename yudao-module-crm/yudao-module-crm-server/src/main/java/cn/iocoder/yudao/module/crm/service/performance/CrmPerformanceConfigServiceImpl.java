@@ -127,12 +127,12 @@ public class CrmPerformanceConfigServiceImpl implements CrmPerformanceConfigServ
     private void validatePerformanceConfigObject(Integer objectType, Long objectId) {
         // 情况一：部门
         if (ObjUtil.equals(objectType, CrmPerformanceConfigObjectTypeEnum.DEPT.getObjectType())) {
-            deptApi.validateDeptList(singleton(objectId));
+            deptApi.validateDeptList(singleton(objectId)).checkError();
             return;
         }
         // 情况二：员工
         if (ObjUtil.equals(objectType, CrmPerformanceConfigObjectTypeEnum.USER.getObjectType())) {
-            adminUserApi.validateUserList(singleton(objectId));
+            adminUserApi.validateUserList(singleton(objectId)).checkError();
             return;
         }
         throw exception(PERFORMANCE_CONFIG_TYPE_INVALID);

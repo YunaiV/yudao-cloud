@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.crm.enums.performance.CrmPerformanceConfigBizType
 import cn.iocoder.yudao.module.crm.enums.performance.CrmPerformanceConfigObjectTypeEnum;
 import cn.iocoder.yudao.module.system.api.dept.DeptApi;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -17,6 +18,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.Mockito.lenient;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,6 +51,12 @@ public class CrmPerformanceConfigServiceImplTest extends BaseMockitoUnitTest {
     private DeptApi deptApi;
     @Mock
     private AdminUserApi adminUserApi;
+
+    @BeforeEach
+    void mockFeignValidation() {
+        lenient().when(adminUserApi.validateUserList(anyCollection())).thenReturn(success(true));
+        lenient().when(deptApi.validateDeptList(anyCollection())).thenReturn(success(true));
+    }
 
     @Test
     public void testCreatePerformanceConfig_fillTargetPrice() {

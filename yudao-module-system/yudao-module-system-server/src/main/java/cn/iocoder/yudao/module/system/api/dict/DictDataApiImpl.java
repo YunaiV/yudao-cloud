@@ -44,7 +44,7 @@ public class DictDataApiImpl implements DictDataApi {
 
     @Override
     public CommonResult<Boolean> validateDictTypeExists(String dictType) {
-        if (dictTypeService.getDictType(dictType) == null) {
+        if (dictTypeService.getDictTypeByType(dictType) == null) {
             throw exception(DICT_TYPE_NOT_EXISTS);
         }
         return success(true);

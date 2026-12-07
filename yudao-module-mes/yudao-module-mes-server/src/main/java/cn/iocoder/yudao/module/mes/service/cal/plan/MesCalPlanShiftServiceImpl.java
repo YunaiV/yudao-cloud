@@ -34,7 +34,7 @@ public class MesCalPlanShiftServiceImpl implements MesCalPlanShiftService {
     @Resource
     private MesCalPlanShiftMapper planShiftMapper;
     @Resource
-    @Lazy
+    @Lazy // 延迟加载，避免循环依赖
     private MesCalPlanService planService;
 
     @Override
@@ -71,6 +71,9 @@ public class MesCalPlanShiftServiceImpl implements MesCalPlanShiftService {
         planShiftMapper.deleteById(id);
     }
 
+    /**
+     * 校验计划班次存在
+     */
     private MesCalPlanShiftDO validatePlanShiftExists(Long id) {
         MesCalPlanShiftDO shift = planShiftMapper.selectById(id);
         if (shift == null) {

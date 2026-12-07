@@ -166,7 +166,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class, o ->
                 o.setUsername("test_username").setPassword("test_password")
                         .setSocialType(randomEle(SocialTypeEnum.values()).getType()));
-
         // mock 验证码正确
         authService.setCaptchaEnable(false);
         // mock user 数据
@@ -341,7 +340,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     public void testValidateCaptcha_successWithEnable() {
         // 准备参数
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-
         // mock 验证通过
         when(captchaService.verification(argThat(captchaVO -> {
             assertEquals(reqVO.getCaptchaVerification(), captchaVO.getCaptchaVerification());
@@ -356,7 +354,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     public void testValidateCaptcha_successWithDisable() {
         // 准备参数
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-
         // mock 验证码关闭
         authService.setCaptchaEnable(false);
 
@@ -368,7 +365,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     public void testCaptcha_fail() {
         // 准备参数
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-
         // mock 验证通过
         when(captchaService.verification(argThat(captchaVO -> {
             assertEquals(reqVO.getCaptchaVerification(), captchaVO.getCaptchaVerification());
@@ -396,7 +392,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         AuthQrcodePollRespVO result = authService.qrcodeLogin(reqVO);
-
         // 校验
         assertEquals(AuthQrcodeStatusEnum.CONFIRMED.getStatus(), result.getStatus());
         assertEquals(token.getAccessToken(), result.getLogin().getAccessToken());
@@ -438,7 +433,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         AuthQrcodePollRespVO result = authService.qrcodeLogin(reqVO);
-
         // 校验
         assertEquals(AuthQrcodeStatusEnum.WAITING.getStatus(), result.getStatus());
         assertNull(result.getLogin());
@@ -461,7 +455,6 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         AuthQrcodePollRespVO result = authService.qrcodeLogin(reqVO);
-
         // 校验
         assertEquals(token.getAccessToken(), result.getLogin().getAccessToken());
         assertEquals(7L, TenantContextHolder.getTenantId());
@@ -482,6 +475,9 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         verify(oauth2TokenService, times(1)).createAccessToken(any(), any(), any(), any());
     }
 
+    /**
+     * mock 二维码已被确认：轮询返回 CONFIRMED，确认人用户编号为 1，与 {@link #qrcodeUser()} 对应
+     */
     private AuthQrcodePollReqVO mockConfirmedQrcode() {
         AuthQrcodePollReqVO reqVO = qrcodeRequest();
         when(authQrcodeService.pollAuthQrcode(reqVO)).thenReturn(Pair.of(AuthQrcodeStatusEnum.CONFIRMED, 1L));
@@ -494,6 +490,9 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         return reqVO;
     }
 
+    /**
+     * 扫码确认的后台用户：编号 1、默认启用，租户编号 7；需要禁用场景时由调用方覆盖状态
+     */
     private static AdminUserDO qrcodeUser() {
         AdminUserDO user = new AdminUserDO().setId(1L).setUsername("qrcode-user")
                 .setStatus(CommonStatusEnum.ENABLE.getStatus());

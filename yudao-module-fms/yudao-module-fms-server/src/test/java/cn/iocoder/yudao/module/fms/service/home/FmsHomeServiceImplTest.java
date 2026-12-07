@@ -30,12 +30,17 @@ import static cn.iocoder.yudao.module.fms.enums.ErrorCodeConstants.ACCOUNT_SET_N
 import static cn.iocoder.yudao.module.fms.enums.ErrorCodeConstants.HOME_METRIC_INVALID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link FmsHomeServiceImpl} 的单元测试类
+ *
+ * @author 芋道源码
+ */
 @Import(FmsHomeServiceImpl.class)
 public class FmsHomeServiceImplTest extends BaseDbUnitTest {
 
@@ -73,7 +78,6 @@ public class FmsHomeServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         FmsHomeRespVO result = homeService.getHome(1L, 10L);
-
         // 断言
         assertEquals("2026-08", result.getCurrentMonth());
         assertEquals(12, result.getTrends().size());
@@ -105,7 +109,6 @@ public class FmsHomeServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         FmsHomeMetricDetailRespVO result = homeService.getMetricDetail(1L, "income", 10L);
-
         // 断言
         assertEquals("income", result.getKey());
         assertEquals("收入", result.getName());
@@ -169,7 +172,6 @@ public class FmsHomeServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         FmsHomeMetricDetailRespVO result = homeService.getMetricDetail(1L, "profit", 10L);
-
         // 断言
         assertEquals(new BigDecimal("60.00"), result.getTrends().get(11).getAmount());
         assertEquals(1, result.getStructure().size());

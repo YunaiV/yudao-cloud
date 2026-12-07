@@ -28,7 +28,7 @@ public class TenantApiImpl implements TenantCommonApi {
     @Override
     @TenantIgnore // 获得租户列表的时候，无需传递租户编号
     public CommonResult<Boolean> validTenant(Long id) {
-        tenantService.validTenant(id);
+        tenantService.validateTenant(id);
         return success(true);
     }
 

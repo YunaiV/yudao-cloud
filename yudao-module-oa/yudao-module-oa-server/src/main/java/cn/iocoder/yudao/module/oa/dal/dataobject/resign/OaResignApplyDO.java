@@ -8,8 +8,6 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
 
 /**
  * OA 离职申请 DO
@@ -21,8 +19,6 @@ import lombok.ToString;
 @TableName("oa_resign_apply")
 @KeySequence("oa_resign_apply_seq")
 @Data
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
 public class OaResignApplyDO extends BaseDO {
 
     /**

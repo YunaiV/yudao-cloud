@@ -17,7 +17,7 @@ import javax.annotation.Resource;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 /**
- * 拼团活动 API 实现类
+ * 拼团记录 API 实现类
  *
  * @author HUIHUI
  */
@@ -41,7 +41,7 @@ public class CombinationRecordApiImpl implements CombinationRecordApi {
 
     @Override
     public CommonResult<CombinationRecordRespDTO> getCombinationRecordByOrderId(Long userId, Long orderId) {
-        CombinationRecordDO record = combinationRecordService.getCombinationRecord(userId, orderId);
+        CombinationRecordDO record = combinationRecordService.getCombinationRecordByUserIdAndOrderId(userId, orderId);
         return success(BeanUtils.toBean(record, CombinationRecordRespDTO.class));
     }
 

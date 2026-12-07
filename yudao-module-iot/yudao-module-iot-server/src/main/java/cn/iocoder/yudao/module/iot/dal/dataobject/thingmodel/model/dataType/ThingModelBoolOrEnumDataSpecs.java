@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
+import lombok.Data;
 
 /**
  * IoT 物模型数据类型为布尔型或枚举型的 DataSpec 定义
@@ -16,7 +17,6 @@ import javax.validation.constraints.Pattern;
  * @author HUIHUI
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @JsonIgnoreProperties({"dataType"}) // 忽略子类中的 dataType 字段，从而避免重复
 public class ThingModelBoolOrEnumDataSpecs extends ThingModelDataSpecs {
 

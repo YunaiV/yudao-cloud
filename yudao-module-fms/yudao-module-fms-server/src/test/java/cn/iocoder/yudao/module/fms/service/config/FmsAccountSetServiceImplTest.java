@@ -45,6 +45,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link FmsAccountSetServiceImpl} 的单元测试类
+ *
+ * @author 芋道源码
+ */
 @Import(FmsAccountSetServiceImpl.class)
 public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
 
@@ -79,7 +84,6 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         Long accountSetId = accountSetService.createAccountSet(reqVO, userId);
-
         // 断言
         FmsAccountSetDO accountSet = accountSetMapper.selectById(accountSetId);
         assertPojoEquals(reqVO, accountSet, "id");
@@ -107,7 +111,6 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         FmsAccountSetDO result = accountSetService.getAccountSet(accountSet.getId());
-
         // 断言
         assertPojoEquals(accountSet, result, "deleted");
         verifyNoInteractions(accountUserService);
@@ -119,6 +122,7 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
         FmsAccountSetDO accountSet = buildAccountSetDO("WK001", false);
         accountSetMapper.insert(accountSet);
         Long userId = randomLongId();
+
         // 调用，并断言异常
         assertServiceException(() -> accountSetService.validateAccountSetReadPermission(accountSet.getId(), userId),
                 ACCOUNT_SET_ACCESS_DENIED);
@@ -163,7 +167,6 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         FmsAccountSetDO result = accountSetService.validateAccountSetWritePermission(accountSet.getId(), userId);
-
         // 断言
         assertEquals(accountSet.getId(), result.getId());
     }
@@ -193,7 +196,6 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
         // 调用
         List<FmsAccountSetDO> accountSets = accountSetService.getAccountSetList(
                 Arrays.asList(firstAccountSet.getId(), secondAccountSet.getId()));
-
         // 断言
         assertEquals(2, accountSets.size());
     }
@@ -207,7 +209,6 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         accountSetService.lockAccountSet(accountSet.getId());
-
         // 断言
         assertEquals(accountSet.getId(), accountSetMapper.selectById(accountSet.getId()).getId());
     }
@@ -235,7 +236,6 @@ public class FmsAccountSetServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         accountSetService.initializeAccountSet(reqVO, userId);
-
         // 断言
         FmsAccountSetDO dbAccountSet = accountSetMapper.selectById(accountSet.getId());
         assertTrue(dbAccountSet.getInitialized());

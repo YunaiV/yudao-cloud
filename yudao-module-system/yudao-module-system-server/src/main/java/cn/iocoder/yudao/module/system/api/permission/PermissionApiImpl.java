@@ -25,7 +25,7 @@ public class PermissionApiImpl implements PermissionApi {
 
     @Override
     public CommonResult<Set<Long>> getUserRoleIdListByRoleIds(Collection<Long> roleIds) {
-        return success(permissionService.getUserRoleIdListByRoleId(roleIds));
+        return success(permissionService.getUserIdListByRoleIds(roleIds));
     }
 
     @Override

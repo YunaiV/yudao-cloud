@@ -1,9 +1,9 @@
 package cn.iocoder.yudao.module.bpm.api.task;
 
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceUpdateService;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
 import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.instance.BpmProcessInstanceCancelReqVO;
-import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,11 +23,11 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 public class BpmProcessInstanceApiImpl implements BpmProcessInstanceApi {
 
     @Resource
-    private BpmProcessInstanceService processInstanceService;
+    private BpmProcessInstanceUpdateService processInstanceUpdateService;
 
     @Override
     public CommonResult<String> createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO reqDTO) {
-        return success(processInstanceService.createProcessInstance(userId, reqDTO));
+        return success(processInstanceUpdateService.createProcessInstance(userId, reqDTO));
     }
 
     @Override
@@ -36,7 +36,7 @@ public class BpmProcessInstanceApiImpl implements BpmProcessInstanceApi {
         BpmProcessInstanceCancelReqVO cancelReqVO = new BpmProcessInstanceCancelReqVO();
         cancelReqVO.setId(processInstanceId);
         cancelReqVO.setReason(reason);
-        processInstanceService.cancelProcessInstanceByStartUser(userId, cancelReqVO);
+        processInstanceUpdateService.cancelProcessInstanceByStartUser(userId, cancelReqVO);
         return success(true);
     }
 

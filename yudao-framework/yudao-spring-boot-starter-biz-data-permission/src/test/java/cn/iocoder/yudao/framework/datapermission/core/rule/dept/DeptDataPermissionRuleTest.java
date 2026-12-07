@@ -47,7 +47,7 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
         // 清空 rule
         rule.getTableNames().clear();
         ((Map<String, String>) ReflectUtil.getFieldValue(rule, "deptColumns")).clear();
-        ((Map<String, String>) ReflectUtil.getFieldValue(rule, "deptColumns")).clear();
+        ((Map<String, String>) ReflectUtil.getFieldValue(rule, "userColumns")).clear();
     }
 
     @Test // 无 LoginUser

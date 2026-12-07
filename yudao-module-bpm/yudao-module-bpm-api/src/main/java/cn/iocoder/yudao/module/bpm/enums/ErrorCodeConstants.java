@@ -93,4 +93,13 @@ public interface ErrorCodeConstants {
     // ========== BPM 流程表达式 1-009-014-000 ==========
     ErrorCode PROCESS_EXPRESSION_NOT_EXISTS = new ErrorCode(1_009_014_000, "流程表达式不存在");
 
+    ErrorCode OA_LEAVE_UPDATE_NOT_ALLOWED = new ErrorCode(1_009_001_002, "请假申请不能修改，原因：不在审批中");
+    ErrorCode MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_SIMPLE = new ErrorCode(1_009_002_011, "部署流程失败，原因：审批节点({})的超时执行动作【自动跳转】仅支持仿钉钉设计器");
+    ErrorCode MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH = new ErrorCode(1_009_002_012, "部署流程失败，原因：审批节点({})的超时自动跳转配置与流程图不一致，请在仿钉钉设计器中重新保存");
+    ErrorCode TASK_WAIT_REVISION = new ErrorCode(1_009_005_024, "操作失败，原因：该任务已退回，等待修改人修改后重新提交");
+    ErrorCode TASK_RESUBMIT_NOT_ALLOWED = new ErrorCode(1_009_005_025, "重新提交失败，原因：修改已失效或你不是该任务的修改人，请刷新后重试");
+    ErrorCode TASK_RESUBMIT_FIELD_NOT_WRITABLE = new ErrorCode(1_009_005_026, "重新提交失败，原因：表单字段({})不允许修改");
+    ErrorCode TASK_REVISION_EXPIRED = new ErrorCode(1_009_005_027, "操作失败，原因：该任务的退回修改已变化，请刷新后重试");
+    ErrorCode MODEL_SAVE_FAIL_TIMEOUT_JUMP_NODE_INVALID = new ErrorCode(1_009_002_010, "保存流程失败，原因：审批节点({})的超时自动跳转节点无效，" +
+            "只能跳转到其它人工审批的审批节点（审批人不能是自选），并且两者都不能位于并行分支、包容分支内");
 }

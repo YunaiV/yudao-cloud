@@ -121,7 +121,7 @@ public class IotDataSinkServiceImpl implements IotDataSinkService {
     }
 
     @Override
-    public void validateDataSinksExist(Collection<Long> ids) {
+    public void validateDataSinkList(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
             return;
         }

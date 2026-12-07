@@ -3,7 +3,11 @@ package cn.iocoder.yudao.module.member.api.config.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "RPC 服务 - 用户信息 Response DTO")
+/**
+ * 会员配置 Response DTO
+ *
+ * @author 芋道源码
+ */
 @Data
 public class MemberConfigRespDTO {
 

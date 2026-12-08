@@ -16,8 +16,6 @@ import cn.iocoder.yudao.module.system.mq.producer.mail.MailProducer;
 import cn.iocoder.yudao.module.system.service.member.MemberService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import org.assertj.core.util.Lists;
-import cn.hutool.extra.mail.MailAccount;
-import cn.hutool.extra.mail.MailUtil;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -204,13 +202,14 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
 
         // 继续执行 MQ 消费，断言最终传给 MailUtil.send 的标题一致
         try (MockedStatic<MailUtil> mailUtilMock = mockStatic(MailUtil.class)) {
+            File attachment = new File("mail-attachment.txt");
             MailSendMessage message = randomPojo(MailSendMessage.class, o -> o.setLogId(mailLogId)
                     .setAccountId(template.getAccountId()).setNickname(template.getNickname())
-                    .setTitle(titleCaptor.getValue()).setContent(content));
+                    .setTitle(titleCaptor.getValue()).setContent(content).setAttachments(new File[]{attachment}));
             String messageId = randomString();
             mailUtilMock.when(() -> MailUtil.send(any(MailAccount.class), eq(message.getToMails()),
                     eq(message.getCcMails()), eq(message.getBccMails()), eq(expectedTitle), eq(content),
-                    eq(true), eq(message.getAttachments()))).thenReturn(messageId);
+                    eq(true), eq(attachment))).thenReturn(messageId);
 
             // 调用
             mailSendService.doSendMail(message);

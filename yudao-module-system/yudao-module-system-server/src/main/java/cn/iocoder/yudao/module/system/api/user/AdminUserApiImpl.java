@@ -40,7 +40,7 @@ public class AdminUserApiImpl implements AdminUserApi {
     }
 
     @Override
-    @DataPermission(enable = false)
+    @DataPermission(enable = false) // 忽略数据权限，指定手机号的 API 查询用于跨模块数据拼接
     public CommonResult<AdminUserRespDTO> getUserByMobile(String mobile) {
         return success(BeanUtils.toBean(userService.getUserByMobile(mobile), AdminUserRespDTO.class));
     }

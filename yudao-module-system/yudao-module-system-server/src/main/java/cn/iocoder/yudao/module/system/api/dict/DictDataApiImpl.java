@@ -26,7 +26,6 @@ public class DictDataApiImpl implements DictDataApi {
 
     @Resource
     private DictDataService dictDataService;
-
     @Resource
     private DictTypeService dictTypeService;
 

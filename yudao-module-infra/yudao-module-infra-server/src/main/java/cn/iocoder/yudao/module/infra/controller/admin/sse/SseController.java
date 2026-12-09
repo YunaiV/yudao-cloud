@@ -26,9 +26,16 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+/**
+ * 管理后台 - SSE 配置与演示
+ *
+ * 与 starter 中的 {@link cn.iocoder.yudao.framework.sse.core.controller.SseController} 职责不同：
+ * 1. starter 的 SseController：裸路径 /infra/sse/connect、/infra/sse/close，负责建立和关闭连接，管理端与用户端共用
+ * 2. 本类：/admin-api/infra/sse/get-config、/admin-api/infra/sse/send-demo，提供前端配置与演示消息发送
+ */
 @Tag(name = "管理后台 - SSE")
 @RestController("infraSseController")
-@RequestMapping("/infra/sse") // 对应 /admin-api/infra/sse/**；建立、关闭连接的 /infra/sse/connect、/infra/sse/close 由 starter 的 SseController 提供
+@RequestMapping("/infra/sse")
 @Validated
 public class SseController {
 
@@ -50,7 +57,7 @@ public class SseController {
     private SseMessageSender sseMessageSender;
 
     @GetMapping("/get-config")
-    @Operation(summary = "获得 SSE 配置", description = "SSE 页面建立连接使用；通知推送弹窗也通过 websocketEnabled、sseEnabled 判断可选的推送方式")
+    @Operation(summary = "查询 SSE 配置", description = "SSE 页面建立连接使用；通知推送弹窗也通过 websocketEnabled、sseEnabled 判断可选的推送方式")
     public CommonResult<SseConfigRespVO> getSseConfig() {
         SseConfigRespVO respVO = new SseConfigRespVO();
         respVO.setWebsocketEnabled(webSocketProperties != null);

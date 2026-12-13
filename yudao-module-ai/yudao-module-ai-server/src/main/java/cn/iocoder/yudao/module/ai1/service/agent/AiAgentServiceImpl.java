@@ -30,7 +30,8 @@ import cn.iocoder.yudao.module.ai1.service.requestlog.advisor.AiRequestLogAdviso
 import cn.iocoder.yudao.module.ai1.service.requestlog.dto.AiRequestLogCreateReqDTO;
 import cn.iocoder.yudao.module.ai1.service.skill.AiSkillService;
 import cn.iocoder.yudao.module.ai1.util.AiChatUtils;
-import jakarta.annotation.Resource;
+import javax.annotation.Resource;
+import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -206,7 +207,7 @@ public class AiAgentServiceImpl implements AiAgentService {
     private static Prompt buildDraftPrompt(AiModelDO model, String description) {
         ChatOptions options = AiChatUtils.buildChatOptions(AiPlatformEnum.validatePlatform(model.getPlatform()),
                 model.getModel(), DRAFT_TEMPERATURE, DRAFT_MAX_TOKENS);
-        return new Prompt(List.of(new SystemMessage(DRAFT_SYSTEM_PROMPT), new UserMessage(description)), options);
+        return new Prompt(ImmutableList.of(new SystemMessage(DRAFT_SYSTEM_PROMPT), new UserMessage(description)), options);
     }
 
     /**

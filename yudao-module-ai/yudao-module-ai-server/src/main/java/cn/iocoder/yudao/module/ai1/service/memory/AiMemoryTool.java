@@ -19,7 +19,8 @@ import cn.iocoder.yudao.module.ai1.service.requestlog.dto.AiRequestLogCreateReqD
 import cn.iocoder.yudao.module.ai1.util.AiChatUtils;
 import cn.iocoder.yudao.module.ai1.util.AiSessionUtils;
 import cn.iocoder.yudao.module.ai1.util.AiCommonUtils;
-import jakarta.annotation.Resource;
+import javax.annotation.Resource;
+import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
@@ -51,7 +52,7 @@ public class AiMemoryTool {
     /**
      * 记忆维度小节标题
      */
-    private static final List<String> MEMORY_SECTIONS = List.of("用户画像", "偏好习惯", "关键事实", "目标与意图", "近期进展");
+    private static final List<String> MEMORY_SECTIONS = ImmutableList.of("用户画像", "偏好习惯", "关键事实", "目标与意图", "近期进展");
 
     /**
      * 记忆维度与生成约束（系统指令，{maxLen} 为长度上限占位符）
@@ -142,7 +143,7 @@ public class AiMemoryTool {
         // 2. 单轮会话，聚合为完整文本；不装配历史、工具，也不开启思考
         int limit = maxLength > 0 ? maxLength : YudaoAiProperties.Memory.DEFAULT_MAX_LENGTH;
         String systemPrompt = MEMORY_SYSTEM_PROMPT.replace(PLACEHOLDER_MAX_LEN, String.valueOf(limit));
-        List<Message> messages = List.of(new SystemMessage(systemPrompt),
+        List<Message> messages = ImmutableList.of(new SystemMessage(systemPrompt),
                 new UserMessage(buildUserPrompt(oldMemory, newMessages)));
         Prompt prompt = new Prompt(messages, AiChatUtils.buildChatOptions(AiPlatformEnum.validatePlatform(model.getPlatform()),
                 model.getModel(), model.getTemperature(), model.getMaxTokens()));

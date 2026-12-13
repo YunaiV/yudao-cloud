@@ -15,7 +15,9 @@ import cn.iocoder.yudao.module.ai1.service.mcp.AiMcpService;
 import cn.iocoder.yudao.module.ai1.tool.AiToolContext;
 import cn.iocoder.yudao.module.ai1.tool.AiToolProvider;
 import io.modelcontextprotocol.spec.McpSchema;
-import jakarta.annotation.Resource;
+import javax.annotation.Resource;
+import lombok.Value;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
@@ -225,7 +227,14 @@ public class AiMcpToolProvider implements AiToolProvider {
      * @param mcp  MCP 服务
      * @param tool MCP 工具定义
      */
-    private record McpTool(String name, AiMcpDO mcp, McpSchema.Tool tool) {
+    @Value
+    @Accessors(fluent = true)
+    private static class McpTool {
+
+        String name;
+        AiMcpDO mcp;
+        McpSchema.Tool tool;
+
     }
 
     /**

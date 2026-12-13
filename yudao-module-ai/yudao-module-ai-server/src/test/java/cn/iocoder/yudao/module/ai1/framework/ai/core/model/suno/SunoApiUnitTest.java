@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.test.core.ut.BaseMockitoUnitTest;
 import cn.iocoder.yudao.module.ai1.framework.ai.core.model.suno.api.SunoApi;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.google.common.collect.ImmutableList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -27,6 +28,7 @@ import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -322,7 +324,7 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
                 + "   {\"id\":\"clip-2\",\"status\":\"error\",\"metadata\":{\"error_message\":\"内容违规\"}}]}]}\n");
 
         // 调用
-        List<SunoApi.Task> tasks = sunoApi.fetchTasks(List.of("task-1"));
+        List<SunoApi.Task> tasks = sunoApi.fetchTasks(ImmutableList.of("task-1"));
         // 断言：请求
         ClientRequest clientRequest = captureRequest();
         assertRequest(clientRequest, "/suno/fetch");
@@ -352,7 +354,7 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
         mockResponse(HttpStatus.OK, "{\"code\":\"success\",\"data\":[{\"task_id\":\"task-1\",\"status\":\"FAILURE\",\"fail_reason\":\"超时\"}]}");
 
         // 调用
-        List<SunoApi.Task> tasks = sunoApi.fetchTasks(List.of("task-1"));
+        List<SunoApi.Task> tasks = sunoApi.fetchTasks(ImmutableList.of("task-1"));
         // 断言
         assertTrue(tasks.get(0).isFailure());
         assertEquals("超时", tasks.get(0).failReason());
@@ -371,7 +373,7 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
         mockResponse(HttpStatus.OK, "{\"code\":\"success\",\"data\":{\"task_id\":\"task-1\"}}");
 
         // 调用并断言
-        assertThrows(IllegalStateException.class, () -> sunoApi.fetchTasks(List.of("task-1")));
+        assertThrows(IllegalStateException.class, () -> sunoApi.fetchTasks(ImmutableList.of("task-1")));
     }
 
     @Test
@@ -387,7 +389,7 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
                 + "     {\"id\":\"clip-1\",\"status\":\"complete\",\"audio_url\":\"https://cdn.example.com/1.mp3\"}]}]}\n");
 
         // 调用
-        List<SunoApi.Task> tasks = sunoApi.fetchTasks(List.of("task-1", "task-2"));
+        List<SunoApi.Task> tasks = sunoApi.fetchTasks(ImmutableList.of("task-1", "task-2"));
         // 断言：只跳过无法识别的任务，其它任务照常返回
         assertEquals(2, tasks.size());
         assertEquals("task-1", tasks.get(0).taskId());
@@ -398,7 +400,7 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
         SunoApi.Task task2 = tasks.get(1);
         assertTrue(task2.isSuccess());
         assertNull(task2.failReason());
-        assertEquals(List.of("clip-1"), task2.data().stream().map(SunoApi.Clip::id).toList());
+        assertEquals(ImmutableList.of("clip-1"), task2.data().stream().map(SunoApi.Clip::id).collect(Collectors.toList()));
     }
 
     @Test
@@ -414,7 +416,7 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
                 + "    \"cld2VideoUrl\":\"\",\"duration\":\"175.2\",\"tags\":\"pop\",\"makeInstrumental\":true}]}]}\n");
 
         // 调用
-        List<SunoApi.Task> tasks = sunoApi.fetchTasks(List.of("task-1"));
+        List<SunoApi.Task> tasks = sunoApi.fetchTasks(ImmutableList.of("task-1"));
         // 断言：请求
         ClientRequest clientRequest = captureRequest();
         assertRequest(clientRequest, "/suno/fetch");
@@ -465,12 +467,12 @@ public class SunoApiUnitTest extends BaseMockitoUnitTest {
                 + "                {\"id\":\"clip-2\",\"audio_url\":\"https://cdn.example.com/2.mp3\"}]}}]}\n");
 
         // 调用
-        List<SunoApi.Task> tasks = sunoApi.fetchTasks(List.of("task-1"));
+        List<SunoApi.Task> tasks = sunoApi.fetchTasks(ImmutableList.of("task-1"));
         // 断言：只解析 clips，不因 sunoData 重复
         assertEquals(1, tasks.size());
         assertTrue(tasks.get(0).isSuccess());
         List<SunoApi.Clip> clips = tasks.get(0).data();
-        assertEquals(List.of("clip-1", "clip-2"), clips.stream().map(SunoApi.Clip::id).toList());
+        assertEquals(ImmutableList.of("clip-1", "clip-2"), clips.stream().map(SunoApi.Clip::id).collect(Collectors.toList()));
         SunoApi.Clip clip1 = clips.get(0);
         assertEquals("https://cdn.example.com/1.mp3", clip1.audioUrl());
         assertEquals("https://cdn.example.com/1-large.png", clip1.coverUrl());

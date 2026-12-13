@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.ai1.service.creation.drama.AiDramaStoryboardServi
 import cn.iocoder.yudao.module.ai1.service.creation.drama.AiDramaTaskService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
-import jakarta.annotation.Resource;
+import javax.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

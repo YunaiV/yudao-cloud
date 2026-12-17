@@ -124,10 +124,8 @@
         <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
         <langgraph4j.version>1.9.10-jdk8-20261128</langgraph4j.version>
         <langchain4j.version>1.25.0-jdk8-preview-20261202</langchain4j.version>
-        <langchain4j-official.version>1.25.0</langchain4j-official.version>
-        <a2a-java-sdk.version>0.3.3.Final</a2a-java-sdk.version>
-        <jgit.version>7.6.0.202603022253-r</jgit.version>
-        <mcp-sdk.version>2.2.0</mcp-sdk.version>
+        <agentscope-a2a-sdk.version>2.1.0-jdk8-preview-20261202</agentscope-a2a-sdk.version> <!-- A2A Java SDK 1.5 的 JDK8 版本 -->
+        <jgit.version>5.13.5.202508271544-r</jgit.version> <!-- JDK8 只能使用 5.13.X，6.X 起需要 JDK11 -->
     </properties>
 
     <dependencyManagement>
@@ -1019,10 +1017,16 @@
                 <artifactId>langgraph4j-core</artifactId> <!-- AI 工作流图引擎 -->
                 <version>${langgraph4j.version}</version>
             </dependency>
+            <!-- A2A SDK 的 JSON-RPC 编解码需要 Gson Strictness，Boot 2 默认版本缺少该类 -->
             <dependency>
-                <groupId>io.github.a2asdk</groupId>
-                <artifactId>a2a-java-sdk-client</artifactId> <!-- AI 远端 A2A 智能体的客户端（Spring AI、LangChain4j 制品） -->
-                <version>${a2a-java-sdk.version}</version>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>2.15.0</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.iocoder.agentscope</groupId>
+                <artifactId>agentscope-a2a-sdk-java8</artifactId> <!-- AI 远端 A2A 智能体的客户端（LangChain4j 制品），A2A 官方 Java SDK 的 JDK8 版本 -->
+                <version>${agentscope-a2a-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.eclipse.jgit</groupId>
@@ -1035,31 +1039,6 @@
                 <version>${langchain4j.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-anthropic</artifactId> <!-- LangChain4j 官方 Anthropic 模块，使用时排除官方 core -->
-                <version>${langchain4j-official.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-google-ai-gemini</artifactId> <!-- LangChain4j 官方 Gemini 模块，使用时排除官方 core -->
-                <version>${langchain4j-official.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-ollama</artifactId> <!-- LangChain4j 官方 Ollama 模块，使用时排除官方 core -->
-                <version>${langchain4j-official.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.modelcontextprotocol.sdk</groupId>
-                <artifactId>mcp-core</artifactId> <!-- MCP Java SDK -->
-                <version>${mcp-sdk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.modelcontextprotocol.sdk</groupId>
-                <artifactId>mcp-json-jackson2</artifactId> <!-- MCP Java SDK 的 Jackson 2 序列化 -->
-                <version>${mcp-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.tika</groupId>

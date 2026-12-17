@@ -8,9 +8,15 @@
         <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
+    <properties>
+        <nacos-client.version>3.3.0</nacos-client.version> <!-- A2A 注册中心需要 Nacos AI API -->
+    </properties>
     <modules>
         <module>yudao-module-ai-api</module>
+        <!-- Spring AI、LangChain4j 和 AgentScope 三选一 -->
         <module>yudao-module-ai-server</module>
+<!--        <module>yudao-module-ai-langchain4j-server</module>-->
+<!--        <module>yudao-module-ai-agentscope-server</module>-->
     </modules>
     <packaging>pom</packaging>
     <artifactId>yudao-module-ai</artifactId>

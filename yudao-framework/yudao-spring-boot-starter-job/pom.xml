@@ -45,6 +45,12 @@
             <artifactId>validation-api</artifactId>
         </dependency>
 
+        <!-- AI 定时任务共用 Quartz Cron 表达式解析，调度仍使用 XXL-Job -->
+        <dependency>
+            <groupId>org.quartz-scheduler</groupId>
+            <artifactId>quartz</artifactId>
+            <optional>true</optional>
+        </dependency>
     </dependencies>
 
 </project>

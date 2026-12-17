@@ -3,6 +3,11 @@ package cn.iocoder.yudao.module.system.api.dept.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+/**
+ * 部门 Response DTO
+ *
+ * @author 芋道源码
+ */
 @Schema(description = "RPC 服务 - 部门 Response DTO")
 @Data
 public class DeptRespDTO {

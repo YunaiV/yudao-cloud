@@ -21,7 +21,7 @@ public interface OperateLogApi extends OperateLogCommonApi {
     String PREFIX = ApiConstants.PREFIX + "/operate-log";
 
     @GetMapping(PREFIX + "/page")
-    @Operation(summary = "获取指定模块的指定数据的操作日志分页")
+    @Operation(summary = "查询指定模块的指定数据的操作日志分页")
     CommonResult<PageResult<OperateLogRespDTO>> getOperateLogPage(@SpringQueryMap OperateLogPageReqDTO pageReqDTO);
 
 }

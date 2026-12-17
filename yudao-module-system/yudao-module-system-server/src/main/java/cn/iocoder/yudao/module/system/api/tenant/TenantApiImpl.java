@@ -20,13 +20,13 @@ public class TenantApiImpl implements TenantCommonApi {
     private TenantService tenantService;
 
     @Override
-    @TenantIgnore // 防止递归。避免调用 /rpc-api/system/tenant/valid 接口时，又去触发 /rpc-api/system/tenant/valid 去校验
+    @TenantIgnore // 获得租户列表的时候，无需传递租户编号
     public CommonResult<List<Long>> getTenantIdList() {
         return success(tenantService.getTenantIdList());
     }
 
     @Override
-    @TenantIgnore // 获得租户列表的时候，无需传递租户编号
+    @TenantIgnore // 防止递归。避免调用 /rpc-api/system/tenant/valid 接口时，又去触发 /rpc-api/system/tenant/valid 去校验
     public CommonResult<Boolean> validTenant(Long id) {
         tenantService.validateTenant(id);
         return success(true);

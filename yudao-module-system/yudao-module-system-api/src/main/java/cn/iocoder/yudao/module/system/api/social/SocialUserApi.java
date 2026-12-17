@@ -30,23 +30,24 @@ public interface SocialUserApi {
     CommonResult<Boolean> unbindSocialUser(@Valid @RequestBody SocialUserUnbindReqDTO reqDTO);
 
     @GetMapping(PREFIX + "/get-by-user-id")
-    @Operation(summary = "获得社交用户，基于 userId")
+    @Operation(summary = "按用户编号查询社交用户")
     @Parameters({
             @Parameter(name = "userType", description = "用户类型", example = "2", required = true),
             @Parameter(name = "userId", description = "用户编号", example = "1024", required = true),
-            @Parameter(name = "socialType", description = "社交平台的类型", example = "1", required = true),
+            @Parameter(name = "socialType", description = "社交平台的类型", example = "10", required = true),
     })
     CommonResult<SocialUserRespDTO> getSocialUserByUserId(@RequestParam("userType") Integer userType,
                                                           @RequestParam("userId") Long userId,
                                                           @RequestParam("socialType") Integer socialType);
 
     @GetMapping(PREFIX + "/get-by-code")
-    @Operation(summary = "获得社交用") // 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
+    @Operation(summary = "获得社交用户") // 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
     @Parameters({
             @Parameter(name = "userType", description = "用户类型", example = "2", required = true),
-            @Parameter(name = "socialType", description = "社交平台的类型", example = "1", required = true),
+            @Parameter(name = "socialType", description = "社交平台的类型", example = "10", required = true),
             @Parameter(name = "code", description = "授权码", example = "88888", required = true),
             @Parameter(name = "state", description = "state", example = "666", required = true),
+            @Parameter(name = "redirectUri", description = "发起授权时的回调地址，换取令牌时需与其一致；为空时使用配置中的回调地址", example = "https://www.iocoder.cn"),
     })
     CommonResult<SocialUserRespDTO> getSocialUserByCode(@RequestParam("userType") Integer userType,
                                                         @RequestParam("socialType") Integer socialType,

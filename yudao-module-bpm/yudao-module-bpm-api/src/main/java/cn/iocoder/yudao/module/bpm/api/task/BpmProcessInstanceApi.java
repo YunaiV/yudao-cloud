@@ -18,6 +18,13 @@ import javax.validation.Valid;
 public interface BpmProcessInstanceApi {
 
     String PREFIX = ApiConstants.PREFIX + "/process-instance";
+    /**
+     * 发起流程实例（提供给内部）
+     *
+     * @param userId 用户编号
+     * @param reqDTO 创建信息
+     * @return 实例的编号
+     */
 
     @PostMapping(PREFIX + "/create")
     @Operation(summary = "创建流程实例（提供给内部），返回实例编号")

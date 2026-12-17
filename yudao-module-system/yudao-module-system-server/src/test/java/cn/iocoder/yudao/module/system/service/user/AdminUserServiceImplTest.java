@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.system.service.user;
 
 import cn.hutool.core.util.RandomUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
-import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
@@ -111,7 +110,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
             o.setMobile(randomString());
             o.setPostIds(asSet(1L, 2L));
         }).setId(null); // 避免 id 被赋值
-        // mock 账户额度充足
+        // mock 方法（账户额度充足）
         TenantDO tenant = randomPojo(TenantDO.class, o -> o.setAccountCount(1));
         doNothing().when(tenantService).handleTenantInfo(argThat(handler -> {
             handler.handle(tenant);
@@ -150,7 +149,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     public void testCreatUser_max() {
         // 准备参数
         UserSaveReqVO reqVO = randomPojo(UserSaveReqVO.class);
-        // mock 账户额度不足
+        // mock 方法（账户额度不足）
         TenantDO tenant = randomPojo(TenantDO.class, o -> o.setAccountCount(-1));
         doNothing().when(tenantService).handleTenantInfo(argThat(handler -> {
             handler.handle(tenant);
@@ -301,11 +300,13 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         AdminUserDO dbUser = randomAdminUserDO(o -> o.setStatus(CommonStatusEnum.ENABLE.getStatus()));
         userMapper.insert(dbUser);
+        // mock 方法（撤销令牌失败）
         doThrow(new IllegalStateException()).when(oauth2TokenService).removeAdminUserTokens(Arrays.asList(dbUser.getId()));
 
-        // 调用，并断言账号状态回滚
+        // 调用，并断言异常
         assertThrows(IllegalStateException.class,
                 () -> userService.updateUserStatus(dbUser.getId(), CommonStatusEnum.DISABLE.getStatus()));
+        // 断言：账号状态回滚
         assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getId()).getStatus());
     }
 
@@ -322,7 +323,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
                     USER_ADMIN_NOT_ALLOW_DISABLE);
             assertEquals(CommonStatusEnum.ENABLE.getStatus(), userMapper.selectById(dbUser.getId()).getStatus());
         }
-        verify(oauth2TokenService, never()).removeAccessToken(anyLong(), anyInt());
+        verify(oauth2TokenService, never()).removeAdminUserTokens(anyCollection());
     }
 
     @Test
@@ -346,11 +347,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         Long userId = dbUser.getId();
 
-        // 调用数据
+        // 调用
         userService.deleteUser(userId);
-        // 校验结果
+        // 断言
         assertNull(userMapper.selectById(userId));
-        // 校验调用次数
         verify(permissionService, times(1)).processUserDeleted(eq(userId));
         verify(oauth2TokenService).removeAdminUserTokens(Arrays.asList(userId));
     }
@@ -378,9 +378,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         userMapper.insert(adminUser);
         mockUserRole(adminUser.getId(), RoleCodeEnum.TENANT_ADMIN);
 
-        // 调用，并断言整批未删除
+        // 调用，并断言异常
         assertServiceException(() -> userService.deleteUserList(newArrayList(ordinaryUser.getId(), adminUser.getId())),
                 USER_ADMIN_NOT_ALLOW_DELETE);
+        // 断言：整批未删除
         assertNotNull(userMapper.selectById(ordinaryUser.getId()));
         assertNotNull(userMapper.selectById(adminUser.getId()));
         verify(oauth2TokenService, never()).removeAdminUserTokens(anyCollection());
@@ -671,7 +672,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         userMapper.insert(randomAdminUserDO(o -> o.setUsername(username)));
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateUsernameUnique(null, username),
                 USER_USERNAME_EXISTS);
     }
@@ -684,7 +685,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         userMapper.insert(randomAdminUserDO(o -> o.setUsername(username)));
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateUsernameUnique(id, username),
                 USER_USERNAME_EXISTS);
     }
@@ -696,7 +697,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         userMapper.insert(randomAdminUserDO(o -> o.setEmail(email)));
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateEmailUnique(null, email),
                 USER_EMAIL_EXISTS);
     }
@@ -709,7 +710,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         userMapper.insert(randomAdminUserDO(o -> o.setEmail(email)));
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateEmailUnique(id, email),
                 USER_EMAIL_EXISTS);
     }
@@ -721,7 +722,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         userMapper.insert(randomAdminUserDO(o -> o.setMobile(mobile)));
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateMobileUnique(null, mobile),
                 USER_MOBILE_EXISTS);
     }
@@ -734,7 +735,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         userMapper.insert(randomAdminUserDO(o -> o.setMobile(mobile)));
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateMobileUnique(id, mobile),
                 USER_MOBILE_EXISTS);
     }
@@ -754,10 +755,10 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         Long id = user.getId();
         String oldPassword = user.getPassword();
 
-        // 调用，校验异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateOldPassword(id, oldPassword),
                 USER_PASSWORD_FAILED);
-        // 校验调用
+        // 断言：按旧密码做过匹配
         verify(passwordEncoder, times(1)).matches(eq(oldPassword), eq(user.getPassword()));
     }
 
@@ -912,7 +913,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         List<Long> ids = singletonList(randomLongId());
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateUserList(ids), USER_NOT_EXISTS);
     }
 
@@ -924,7 +925,7 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         List<Long> ids = singletonList(userDO.getId());
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> userService.validateUserList(ids), USER_IS_DISABLE,
                 userDO.getNickname());
     }

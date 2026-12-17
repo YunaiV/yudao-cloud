@@ -20,12 +20,13 @@ public interface PermissionApi extends PermissionCommonApi {
     String PREFIX = ApiConstants.PREFIX + "/permission";
 
     @GetMapping(PREFIX + "/user-role-id-list-by-role-id")
-    @Operation(summary = "获得拥有多个角色的用户编号集合")
+    @Operation(summary = "查询拥有指定角色的用户编号集合")
     @Parameter(name = "roleIds", description = "角色编号集合", example = "1,2", required = true)
     CommonResult<Set<Long>> getUserRoleIdListByRoleIds(@RequestParam("roleIds") Collection<Long> roleIds);
 
     @GetMapping(PREFIX + "/enabled-user-role-code-list")
-    @Operation(summary = "获得用户开启的角色标识集合")
+    @Operation(summary = "查询用户拥有的、开启状态的角色标识集合")
+    @Parameter(name = "userId", description = "用户编号", example = "1", required = true)
     CommonResult<Set<String>> getEnabledUserRoleCodeList(@RequestParam("userId") Long userId);
 
 }

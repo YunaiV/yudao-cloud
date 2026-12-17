@@ -18,7 +18,7 @@ import java.util.List;
 public interface FileConfigService {
 
     /**
-     * 创建文件配置
+     * 新增文件配置
      *
      * @param createReqVO 创建信息
      * @return 编号
@@ -54,7 +54,7 @@ public interface FileConfigService {
     void deleteFileConfigList(List<Long> ids);
 
     /**
-     * 获得文件配置
+     * 查询文件配置
      *
      * @param id 编号
      * @return 文件配置
@@ -62,7 +62,7 @@ public interface FileConfigService {
     FileConfigDO getFileConfig(Long id);
 
     /**
-     * 获得文件配置分页
+     * 查询文件配置分页
      *
      * @param pageReqVO 分页查询
      * @return 文件配置分页

@@ -10,7 +10,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-@Schema(description = "管理后台 - Register Request VO")
+@Schema(description = "管理后台 - 注册 Request VO")
 @Data
 public class AuthRegisterReqVO extends CaptchaVerificationReqVO {
 

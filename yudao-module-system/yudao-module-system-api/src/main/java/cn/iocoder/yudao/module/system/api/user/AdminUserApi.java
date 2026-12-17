@@ -26,46 +26,46 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
     String PREFIX = ApiConstants.PREFIX + "/user";
 
     @GetMapping(PREFIX + "/get")
-    @Operation(summary = "通过用户 ID 查询用户")
+    @Operation(summary = "查询用户")
     @Parameter(name = "id", description = "用户编号", example = "1", required = true)
     CommonResult<AdminUserRespDTO> getUser(@RequestParam("id") Long id);
 
     @GetMapping(PREFIX + "/get-by-mobile")
-    @Operation(summary = "通过手机号查询用户")
+    @Operation(summary = "按手机号查询用户")
     CommonResult<AdminUserRespDTO> getUserByMobile(@RequestParam("mobile") String mobile);
 
     @GetMapping(PREFIX + "/list-by-subordinate")
-    @Operation(summary = "通过用户 ID 查询用户下属")
+    @Operation(summary = "查询用户的下属用户列表")
     @Parameter(name = "id", description = "用户编号", example = "1", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserListBySubordinate(@RequestParam("id") Long id);
 
     @GetMapping(PREFIX + "/list")
-    @Operation(summary = "通过用户 ID 查询用户们")
-    @Parameter(name = "ids", description = "部门编号数组", example = "1,2", required = true)
+    @Operation(summary = "按编号查询用户列表")
+    @Parameter(name = "ids", description = "用户编号数组", example = "1,2", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserList(@RequestParam("ids") Collection<Long> ids);
 
     @GetMapping(PREFIX + "/list-by-dept-id")
-    @Operation(summary = "获得指定部门的用户数组")
+    @Operation(summary = "查询指定部门的用户列表")
     @Parameter(name = "deptIds", description = "部门编号数组", example = "1,2", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserListByDeptIds(@RequestParam("deptIds") Collection<Long> deptIds);
 
     @GetMapping(PREFIX + "/list-by-post-id")
-    @Operation(summary = "获得指定岗位的用户数组")
+    @Operation(summary = "查询指定岗位的用户列表")
     @Parameter(name = "postIds", description = "岗位编号数组", example = "2,3", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserListByPostIds(@RequestParam("postIds") Collection<Long> postIds);
 
     @GetMapping(PREFIX + "/list-by-nickname")
-    @Operation(summary = "根据昵称模糊搜索用户")
+    @Operation(summary = "按昵称模糊查询用户列表")
     @Parameter(name = "nickname", description = "昵称关键词", example = "芋道", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserListByNickname(@RequestParam("nickname") String nickname);
 
     @GetMapping(PREFIX + "/list-by-status")
-    @Operation(summary = "获得指定状态的用户列表")
+    @Operation(summary = "查询指定状态的用户列表")
     @Parameter(name = "status", description = "用户状态", required = true, example = "0")
     CommonResult<List<AdminUserRespDTO>> getUserListByStatus(@RequestParam("status") Integer status);
 
     /**
-     * 获得用户 Map
+     * 查询指定编号的用户 Map
      *
      * @param ids 用户编号数组
      * @return 用户 Map
@@ -81,7 +81,7 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
      * 2. 用户被禁用
      *
      * @param id 用户编号
-     * @return 校验通过的用户信息
+     * @return 校验通过的用户
      */
     default AdminUserRespDTO validateUser(Long id) {
         validateUserList(Collections.singleton(id)).checkError();

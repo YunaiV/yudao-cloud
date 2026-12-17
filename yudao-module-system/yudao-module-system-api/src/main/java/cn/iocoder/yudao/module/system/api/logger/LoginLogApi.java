@@ -18,7 +18,7 @@ public interface LoginLogApi {
     String PREFIX = ApiConstants.PREFIX + "/login-log";
 
     @PostMapping(PREFIX + "/create")
-    @Operation(summary = "创建登录日志")
+    @Operation(summary = "新增登录日志")
     CommonResult<Boolean> createLoginLog(@Valid @RequestBody LoginLogCreateReqDTO reqDTO);
 
 }

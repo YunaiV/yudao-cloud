@@ -22,22 +22,22 @@ public interface DeptApi {
     String PREFIX = ApiConstants.PREFIX + "/dept";
 
     @GetMapping(PREFIX + "/get")
-    @Operation(summary = "获得部门信息")
+    @Operation(summary = "查询部门")
     @Parameter(name = "id", description = "部门编号", example = "1024", required = true)
     CommonResult<DeptRespDTO> getDept(@RequestParam("id") Long id);
 
     @GetMapping(PREFIX + "/list")
-    @Operation(summary = "获得部门信息数组")
+    @Operation(summary = "按编号查询部门列表")
     @Parameter(name = "ids", description = "部门编号数组", example = "1,2", required = true)
     CommonResult<List<DeptRespDTO>> getDeptList(@RequestParam("ids") Collection<Long> ids);
 
     @GetMapping(PREFIX + "/valid")
-    @Operation(summary = "校验部门是否合法")
+    @Operation(summary = "校验部门们是否有效")
     @Parameter(name = "ids", description = "部门编号数组", example = "1,2", required = true)
     CommonResult<Boolean> validateDeptList(@RequestParam("ids") Collection<Long> ids);
 
     /**
-     * 获得指定编号的部门 Map
+     * 查询指定编号的部门 Map
      *
      * @param ids 部门编号数组
      * @return 部门 Map
@@ -48,17 +48,17 @@ public interface DeptApi {
     }
 
     @GetMapping(PREFIX + "/list-child")
-    @Operation(summary = "获得指定部门的所有子部门")
+    @Operation(summary = "查询指定部门的所有子部门")
     @Parameter(name = "id", description = "部门编号", example = "1024", required = true)
     CommonResult<List<DeptRespDTO>> getChildDeptList(@RequestParam("id") Long id);
 
     @GetMapping(PREFIX + "/list-child-by-ids")
-    @Operation(summary = "获得指定部门的所有子部门")
+    @Operation(summary = "查询指定部门的所有子部门")
     @Parameter(name = "ids", description = "部门编号数组", example = "1,2", required = true)
     CommonResult<List<DeptRespDTO>> getChildDeptList(@RequestParam("ids") Collection<Long> ids);
 
     @GetMapping(PREFIX + "/list-parent")
-    @Operation(summary = "获得指定部门的所有父部门")
+    @Operation(summary = "查询指定部门的所有父部门")
     @Parameter(name = "id", description = "部门编号", example = "1024", required = true)
     CommonResult<List<DeptRespDTO>> getParentDeptList(@RequestParam("id") Long id);
 

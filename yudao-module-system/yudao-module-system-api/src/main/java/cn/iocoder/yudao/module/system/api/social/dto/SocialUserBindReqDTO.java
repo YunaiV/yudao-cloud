@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
-@Schema(description = "RPC 服务 - 取消绑定社交用户 Request DTO")
+@Schema(description = "RPC 服务 - 社交绑定 Request DTO，使用 code 授权码")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -20,12 +20,12 @@ public class SocialUserBindReqDTO {
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     @NotNull(message = "用户编号不能为空")
     private Long userId;
-    @Schema(description = "用户类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "用户类型，参见 UserTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @InEnum(UserTypeEnum.class)
     @NotNull(message = "用户类型不能为空")
     private Integer userType;
 
-    @Schema(description = "社交平台的类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "社交平台的类型，参见 SocialTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @InEnum(SocialTypeEnum.class)
     @NotNull(message = "社交平台的类型不能为空")
     private Integer socialType;
@@ -36,9 +36,8 @@ public class SocialUserBindReqDTO {
     @NotEmpty(message = "state 不能为空")
     private String state;
 
-    /**
-     * 发起网页授权时的回调地址；使用小程序 code 时为空
-     */
+    @Schema(description = "发起授权时的回调地址，网页授权换取令牌时需与发起授权时一致；小程序等直接使用 code 的平台为空",
+            example = "https://www.iocoder.cn")
     private String redirectUri;
 
 }

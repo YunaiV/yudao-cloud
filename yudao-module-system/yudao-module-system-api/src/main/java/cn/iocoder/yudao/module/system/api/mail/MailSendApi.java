@@ -19,11 +19,11 @@ public interface MailSendApi {
     String PREFIX = ApiConstants.PREFIX + "/mail/send";
 
     @PostMapping(PREFIX + "/send-single-admin")
-    @Operation(summary = "发送单条邮件给 Admin 用户", description = "在 mail 为空时，使用 userId 加载对应 Admin 的邮箱")
+    @Operation(summary = "发送单条邮件给 Admin 用户", description = "userId 非空时，加载对应 Admin 的邮箱，合并到收件邮箱")
     CommonResult<Long> sendSingleMailToAdmin(@Valid @RequestBody MailSendSingleToUserReqDTO reqDTO);
 
     @PostMapping(PREFIX + "/send-single-member")
-    @Operation(summary = "发送单条邮件给 Member 用户", description = "在 mail 为空时，使用 userId 加载对应 Member 的邮箱")
+    @Operation(summary = "发送单条邮件给 Member 用户", description = "userId 非空时，加载对应 Member 的邮箱，合并到收件邮箱")
     CommonResult<Long> sendSingleMailToMember(@Valid @RequestBody MailSendSingleToUserReqDTO reqDTO);
 
 }

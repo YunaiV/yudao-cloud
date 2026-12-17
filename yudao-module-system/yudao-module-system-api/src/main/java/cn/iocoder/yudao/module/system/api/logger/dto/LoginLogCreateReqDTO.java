@@ -35,7 +35,7 @@ public class LoginLogCreateReqDTO {
     @NotEmpty(message = "用户 IP 不能为空")
     private String userIp;
 
-    @Schema(description = "浏览器 UserAgent", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
-    private String userAgent;
+    @Schema(description = "浏览器 UserAgent", example = "Mozilla/5.0")
+    private String userAgent; // 允许空，原因：Job 过期登出时，是无法传递 UserAgent 的
 
 }

@@ -19,7 +19,7 @@ public class WebSocketSendReqDTO {
     @Schema(description = "消息类型", example = "demo-message")
     @NotEmpty(message = "消息类型不能为空")
     private String messageType;
-    @Schema(description = "消息内容", example = "{\"name\":\"李四\"}}")
+    @Schema(description = "消息内容", example = "{\"name\":\"李四\"}")
     @NotEmpty(message = "消息内容不能为空")
     private String messageContent;
 

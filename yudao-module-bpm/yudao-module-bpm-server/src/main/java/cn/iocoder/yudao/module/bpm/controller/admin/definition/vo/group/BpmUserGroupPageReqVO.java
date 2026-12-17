@@ -18,7 +18,7 @@ public class BpmUserGroupPageReqVO extends PageParam {
     @Schema(description = "组名", example = "芋道")
     private String name;
 
-    @Schema(description = "状态", example = "1")
+    @Schema(description = "状态，参见 CommonStatusEnum 枚举", example = "1")
     private Integer status;
 
     @DateTimeFormat(pattern = DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)

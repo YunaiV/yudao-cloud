@@ -9,6 +9,11 @@ import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
 
+/**
+ * 代码生成表定义 Mapper
+ *
+ * @author 芋道源码
+ */
 @Mapper
 public interface CodegenTableMapper extends BaseMapperX<CodegenTableDO> {
 
@@ -23,8 +28,7 @@ public interface CodegenTableMapper extends BaseMapperX<CodegenTableDO> {
                 .likeIfPresent(CodegenTableDO::getTableComment, pageReqVO.getTableComment())
                 .likeIfPresent(CodegenTableDO::getClassName, pageReqVO.getClassName())
                 .betweenIfPresent(CodegenTableDO::getCreateTime, pageReqVO.getCreateTime())
-                .orderByDesc(CodegenTableDO::getUpdateTime)
-        );
+                .orderByDesc(CodegenTableDO::getUpdateTime));
     }
 
     default List<CodegenTableDO> selectListByDataSourceConfigId(Long dataSourceConfigId) {

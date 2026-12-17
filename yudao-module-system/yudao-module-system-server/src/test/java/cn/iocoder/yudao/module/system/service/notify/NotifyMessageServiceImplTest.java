@@ -49,7 +49,6 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
         NotifyTemplateDO template = randomPojo(NotifyTemplateDO.class);
         String templateContent = randomString();
         Map<String, Object> templateParams = randomTemplateParams();
-        // mock 方法
 
         // 调用
         Long messageId = notifyMessageService.createNotifyMessage(userId, userType,
@@ -118,6 +117,7 @@ public class NotifyMessageServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         NotifyMessageDO notifyMessage = notifyMessageService.getNotifyMessage(id);
+        // 断言
         assertPojoEquals(dbNotifyMessage, notifyMessage);
     }
 

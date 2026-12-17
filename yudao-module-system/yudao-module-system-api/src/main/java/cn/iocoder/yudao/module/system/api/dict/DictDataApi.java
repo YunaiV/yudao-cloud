@@ -23,7 +23,7 @@ public interface DictDataApi extends DictDataCommonApi {
     @Operation(summary = "校验字典数据们是否有效")
     @Parameters({
         @Parameter(name = "dictType", description = "字典类型", example = "SEX", required = true),
-        @Parameter(name = "descriptions", description = "字典数据值的数组", example = "1,2", required = true)
+        @Parameter(name = "values", description = "字典数据值的数组", example = "1,2", required = true)
     })
     CommonResult<Boolean> validateDictDataList(@RequestParam("dictType") String dictType,
                                                @RequestParam("values") Collection<String> values);

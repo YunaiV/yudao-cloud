@@ -24,15 +24,21 @@ public interface PostApi {
     String PREFIX = ApiConstants.PREFIX + "/post";
 
     @GetMapping(PREFIX + "/valid")
-    @Operation(summary = "校验岗位是否合法")
+    @Operation(summary = "校验岗位们是否有效")
     @Parameter(name = "ids", description = "岗位编号数组", example = "1,2", required = true)
     CommonResult<Boolean> validPostList(@RequestParam("ids") Collection<Long> ids);
 
     @GetMapping(PREFIX + "/list")
-    @Operation(summary = "获得岗位列表")
+    @Operation(summary = "按编号查询岗位列表")
     @Parameter(name = "ids", description = "岗位编号数组", example = "1,2", required = true)
     CommonResult<List<PostRespDTO>> getPostList(@RequestParam("ids") Collection<Long> ids);
 
+    /**
+     * 查询指定编号的岗位 Map
+     *
+     * @param ids 岗位编号数组
+     * @return 岗位 Map
+     */
     default Map<Long, PostRespDTO> getPostMap(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
             return MapUtil.empty();

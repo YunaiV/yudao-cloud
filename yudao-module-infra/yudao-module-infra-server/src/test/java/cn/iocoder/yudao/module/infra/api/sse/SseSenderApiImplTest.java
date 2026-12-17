@@ -29,7 +29,7 @@ public class SseSenderApiImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSend_senderAbsent_skips() {
-        // mock SSE 关闭后，可选的发送器未注入
+        // mock 方法：SSE 关闭，可选的发送器未注入
         ReflectUtil.setFieldValue(sseSenderApi, "sseMessageSender", null);
 
         // 调用

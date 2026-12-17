@@ -15,9 +15,11 @@ public class NotifySendSingleToUserReqDTO {
     @NotNull(message = "用户编号不能为空")
     private Long userId;
 
-    @Schema(description = "站内信模板编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "USER_SEND")
+    @Schema(description = "站内信模板编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "USER_SEND")
     @NotEmpty(message = "站内信模板编号不能为空")
     private String templateCode;
-    @Schema(description = "邮件模板参数")
+
+    @Schema(description = "站内信模板参数")
     private Map<String, Object> templateParams;
+
 }

@@ -16,7 +16,6 @@ import java.util.List;
 import static cn.hutool.core.util.RandomUtil.randomEle;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.*;
-import static java.util.Collections.emptyList;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -107,7 +106,7 @@ public class OAuth2GrantServiceImplTest extends BaseMockitoUnitTest {
         String password = randomString();
         String clientId = randomString();
         List<String> scopes = Lists.newArrayList("read", "write");
-        // mock 方法(认证)
+        // mock 方法（认证）
         AdminUserDO user = randomPojo(AdminUserDO.class);
         when(adminAuthService.authenticate(eq(username), eq(password))).thenReturn(user);
         // mock 方法（访问令牌）

@@ -103,9 +103,12 @@ public class CodegenEngineFrontPathTest extends CodegenEngineAbstractTest {
             }
 
             // 断言：Java 包名、接口 URL、权限标识、菜单路由不变，菜单的 component 指向短横线目录
-            assertTrue(result.containsKey("yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/"
+            String infraModuleRoot = result.keySet().stream()
+                    .anyMatch(path -> path.startsWith("yudao-module-infra/yudao-module-infra-server/"))
+                    ? "yudao-module-infra/yudao-module-infra-server/" : "yudao-module-infra/";
+            assertTrue(result.containsKey(infraModuleRoot + "src/main/java/cn/iocoder/yudao/module/infra/"
                     + "dal/dataobject/demo03student/InfraDemo03StudentDO.java"), message);
-            String controller = result.get("yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/"
+            String controller = result.get(infraModuleRoot + "src/main/java/cn/iocoder/yudao/module/infra/"
                     + "controller/admin/demo03student/InfraDemo03StudentController.java");
             assertNotNull(controller, message);
             assertTrue(controller.contains("package cn.iocoder.yudao.module.infra.controller.admin.demo03student;"), message);

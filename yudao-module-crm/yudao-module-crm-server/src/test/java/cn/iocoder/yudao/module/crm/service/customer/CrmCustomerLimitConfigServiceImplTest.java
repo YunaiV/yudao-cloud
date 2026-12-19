@@ -66,6 +66,9 @@ public class CrmCustomerLimitConfigServiceImplTest extends BaseMockitoUnitTest {
         // 准备参数
         CrmCustomerLimitConfigSaveReqVO reqVO = new CrmCustomerLimitConfigSaveReqVO().setType(TYPE)
                 .setUserIds(Collections.singletonList(100L)).setDeptIds(Collections.singletonList(10L)).setMaxCount(5);
+        // mock 方法（适用的部门、用户校验通过）
+        when(deptApi.validateDeptList(Collections.singletonList(10L))).thenReturn(success(true));
+        when(adminUserApi.validateUserList(Collections.singletonList(100L))).thenReturn(success(true));
 
         // 调用
         customerLimitConfigService.createCustomerLimitConfig(reqVO);
@@ -104,6 +107,9 @@ public class CrmCustomerLimitConfigServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testGetCustomerLimitConfigListByTypeAndUserId_userNotExists() {
+        // mock 方法（Feign 调用成功，但返回的用户为空）
+        when(adminUserApi.getUser(100L)).thenReturn(success(null));
+
         // 调用，并断言异常：用户不存在时失败。具体的异常类型是当前实现，不作为契约
         assertThrows(RuntimeException.class,
                 () -> customerLimitConfigService.getCustomerLimitConfigListByTypeAndUserId(TYPE, 100L));

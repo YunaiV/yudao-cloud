@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -39,6 +40,8 @@ class MemberUserServiceImplStatusTest extends BaseMockitoUnitTest {
         reqVO.setStatus(CommonStatusEnum.DISABLE.getStatus().byteValue());
         // mock 方法（用户存在）
         when(memberUserMapper.selectById(userId)).thenReturn(MemberUserDO.builder().id(userId).build());
+        // mock 方法（撤销令牌 RPC 成功）
+        when(oauth2TokenApi.removeAccessToken(userId, UserTypeEnum.MEMBER.getValue())).thenReturn(success(true));
 
         // 调用
         userService.updateUser(reqVO);

@@ -117,6 +117,9 @@ public class CrmStatisticsPerformanceTargetServiceImplTest extends BaseMockitoUn
         // 准备参数：部门下没有员工
         CrmStatisticsPerformanceTargetReqVO reqVO = new CrmStatisticsPerformanceTargetReqVO().setDeptId(10L)
                 .setYear(2024).setBizType(CrmPerformanceConfigBizTypeEnum.CRM_CONTRACT.getBizType());
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
+        when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Collections.emptyList()));
 
         // 调用
         List<CrmStatisticsPerformanceTargetRespVO> list = performanceTargetService.getPerformanceTargetSummary(reqVO);

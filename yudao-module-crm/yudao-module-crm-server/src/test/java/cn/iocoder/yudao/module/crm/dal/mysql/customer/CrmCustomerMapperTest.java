@@ -100,6 +100,8 @@ public class CrmCustomerMapperTest extends BaseDbUnitTest {
         insertPermission(otherCustomer.getId(), OTHER_USER_ID, CrmPermissionLevelEnum.OWNER);
         // 准备参数
         CrmCustomerPageReqVO reqVO = new CrmCustomerPageReqVO().setSceneType(CrmSceneTypeEnum.INVOLVED.getType());
+        // mock 方法（当前用户不是 CRM 管理员）
+        when(permissionCommonApi.hasAnyRoles(LOGIN_USER_ID, RoleCodeEnum.CRM_ADMIN.getCode())).thenReturn(success(false));
 
         // 调用
         PageResult<CrmCustomerDO> pageResult = customerMapper.selectPage(reqVO, LOGIN_USER_ID);

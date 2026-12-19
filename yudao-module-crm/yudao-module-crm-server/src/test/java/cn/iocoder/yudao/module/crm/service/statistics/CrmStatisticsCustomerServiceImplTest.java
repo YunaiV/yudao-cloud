@@ -78,7 +78,8 @@ public class CrmStatisticsCustomerServiceImplTest extends BaseMockitoUnitTest {
     public void testGetCustomerSummaryByUser() {
         // 准备参数：选中某个部门
         CrmStatisticsCustomerReqVO reqVO = buildDeptReqVO();
-        // mock 方法（部门下的两个员工）
+        // mock 方法（部门没有子部门，部门下的两个员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
         AdminUserRespDTO user100 = new AdminUserRespDTO().setId(100L).setNickname("芋道");
         AdminUserRespDTO user101 = new AdminUserRespDTO().setId(101L).setNickname("源码");
         when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Arrays.asList(user100, user101)));
@@ -144,6 +145,9 @@ public class CrmStatisticsCustomerServiceImplTest extends BaseMockitoUnitTest {
     public void testGetCustomerSummaryByUser_noUser() {
         // 准备参数：部门下没有员工
         CrmStatisticsCustomerReqVO reqVO = buildDeptReqVO();
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
+        when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Collections.emptyList()));
 
         // 调用
         List<CrmStatisticsCustomerSummaryByUserRespVO> list = customerService.getCustomerSummaryByUser(reqVO);

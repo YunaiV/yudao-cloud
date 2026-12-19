@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -64,6 +65,8 @@ public class CrmStatisticsFunnelServiceImplTest extends BaseMockitoUnitTest {
     public void testGetFunnelSummary_noUser() {
         // 准备参数：部门下没有员工
         CrmStatisticsFunnelReqVO reqVO = buildReqVO();
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        mockDeptWithoutUser();
 
         // 调用
         CrmStatisticFunnelSummaryRespVO summary = funnelService.getFunnelSummary(reqVO);
@@ -91,12 +94,19 @@ public class CrmStatisticsFunnelServiceImplTest extends BaseMockitoUnitTest {
     public void testGetBusinessPageByDate_noUser() {
         // 准备参数：部门下没有员工
         CrmStatisticsFunnelReqVO reqVO = buildReqVO();
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        mockDeptWithoutUser();
 
         // 调用
         PageResult<CrmBusinessDO> result = funnelService.getBusinessPageByDate(reqVO);
         // 断言：直接返回空分页，不查询
         assertEquals(0, result.getTotal());
         verifyNoInteractions(businessService);
+    }
+
+    private void mockDeptWithoutUser() {
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
+        when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Collections.emptyList()));
     }
 
     private static CrmStatisticsFunnelReqVO buildReqVO() {

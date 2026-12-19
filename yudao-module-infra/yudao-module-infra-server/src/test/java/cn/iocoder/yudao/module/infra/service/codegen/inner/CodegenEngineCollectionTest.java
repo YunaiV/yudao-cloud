@@ -174,6 +174,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     @Test
     public void testExecute_backend_do() {
         // 准备参数：DO 模式
+        codegenEngine.setJakartaEnable(false);
         codegenProperties.setVoType(CodegenVOTypeEnum.DO.getType());
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
@@ -708,6 +709,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     public void testExecute_compile_excelEnable(CodegenTemplateTypeEnum templateType, CodegenVOTypeEnum voType,
                                                 boolean importEnable, boolean exportEnable) throws Exception {
         // 准备参数：status 带字典，覆盖导出的字典转换 import
+        codegenEngine.setJakartaEnable(false);
         boolean tree = templateType == CodegenTemplateTypeEnum.TREE;
         codegenProperties.setVoType(voType.getType()).setImportEnable(importEnable).setExportEnable(exportEnable);
         codegenEngine.initGlobalBindingMap();

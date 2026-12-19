@@ -49,7 +49,8 @@ public class CrmStatisticsRankServiceImplTest extends BaseMockitoUnitTest {
     public void testGetContractPriceRank() {
         // 准备参数
         CrmStatisticsRankReqVO reqVO = buildReqVO();
-        // mock 方法（部门下的两个员工）
+        // mock 方法（部门没有子部门，部门下的两个员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
         AdminUserRespDTO user100 = new AdminUserRespDTO().setId(100L).setNickname("芋道").setDeptId(10L);
         AdminUserRespDTO user101 = new AdminUserRespDTO().setId(101L).setNickname("源码").setDeptId(10L);
         when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Arrays.asList(user100, user101)));
@@ -80,6 +81,9 @@ public class CrmStatisticsRankServiceImplTest extends BaseMockitoUnitTest {
     public void testGetContractCountRank_noUser() {
         // 准备参数：部门下没有员工
         CrmStatisticsRankReqVO reqVO = buildReqVO();
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
+        when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Collections.emptyList()));
 
         // 调用
         List<CrmStatisticsRankRespVO> list = rankService.getContractCountRank(reqVO);

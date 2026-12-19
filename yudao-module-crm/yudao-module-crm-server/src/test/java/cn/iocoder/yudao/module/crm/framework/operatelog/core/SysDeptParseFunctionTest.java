@@ -27,8 +27,9 @@ public class SysDeptParseFunctionTest extends BaseMockitoUnitTest {
 
     @Test
     public void testApply() {
-        // mock 方法（部门记录）
+        // mock 方法（部门记录、Feign 调用成功但查不到的部门）
         when(deptApi.getDept(1L)).thenReturn(success(new DeptRespDTO().setId(1L).setName("销售部")));
+        when(deptApi.getDept(2L)).thenReturn(success(null));
 
         // 调用，并断言：编号解析成部门名称；查不到时为空串
         assertEquals("销售部", function.apply(1L));

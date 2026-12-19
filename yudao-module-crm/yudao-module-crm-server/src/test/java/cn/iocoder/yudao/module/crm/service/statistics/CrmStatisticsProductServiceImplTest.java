@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,6 +62,9 @@ public class CrmStatisticsProductServiceImplTest extends BaseMockitoUnitTest {
     public void testGetProductSalesList_noUser() {
         // 准备参数：部门下没有员工
         CrmStatisticsProductReqVO reqVO = buildReqVO();
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
+        when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Collections.emptyList()));
 
         // 调用
         List<CrmStatisticsProductSalesRespVO> list = productService.getProductSalesList(reqVO);

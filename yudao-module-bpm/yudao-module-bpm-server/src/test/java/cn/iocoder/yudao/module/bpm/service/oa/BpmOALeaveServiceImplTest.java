@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.bpm.controller.admin.oa.vo.BpmOALeaveCreateReqVO;
 import cn.iocoder.yudao.module.bpm.dal.dataobject.oa.BpmOALeaveDO;
 import cn.iocoder.yudao.module.bpm.dal.mysql.oa.BpmOALeaveMapper;
 import cn.iocoder.yudao.module.bpm.enums.task.BpmTaskStatusEnum;
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceUpdateService;
 import com.google.common.collect.ImmutableMap;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -40,6 +41,8 @@ public class BpmOALeaveServiceImplTest extends BaseDbUnitTest {
 
     @MockBean
     private BpmProcessInstanceApi processInstanceApi;
+    @MockBean
+    private BpmProcessInstanceUpdateService processInstanceUpdateService;
 
     @Test
     public void testCreateLeave_success() {

@@ -6,7 +6,6 @@ import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import lombok.extern.slf4j.Slf4j;
 
-// TODO @AI：挪到 core/util 包？DONE：已从 core/dashboard 挪到 core/util，Excel 导出（AjExcelServiceImpl）也读图片，不只属于大屏
 /**
  * 大屏导出时读取图片内容的工具类
  *
@@ -39,7 +38,7 @@ public final class AjDashboardImageUtils {
         try {
             return SpringUtil.getBean(FileApi.class).getRegisteredFileContent(normalized, maxBytes).getCheckedData();
         } catch (Exception ex) {
-            log.warn("[read][读取文件服务的图片失败，保留原地址] url={}", normalized, ex);
+            log.warn("[read][url({}) 读取文件服务的图片失败，保留原地址]", normalized, ex);
             return null;
         }
     }

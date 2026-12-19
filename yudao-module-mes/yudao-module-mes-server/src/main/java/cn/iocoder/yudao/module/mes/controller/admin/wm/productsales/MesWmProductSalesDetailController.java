@@ -59,14 +59,14 @@ public class MesWmProductSalesDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建销售出库明细")
+    @Operation(summary = "新增销售出库明细")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:create')")
     public CommonResult<Long> createProductSalesDetail(@Valid @RequestBody MesWmProductSalesDetailSaveReqVO createReqVO) {
         return success(productSalesDetailService.createProductSalesDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改销售出库明细")
+    @Operation(summary = "更新销售出库明细")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:update')")
     public CommonResult<Boolean> updateProductSalesDetail(@Valid @RequestBody MesWmProductSalesDetailSaveReqVO updateReqVO) {
         productSalesDetailService.updateProductSalesDetail(updateReqVO);
@@ -83,7 +83,7 @@ public class MesWmProductSalesDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得销售出库明细")
+    @Operation(summary = "查询销售出库明细")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:query')")
     public CommonResult<MesWmProductSalesDetailRespVO> getProductSalesDetail(@RequestParam("id") Long id) {
@@ -95,7 +95,7 @@ public class MesWmProductSalesDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得销售出库明细列表（按行编号）")
+    @Operation(summary = "查询销售出库明细列表（按行编号）")
     @Parameter(name = "lineId", description = "行编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-sales:query')")
     public CommonResult<List<MesWmProductSalesDetailRespVO>> getProductSalesDetailListByLineId(
@@ -104,7 +104,7 @@ public class MesWmProductSalesDetailController {
         return success(buildRespVOList(list));
     }
 
-    // ==================== 拼接 VO ====================
+    // ========== VO 拼装 ==========
 
     private List<MesWmProductSalesDetailRespVO> buildRespVOList(List<MesWmProductSalesDetailDO> list) {
         if (CollUtil.isEmpty(list)) {

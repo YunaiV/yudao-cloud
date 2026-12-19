@@ -74,7 +74,6 @@ import static org.mockito.Mockito.*;
  * @author LeeYan9
  * @since 2022-09-07
  */
-// DONE 芋艿：后续 fix 补充的单测
 @Import(TradeOrderUpdateServiceImpl.class)
 public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
 
@@ -134,7 +133,6 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateOrder_success() {
-        // DONE 芋艿：重新高下
         // 准备参数
         Long userId = 100L;
         String userIp = "127.0.0.1";
@@ -243,7 +241,7 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
         assertEquals(order.getUserId(), orderItem.getUserId());
         assertEquals(order.getId(), orderItem.getOrderId());
         assertEquals(priceOrderItem.getSpuId(), orderItem.getSpuId());
-        assertEquals(priceOrderItem.getSpuName(), orderItem.getSpuName()); // DONE 找不到spuName
+        assertEquals(priceOrderItem.getSpuName(), orderItem.getSpuName());
         assertEquals(priceOrderItem.getSkuId(), orderItem.getSkuId());
         assertEquals(priceOrderItem.getCartId(), orderItem.getCartId());
         assertEquals(priceOrderItem.getCount(), orderItem.getCount());

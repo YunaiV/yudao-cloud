@@ -45,21 +45,29 @@ public class CrmStatisticsProductServiceImpl implements CrmStatisticsProductServ
 
     @Override
     public List<CrmStatisticsProductSalesRespVO> getProductSalesList(CrmStatisticsProductReqVO reqVO) {
+        // 1. 查询用户编号数组
         reqVO.setUserIds(getUserIds(reqVO));
         if (CollUtil.isEmpty(reqVO.getUserIds())) {
             return Collections.emptyList();
         }
+        // 2. 查询产品分类编号数组
         fillCategoryIds(reqVO);
+
+        // 3. 查询统计数据
         return productMapper.selectProductSalesList(reqVO);
     }
 
     @Override
     public List<CrmStatisticsProductCategoryRespVO> getProductCategorySummary(CrmStatisticsProductReqVO reqVO) {
+        // 1. 查询用户编号数组
         reqVO.setUserIds(getUserIds(reqVO));
         if (CollUtil.isEmpty(reqVO.getUserIds())) {
             return Collections.emptyList();
         }
+        // 2. 查询产品分类编号数组
         fillCategoryIds(reqVO);
+
+        // 3. 查询统计数据
         return productMapper.selectProductCategorySummary(reqVO);
     }
 
@@ -81,9 +89,9 @@ public class CrmStatisticsProductServiceImpl implements CrmStatisticsProductServ
     }
 
     /**
-     * 获取用户编号数组
+     * 查询用户编号数组
      *
-     * 如果用户编号为空，则获得部门下的用户编号数组，包括子部门的所有用户编号
+     * 如果用户编号为空，则查询部门下的用户编号数组，包括子部门的所有用户编号
      *
      * @param reqVO 请求参数
      * @return 用户编号数组

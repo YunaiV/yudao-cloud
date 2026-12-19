@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 
 /**
- * 回款审批的结果的监听器实现类
+ * 回款审批结果的监听器实现类
  *
  * @author HUIHUI
  */

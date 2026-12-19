@@ -1,12 +1,13 @@
 package cn.iocoder.yudao.module.product.controller.admin.comment.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.ToString;
 
 import javax.validation.constraints.NotNull;
 
-@Schema(description = "管理后台 - 商品评价可见修改 Request VO")
+@Schema(description = "管理后台 - 商品评价可见性更新 Request VO")
 @Data
 @ToString(callSuper = true)
 public class ProductCommentUpdateVisibleReqVO {

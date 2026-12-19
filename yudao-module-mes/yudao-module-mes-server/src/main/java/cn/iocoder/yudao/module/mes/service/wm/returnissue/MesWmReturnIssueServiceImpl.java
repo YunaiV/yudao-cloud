@@ -86,7 +86,7 @@ public class MesWmReturnIssueServiceImpl implements MesWmReturnIssueService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateReturnIssue(MesWmReturnIssueSaveReqVO updateReqVO) {
-        // 1.1 校验存在 + 准备中状态
+        // 1.1 校验存在 + 草稿状态
         MesWmReturnIssueDO oldIssue = validateReturnIssueExistsAndPrepare(updateReqVO.getId());
         // 1.2 校验关联数据
         validateReturnIssueSaveData(updateReqVO);
@@ -104,7 +104,7 @@ public class MesWmReturnIssueServiceImpl implements MesWmReturnIssueService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteReturnIssue(Long id) {
-        // 1. 校验存在 + 准备中状态
+        // 1. 校验存在 + 草稿状态
         validateReturnIssueExistsAndPrepare(id);
 
         // 2.1 级联删除明细
@@ -256,7 +256,7 @@ public class MesWmReturnIssueServiceImpl implements MesWmReturnIssueService {
     }
 
     /**
-     * 校验生产退料单存在且为准备中状态
+     * 校验生产退料单存在且为草稿状态
      */
     @Override
     public MesWmReturnIssueDO validateReturnIssueExistsAndPrepare(Long id) {

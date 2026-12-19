@@ -59,14 +59,14 @@ public class MesWmProductReceiptDetailController {
     private MesWmWarehouseAreaService areaService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品收货单明细")
+    @Operation(summary = "新增产品收货单明细")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:create')")
     public CommonResult<Long> createProductReceiptDetail(@Valid @RequestBody MesWmProductReceiptDetailSaveReqVO createReqVO) {
         return success(productReceiptDetailService.createProductReceiptDetail(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改产品收货单明细")
+    @Operation(summary = "更新产品收货单明细")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:update')")
     public CommonResult<Boolean> updateProductReceiptDetail(@Valid @RequestBody MesWmProductReceiptDetailSaveReqVO updateReqVO) {
         productReceiptDetailService.updateProductReceiptDetail(updateReqVO);
@@ -83,7 +83,7 @@ public class MesWmProductReceiptDetailController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品收货单明细")
+    @Operation(summary = "查询产品收货单明细")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:query')")
     public CommonResult<MesWmProductReceiptDetailRespVO> getProductReceiptDetail(@RequestParam("id") Long id) {
@@ -95,7 +95,7 @@ public class MesWmProductReceiptDetailController {
     }
 
     @GetMapping("/list-by-line")
-    @Operation(summary = "获得产品收货单明细列表（按行编号）")
+    @Operation(summary = "查询产品收货单明细列表（按行编号）")
     @Parameter(name = "lineId", description = "行编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:wm-product-receipt:query')")
     public CommonResult<List<MesWmProductReceiptDetailRespVO>> getProductReceiptDetailListByLineId(
@@ -104,7 +104,7 @@ public class MesWmProductReceiptDetailController {
         return success(buildRespVOList(list));
     }
 
-    // ==================== 拼接 VO ====================
+    // ========== VO 拼装 ==========
 
     private List<MesWmProductReceiptDetailRespVO> buildRespVOList(List<MesWmProductReceiptDetailDO> list) {
         if (CollUtil.isEmpty(list)) {

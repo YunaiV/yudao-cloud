@@ -110,8 +110,8 @@
         <micrometer.version>1.15.12</micrometer.version>
         <jackson.version>2.21.4</jackson.version>
         <!-- AI 相关 -->
-        <spring-ai.version>2.1.1-jdk8-preview-20261206</spring-ai.version>
-        <spring-ai-alibaba.version>1.1.2.2-jdk8-20261119</spring-ai-alibaba.version>
+        <spring-ai.version>2.1.2-jdk8-preview-20261218</spring-ai.version>
+        <spring-ai-alibaba.version>2.1.0.2-jdk8-preview-20261218</spring-ai-alibaba.version>
         <tinyflow.version>1.2.6</tinyflow.version>
         <!-- https://mvnrepository.com/artifact/com.volcengine/volcengine-java-sdk-ark-runtime -->
         <!-- 注意：使用 volcengine-java-sdk-ark-runtime 系列（2.0.0 起兼容 Jackson 2.20+ 的 PropertyNamingStrategies），
@@ -123,7 +123,7 @@
         <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
         <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
         <langgraph4j.version>1.9.10-jdk8-20261128</langgraph4j.version>
-        <langchain4j.version>1.25.0-jdk8-preview-20261202</langchain4j.version>
+        <langchain4j.version>1.26.0-jdk8-preview-20261218</langchain4j.version>
         <agentscope-a2a-sdk.version>2.1.0-jdk8-preview-20261202</agentscope-a2a-sdk.version> <!-- A2A Java SDK 1.5 的 JDK8 版本 -->
         <jgit.version>5.13.5.202508271544-r</jgit.version> <!-- JDK8 只能使用 5.13.X，6.X 起需要 JDK11 -->
     </properties>

@@ -11,7 +11,7 @@ import javax.annotation.Resource;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 /**
- * 积分商城活动 Api 接口实现类
+ * 积分商城活动 API 实现类
  *
  * @author HUIHUI
  */

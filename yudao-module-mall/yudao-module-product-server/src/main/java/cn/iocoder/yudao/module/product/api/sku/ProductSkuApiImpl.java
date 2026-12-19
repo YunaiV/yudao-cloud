@@ -43,7 +43,7 @@ public class ProductSkuApiImpl implements ProductSkuApi {
 
     @Override
     public CommonResult<List<ProductSkuRespDTO>> getSkuListBySpuId(Collection<Long> spuIds) {
-        List<ProductSkuDO> skus = productSkuService.getSkuListBySpuId(spuIds);
+        List<ProductSkuDO> skus = productSkuService.getSkuListBySpuIds(spuIds);
         return success(BeanUtils.toBean(skus, ProductSkuRespDTO.class));
     }
 

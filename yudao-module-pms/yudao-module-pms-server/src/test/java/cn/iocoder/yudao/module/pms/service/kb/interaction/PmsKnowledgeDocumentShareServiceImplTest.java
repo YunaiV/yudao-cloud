@@ -117,7 +117,6 @@ public class PmsKnowledgeDocumentShareServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         documentShareService.updateShareMemberList(document.getId(), Collections.singletonList(memberUserId), userId);
-
         // 断言
         assertEquals(Collections.singletonList(memberUserId),
                 documentShareMapper.selectByDocumentId(document.getId()).getShareUserIds());
@@ -150,7 +149,6 @@ public class PmsKnowledgeDocumentShareServiceImplTest extends BaseDbUnitTest {
         // 调用
         documentShareService.updateShareMemberList(document.getId(),
                 Arrays.asList(memberUserId, memberUserId), userId);
-
         // 断言：持久化和用户校验均使用去重后的名单
         List<Long> expectedUserIds = Collections.singletonList(memberUserId);
         assertEquals(expectedUserIds,
@@ -195,7 +193,6 @@ public class PmsKnowledgeDocumentShareServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PmsKnowledgeDocumentShareDO result = documentShareService.getActiveDocumentShare(document.getId(), userId);
-
         // 断言
         assertEquals(share.getId(), result.getId());
         verify(contentPermissionService).validateContentPermissionReadable(

@@ -47,7 +47,7 @@ public class MesProRouteProductBomController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工艺路线产品 BOM")
+    @Operation(summary = "新增工艺路线产品 BOM")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:update')")
     public CommonResult<Long> createRouteProductBom(@Valid @RequestBody MesProRouteProductBomSaveReqVO createReqVO) {
         return success(routeProductBomService.createRouteProductBom(createReqVO));
@@ -71,7 +71,7 @@ public class MesProRouteProductBomController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工艺路线产品 BOM")
+    @Operation(summary = "查询工艺路线产品 BOM")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:pro-route:query')")
     public CommonResult<MesProRouteProductBomRespVO> getRouteProductBom(@RequestParam("id") Long id) {
@@ -95,7 +95,7 @@ public class MesProRouteProductBomController {
         return success(buildRouteProductBomRespVOList(list));
     }
 
-    // ==================== 拼接 VO ====================
+    // ========== VO 拼装 ==========
 
     private List<MesProRouteProductBomRespVO> buildRouteProductBomRespVOList(List<MesProRouteProductBomDO> list) {
         if (CollUtil.isEmpty(list)) {

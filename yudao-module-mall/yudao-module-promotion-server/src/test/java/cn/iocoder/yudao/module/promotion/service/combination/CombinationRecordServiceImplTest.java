@@ -218,6 +218,10 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         });
         combinationRecordMapper.insert(headRecord);
         combinationRecordMapper.insert(memberRecord);
+        // mock 方法（取消已支付订单 RPC 成功）
+        Integer cancelType = TradeOrderCancelTypeEnum.COMBINATION_CLOSE.getType();
+        when(tradeOrderApi.cancelPaidOrder(USER_ID, ORDER_ID, cancelType)).thenReturn(success(true));
+        when(tradeOrderApi.cancelPaidOrder(101L, 601L, cancelType)).thenReturn(success(true));
 
         // 调用
         combinationRecordService.handleExpireRecord(headRecord);

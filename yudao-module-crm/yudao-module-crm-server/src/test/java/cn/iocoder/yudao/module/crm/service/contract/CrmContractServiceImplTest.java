@@ -355,6 +355,7 @@ public class CrmContractServiceImplTest extends BaseMockitoUnitTest {
     }
 
     private void mockCrmAdmin(boolean crmAdmin) {
+        springUtilMockedStatic.when(() -> SpringUtil.getBean(PermissionCommonApi.class)).thenReturn(permissionCommonApi);
         when(permissionCommonApi.hasAnyRoles(LOGIN_USER_ID, RoleCodeEnum.CRM_ADMIN.getCode())).thenReturn(success(crmAdmin));
     }
 

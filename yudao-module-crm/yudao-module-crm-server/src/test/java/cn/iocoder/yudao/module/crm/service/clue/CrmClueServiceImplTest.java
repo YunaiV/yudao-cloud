@@ -90,7 +90,8 @@ public class CrmClueServiceImplTest extends BaseMockitoUnitTest {
 
         // 调用
         clueService.createClue(reqVO);
-        // 断言：新增线索，并创建负责人的数据权限
+        // 断言：校验负责人有效，新增线索，并创建负责人的数据权限
+        verify(adminUserApi).validateUser(OWNER_USER_ID);
         verify(clueMapper).insert(argThat((CrmClueDO clue) ->
                 Objects.equals(clue.getName(), "线索001") && Objects.equals(clue.getOwnerUserId(), OWNER_USER_ID)));
         verify(crmPermissionService).createPermission(argThat((CrmPermissionCreateReqBO createReqBO) ->
@@ -103,6 +104,8 @@ public class CrmClueServiceImplTest extends BaseMockitoUnitTest {
     public void testCreateClue_ownerNotExists() {
         // 准备参数
         CrmClueSaveReqVO reqVO = new CrmClueSaveReqVO().setName("线索001").setOwnerUserId(OWNER_USER_ID);
+        // mock 方法（负责人查不到：Feign 调用成功，但返回的用户为空）
+        when(adminUserApi.getUser(OWNER_USER_ID)).thenReturn(success(null));
 
         // 调用，并断言异常：负责人查不到
         assertServiceException(() -> clueService.createClue(reqVO), USER_NOT_EXISTS);

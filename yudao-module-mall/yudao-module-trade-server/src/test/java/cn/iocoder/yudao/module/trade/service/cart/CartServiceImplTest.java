@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.trade.service.cart;
 
-import static org.mockito.ArgumentMatchers.any;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.product.api.sku.ProductSkuApi;
@@ -55,14 +54,11 @@ public class CartServiceImplTest extends BaseDbUnitTest {
         AppCartAddReqVO reqVO = new AppCartAddReqVO().setSkuId(10L).setCount(3);
         // mock 方法
         when(productSkuApi.getSku(eq(10L))).thenReturn(CommonResult.success(new ProductSkuRespDTO().setId(10L).setSpuId(20L).setStock(10)));
-        when(cartMapper.insert(any(CartDO.class))).thenAnswer(invocation -> {
-            invocation.<CartDO>getArgument(0).setId(100L);
-            return 1;
-        });
 
         // 调用
         Long cartId = cartService.addCart(userId, reqVO);
-        // 断言
+        // 断言：返回 H2 自增分配的购物项编号
+        assertNotNull(cartId);
         List<CartDO> carts = cartMapper.selectList();
         assertEquals(1, carts.size());
         CartDO cart = carts.get(0);

@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.promotion.controller.admin.article.vo.category.Ar
 import cn.iocoder.yudao.module.promotion.controller.app.article.vo.category.AppArticleCategoryRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.article.ArticleCategoryDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -17,14 +18,12 @@ import java.util.List;
  *
  * @author HUIHUI
  */
-@Mapper
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ArticleCategoryConvert {
 
     ArticleCategoryConvert INSTANCE = Mappers.getMapper(ArticleCategoryConvert.class);
 
-    ArticleCategoryDO convert(ArticleCategoryCreateReqVO bean);
-
-    ArticleCategoryDO convert(ArticleCategoryUpdateReqVO bean);
+    ArticleCategoryDO convert(ArticleCategorySaveReqVO bean);
 
     ArticleCategoryRespVO convert(ArticleCategoryDO bean);
 

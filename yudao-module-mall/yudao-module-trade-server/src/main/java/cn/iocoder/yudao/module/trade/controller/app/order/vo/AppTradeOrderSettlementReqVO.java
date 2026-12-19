@@ -24,7 +24,7 @@ public class AppTradeOrderSettlementReqVO {
     @NotEmpty(message = "商品不能为空")
     private List<Item> items;
 
-    @Schema(description = "优惠劵编号", example = "1024")
+    @Schema(description = "优惠券编号", example = "1024")
     private Long couponId;
 
     @Schema(description = "是否使用积分", requiredMode = Schema.RequiredMode.REQUIRED, example = "true")
@@ -32,7 +32,7 @@ public class AppTradeOrderSettlementReqVO {
     private Boolean pointStatus;
 
     // ========== 配送相关相关字段 ==========
-    @Schema(description = "配送方式", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "配送方式，参见 DeliveryTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @InEnum(value = DeliveryTypeEnum.class, message = "配送方式不正确")
     private Integer deliveryType;
 

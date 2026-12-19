@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-@Schema(description = "管理后台 - 商品 SPU Status 更新 Request VO")
+@Schema(description = "管理后台 - 商品 SPU 状态更新 Request VO")
 @Data
 public class ProductSpuUpdateStatusReqVO{
 
@@ -14,7 +14,7 @@ public class ProductSpuUpdateStatusReqVO{
     @NotNull(message = "商品编号不能为空")
     private Long id;
 
-    @Schema(description = "商品状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "商品状态，参见 ProductSpuStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "商品状态不能为空")
     @InEnum(ProductSpuStatusEnum.class)
     private Integer status;

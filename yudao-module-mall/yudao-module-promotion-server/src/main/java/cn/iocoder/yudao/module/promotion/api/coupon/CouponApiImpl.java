@@ -16,7 +16,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 /**
- * 优惠劵 API 实现类
+ * 优惠券 API 实现类
  *
  * @author 芋道源码
  */

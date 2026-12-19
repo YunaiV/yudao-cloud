@@ -102,7 +102,6 @@ public class PmsKnowledgeContentPermissionServiceImplTest extends BaseDbUnitTest
 
         // 调用
         Long permissionId = permissionService.createDefaultContentPermission(libraryId, userId);
-
         // 断言
         PmsKnowledgeContentPermissionDO permission = permissionMapper.selectById(permissionId);
         assertNotNull(permission);
@@ -135,7 +134,6 @@ public class PmsKnowledgeContentPermissionServiceImplTest extends BaseDbUnitTest
 
         // 调用
         Integer level = permissionService.getCurrentUserContentPermissionLevel(permission.getId(), libraryId, userId);
-
         // 断言
         assertEquals(PmsKnowledgeContentLevelEnum.PREVIEW.getLevel(), level);
     }
@@ -161,7 +159,6 @@ public class PmsKnowledgeContentPermissionServiceImplTest extends BaseDbUnitTest
         Set<Long> memberUserIds = new LinkedHashSet<>();
         permissionService.getContentPermissionMemberList(permission.getId(), userId)
                 .forEach(member -> memberUserIds.add(member.getUserId()));
-
         // 断言
         assertEquals(Collections.singleton(collaboratorUserId), memberUserIds);
         verify(libraryMemberService).validateLibraryReadable(libraryId, userId);
@@ -182,7 +179,6 @@ public class PmsKnowledgeContentPermissionServiceImplTest extends BaseDbUnitTest
 
         // 调用
         Integer level = permissionService.getCurrentUserContentPermissionLevel(permission.getId(), libraryId, userId);
-
         // 断言
         assertNull(level);
     }
@@ -243,7 +239,6 @@ public class PmsKnowledgeContentPermissionServiceImplTest extends BaseDbUnitTest
         // 调用
         Set<Long> permissionIds = permissionService.getReadableContentPermissionIdSet(
                 Arrays.asList(adminLibraryId, collaboratorLibraryId, deniedLibraryId), userId);
-
         // 断言
         assertEquals(new LinkedHashSet<>(Arrays.asList(adminPermission.getId(), collaboratorPermission.getId())),
                 permissionIds);

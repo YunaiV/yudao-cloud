@@ -33,7 +33,7 @@ public class ProductSkuRespDTO {
     private Integer stock;
     @Schema(description = "商品重量，单位：kg 千克", requiredMode = Schema.RequiredMode.REQUIRED, example = "1.5")
     private Double weight;
-    @Schema(description = "商品体积，单位：m^3 平米", requiredMode = Schema.RequiredMode.REQUIRED, example = "3.0")
+    @Schema(description = "商品体积，单位：m^3 立方米", requiredMode = Schema.RequiredMode.REQUIRED, example = "3.0")
     private Double volume;
 
     @Schema(description = "一级分销的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "550")

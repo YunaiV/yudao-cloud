@@ -61,4 +61,5 @@ public class CrmReceivablePlanServiceImplTest extends BaseMockitoUnitTest {
         verify(receivablePlanMapper).insert(argThat((CrmReceivablePlanDO row) ->
                 Objects.equals(row.getCustomerId(), 20L) && Objects.equals(row.getPeriod(), 1)));
     }
+
 }

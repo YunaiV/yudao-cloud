@@ -5,7 +5,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.ToString;
 
-@Schema(description = "管理后台 - 分销用户 - 修改推广员 Request VO")
+import jakarta.validation.constraints.NotNull;
+
+@Schema(description = "管理后台 - 分销用户 - 更新推广员 Request VO")
 @Data
 @ToString(callSuper = true)
 public class BrokerageUserUpdateBrokerageUserReqVO {

@@ -12,7 +12,7 @@ import lombok.Data;
 public class SocialWxQrcodeReqDTO {
 
     /**
-     * 页面路径不能携带参数（参数请放在scene字段里）
+     * 场景的默认值
      */
     public static final String SCENE = "";
     /**

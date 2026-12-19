@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.USER_EMAIL_USED;
@@ -210,6 +211,8 @@ public class MemberUserServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         AppMemberUserUpdateMobileReqVO reqVO = new AppMemberUserUpdateMobileReqVO().setMobile(OTHER_MOBILE)
                 .setCode("1111").setOldCode("2222");
+        // mock 方法（验证码校验并消费成功）
+        when(smsCodeApi.useSmsCode(any(SmsCodeUseReqDTO.class))).thenReturn(success(true));
 
         // 调用
         memberUserService.updateUserMobile(dbUser.getId(), reqVO);
@@ -231,6 +234,8 @@ public class MemberUserServiceImplTest extends BaseDbUnitTest {
         // 准备参数（不传原手机的验证码）
         AppMemberUserUpdateMobileReqVO reqVO = new AppMemberUserUpdateMobileReqVO().setMobile(OTHER_MOBILE)
                 .setCode("1111");
+        // mock 方法（验证码校验并消费成功）
+        when(smsCodeApi.useSmsCode(any(SmsCodeUseReqDTO.class))).thenReturn(success(true));
 
         // 调用
         memberUserService.updateUserMobile(dbUser.getId(), reqVO);
@@ -268,6 +273,7 @@ public class MemberUserServiceImplTest extends BaseDbUnitTest {
         AppMemberUserUpdatePasswordReqVO reqVO = new AppMemberUserUpdatePasswordReqVO().setPassword("new-password")
                 .setCode("1111");
         // mock 方法
+        when(smsCodeApi.useSmsCode(any(SmsCodeUseReqDTO.class))).thenReturn(success(true));
         when(passwordEncoder.encode(eq("new-password"))).thenReturn("encoded-new-password");
 
         // 调用
@@ -288,6 +294,7 @@ public class MemberUserServiceImplTest extends BaseDbUnitTest {
         AppMemberUserResetPasswordReqVO reqVO = new AppMemberUserResetPasswordReqVO().setMobile(MOBILE)
                 .setCode("1111").setPassword("new-password");
         // mock 方法
+        when(smsCodeApi.useSmsCode(any(SmsCodeUseReqDTO.class))).thenReturn(success(true));
         when(passwordEncoder.encode(eq("new-password"))).thenReturn("encoded-new-password");
 
         // 调用

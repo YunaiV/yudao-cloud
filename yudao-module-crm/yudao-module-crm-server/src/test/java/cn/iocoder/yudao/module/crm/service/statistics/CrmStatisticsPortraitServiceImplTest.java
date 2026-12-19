@@ -100,6 +100,9 @@ public class CrmStatisticsPortraitServiceImplTest extends BaseMockitoUnitTest {
     public void testGetCustomerSummaryByArea_noUser() {
         // 准备参数：部门下没有员工
         CrmStatisticsPortraitReqVO reqVO = buildReqVO();
+        // mock 方法（部门没有子部门，部门下也没有员工）
+        when(deptApi.getChildDeptList(10L)).thenReturn(success(Collections.emptyList()));
+        when(adminUserApi.getUserListByDeptIds(Collections.singletonList(10L))).thenReturn(success(Collections.emptyList()));
 
         // 调用
         List<CrmStatisticCustomerAreaRespVO> list = portraitService.getCustomerSummaryByArea(reqVO);

@@ -282,6 +282,7 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
         BpmTaskUpdateServiceImpl spyService = spy(taskService);
         doReturn(task).when(taskQueryService).validateTask(1L, "task-1");
         when(task.getAssignee()).thenReturn("1");
+        when(adminUserApi.getUser(2L)).thenReturn(success(null));
 
         // 调用，并断言异常
         assertServiceException(() -> spyService.delegateTask(1L, new BpmTaskDelegateReqVO().setId("task-1")
@@ -294,6 +295,7 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
         BpmTaskUpdateServiceImpl spyService = spy(taskService);
         doReturn(task).when(taskQueryService).validateTask(1L, "task-1");
         when(task.getAssignee()).thenReturn(null);
+        when(adminUserApi.getUser(2L)).thenReturn(success(null));
 
         // 调用，并断言：不应因 assignee 为空触发空指针
         assertServiceException(() -> spyService.delegateTask(1L, new BpmTaskDelegateReqVO().setId("task-1")
@@ -318,6 +320,7 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
         BpmTaskUpdateServiceImpl spyService = spy(taskService);
         doReturn(task).when(taskQueryService).validateTask(1L, "task-1");
         when(task.getAssignee()).thenReturn("1");
+        when(adminUserApi.getUser(2L)).thenReturn(success(null));
 
         // 调用，并断言异常
         assertServiceException(() -> spyService.transferTask(1L, new BpmTaskTransferReqVO().setId("task-1")
@@ -355,6 +358,7 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
         TaskQuery taskQuery = mock(TaskQuery.class, RETURNS_SELF);
         when(flowableTaskService.createTaskQuery()).thenReturn(taskQuery);
         when(taskQuery.list()).thenReturn(List.of());
+        when(adminUserApi.getUserList(Set.of(2L))).thenReturn(success(List.of()));
 
         // 调用，并断言异常
         assertServiceException(() -> spyService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId("task-1")
@@ -808,7 +812,7 @@ public class BpmTaskUpdateServiceImplTest extends BaseMockitoUnitTest {
         HistoricTaskInstanceQuery historicTaskQuery = mockHistoricTaskQuery();
         HistoricTaskInstance historicTask = mock(HistoricTaskInstance.class);
         lenient().when(historicTask.getTaskDefinitionKey()).thenReturn(taskDefinitionKey);
-        when(historicTaskQuery.singleResult()).thenReturn(historicTask);
+        doReturn(historicTask).when(historicTaskQuery).singleResult();
         return historicTask;
     }
 

@@ -42,6 +42,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
 import static cn.iocoder.yudao.module.crm.enums.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -335,6 +336,7 @@ public class CrmCustomerServiceImplTest extends BaseMockitoUnitTest {
         List<Long> ids = Arrays.asList(1L, 2L);
         // mock 方法（两个客户都在公海；没有配置拥有客户数上限）
         when(customerMapper.selectByIds(ids)).thenReturn(Arrays.asList(buildCustomer(1L, null), buildCustomer(2L, null)));
+        mockReceiveOwnerValid();
         mockSelf();
 
         // 调用
@@ -383,6 +385,7 @@ public class CrmCustomerServiceImplTest extends BaseMockitoUnitTest {
         List<Long> ids = Arrays.asList(1L, 2L);
         // mock 方法（客户 2 已有负责人）
         when(customerMapper.selectByIds(ids)).thenReturn(Arrays.asList(buildCustomer(1L, null), buildCustomer(2L, OWNER_USER_ID)));
+        mockReceiveOwnerValid();
 
         // 调用，并断言异常：整批拒绝
         assertServiceException(() -> customerService.receiveCustomer(ids, LOGIN_USER_ID, true), CUSTOMER_OWNER_EXISTS, "客户2");
@@ -396,6 +399,7 @@ public class CrmCustomerServiceImplTest extends BaseMockitoUnitTest {
         List<Long> ids = Arrays.asList(1L, 2L);
         // mock 方法（两个客户都在公海；上限 2 个，成交客户也占用；已拥有 1 个）
         when(customerMapper.selectByIds(ids)).thenReturn(Arrays.asList(buildCustomer(1L, null), buildCustomer(2L, null)));
+        mockReceiveOwnerValid();
         when(customerLimitConfigService.getCustomerLimitConfigListByTypeAndUserId(
                 CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT.getType(), LOGIN_USER_ID))
                 .thenReturn(Collections.singletonList(new CrmCustomerLimitConfigDO().setMaxCount(2).setDealCountEnabled(true)));
@@ -437,6 +441,10 @@ public class CrmCustomerServiceImplTest extends BaseMockitoUnitTest {
         // 断言：不查询客户
         assertEquals(0, count);
         verifyNoInteractions(customerMapper);
+    }
+
+    private void mockReceiveOwnerValid() {
+        when(adminUserApi.validateUserList(Collections.singletonList(LOGIN_USER_ID))).thenReturn(success(true));
     }
 
     private void mockSelf() {

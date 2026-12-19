@@ -27,9 +27,10 @@ public class SysAdminUserParseFunctionTest extends BaseMockitoUnitTest {
 
     @Test
     public void testApply() {
-        // mock 方法（有手机号的用户、没有手机号的用户）
+        // mock 方法（有手机号的用户、没有手机号的用户、Feign 调用成功但查不到的用户）
         when(adminUserApi.getUser(1L)).thenReturn(success(new AdminUserRespDTO().setId(1L).setNickname("芋道").setMobile("15601691300")));
         when(adminUserApi.getUser(2L)).thenReturn(success(new AdminUserRespDTO().setId(2L).setNickname("源码")));
+        when(adminUserApi.getUser(3L)).thenReturn(success(null));
 
         // 调用，并断言：有手机号时带上手机号；没有时只返回昵称；查不到时为空串
         assertEquals("芋道(15601691300)", function.apply(1L));

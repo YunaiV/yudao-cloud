@@ -23,7 +23,6 @@ import cn.iocoder.yudao.module.system.enums.logger.LoginLogTypeEnum;
 import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import cn.iocoder.yudao.module.system.enums.oauth2.OAuth2ClientConstants;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -72,18 +71,13 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
     @Mock
     private SocialClientApi socialClientApi;
 
-    @BeforeEach
-    public void setUp() {
-        // mock 方法：Cloud 登录日志 RPC 正常返回
-        when(loginLogApi.createLoginLog(any())).thenReturn(success(true));
-    }
-
     @Test
     public void testLogin_userNotExists() {
         // 准备参数
         AppAuthLoginReqVO reqVO = AppAuthLoginReqVO.builder().mobile(MOBILE).password(PASSWORD).build();
         // mock 方法：账号不存在
         when(userService.getUserByMobile(eq(MOBILE))).thenReturn(null);
+        mockCreateLoginLog();
 
         // 调用，并断言异常
         assertServiceException(() -> authService.login(reqVO), AUTH_LOGIN_BAD_CREDENTIALS);
@@ -101,6 +95,7 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
         MemberUserDO user = randomUserDO(o -> o.setMobile(MOBILE).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByMobile(eq(MOBILE))).thenReturn(user);
         when(userService.isPasswordMatch(eq(PASSWORD), eq(user.getPassword()))).thenReturn(false);
+        mockCreateLoginLog();
 
         // 调用，并断言异常
         assertServiceException(() -> authService.login(reqVO), AUTH_LOGIN_BAD_CREDENTIALS);
@@ -117,6 +112,7 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
         MemberUserDO user = randomUserDO(o -> o.setMobile(MOBILE).setStatus(CommonStatusEnum.DISABLE.getStatus()));
         when(userService.getUserByMobile(eq(MOBILE))).thenReturn(user);
         when(userService.isPasswordMatch(eq(PASSWORD), eq(user.getPassword()))).thenReturn(true);
+        mockCreateLoginLog();
 
         // 调用，并断言异常
         assertServiceException(() -> authService.login(reqVO), AUTH_LOGIN_USER_DISABLED);
@@ -133,6 +129,7 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
         MemberUserDO user = randomUserDO(o -> o.setMobile(MOBILE).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByMobile(eq(MOBILE))).thenReturn(user);
         when(userService.isPasswordMatch(eq(PASSWORD), eq(user.getPassword()))).thenReturn(true);
+        mockCreateLoginLog();
         // mock 方法：令牌
         OAuth2AccessTokenRespDTO accessToken = new OAuth2AccessTokenRespDTO().setAccessToken("access-token")
                 .setRefreshToken("refresh-token").setUserId(user.getId())
@@ -182,6 +179,8 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
                 .setNickname("芋道").setPassword(PASSWORD);
         // mock 方法（手机号未注册）
         when(userService.getUserByMobile(eq(MOBILE))).thenReturn(null);
+        // mock 方法（验证码校验并消费成功）
+        when(smsCodeApi.useSmsCode(any(SmsCodeUseReqDTO.class))).thenReturn(success(true));
         // mock 方法（创建用户）
         MemberUserDO user = randomUserDO(o -> o.setMobile(MOBILE).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.createUserForRegister(eq(MOBILE), eq("芋道"), eq(PASSWORD), isNull(), anyInt()))
@@ -190,6 +189,7 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
         OAuth2AccessTokenRespDTO accessToken = new OAuth2AccessTokenRespDTO().setAccessToken("access-token")
                 .setRefreshToken("refresh-token").setUserId(user.getId());
         when(oauth2TokenApi.createAccessToken(any())).thenReturn(success(accessToken));
+        mockCreateLoginLog();
 
         // 调用
         AppAuthLoginRespVO respVO = authService.register(reqVO);
@@ -258,6 +258,8 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
                 .setScene(SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene());
         // mock 方法（当前登录的用户）
         when(userService.getUser(eq(userId))).thenReturn(randomUserDO(o -> o.setId(userId).setMobile(MOBILE)));
+        // mock 方法（验证码发送成功）
+        when(smsCodeApi.sendSmsCode(any(SmsCodeSendReqDTO.class))).thenReturn(success(true));
 
         // 调用
         authService.sendSmsCode(userId, reqVO);
@@ -267,6 +269,13 @@ public class MemberAuthServiceTest extends BaseMockitoUnitTest {
     }
 
     // ========== 私有方法 ==========
+
+    /**
+     * mock 登录日志 RPC 正常返回；只在会记录登录日志的用例里调用，记录的内容由 {@link #assertLoginLog} 或 verify 核对
+     */
+    private void mockCreateLoginLog() {
+        when(loginLogApi.createLoginLog(any(LoginLogCreateReqDTO.class))).thenReturn(success(true));
+    }
 
     private void assertLoginLog(Long userId, LoginResultEnum result) {
         ArgumentCaptor<LoginLogCreateReqDTO> captor = ArgumentCaptor.forClass(LoginLogCreateReqDTO.class);

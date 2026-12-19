@@ -35,9 +35,9 @@ public interface MemberUserApi {
     CommonResult<List<MemberUserRespDTO>> getUserList(@RequestParam("ids") Collection<Long> ids);
 
     /**
-     * 获得会员用户 Map
+     * 查询指定编号的会员用户 Map
      *
-     * @param ids 用户编号的数组
+     * @param ids 用户编号集合
      * @return 会员用户 Map
      */
     default Map<Long, MemberUserRespDTO> getUserMap(Collection<Long> ids) {

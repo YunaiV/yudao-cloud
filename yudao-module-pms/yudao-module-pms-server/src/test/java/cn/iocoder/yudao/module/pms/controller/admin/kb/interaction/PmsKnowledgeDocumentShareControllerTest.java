@@ -41,7 +41,6 @@ public class PmsKnowledgeDocumentShareControllerTest {
 
         // 调用
         PmsKnowledgeDocumentSharePublicRespVO result = controller.getDocumentByToken(token).getData();
-
         // 断言
         assertNull(result.getContent());
         assertEquals(previewUrl, result.getPreviewUrl());

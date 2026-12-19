@@ -80,6 +80,7 @@ public class IotDeviceDO extends TenantBaseDO {
     /**
      * 设备类型
      * <p>
+     * 枚举 {@link IotProductDeviceTypeEnum}
      * 冗余 {@link IotProductDO#getDeviceType()}
      */
     private Integer deviceType;

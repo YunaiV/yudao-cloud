@@ -56,7 +56,7 @@ public class BannerApplicationRunner implements ApplicationRunner {
             // OA 办公自动化
             System.out.println("[OA 协同办公 yudao-module-oa - 教程][参考 https://cloud.iocoder.cn/oa/build/ 开启]");
             // AI 大模型
-            if (!org.springframework.util.ClassUtils.isPresent("cn.iocoder.yudao.module.ai1.framework.web.config.AiWebConfiguration", getClass().getClassLoader())) {
+            if (!org.springframework.util.ClassUtils.isPresent("cn.iocoder.yudao.module.ai.framework.web.config.AiWebConfiguration", getClass().getClassLoader())) {
                 System.out.println("[AI Agent 平台（SpringAI） yudao-module-ai - 已禁用][参考 https://cloud.iocoder.cn/ai/build/ 开启]");
             }
             // IoT 物联网

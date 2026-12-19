@@ -51,7 +51,7 @@ public class MesMdProductBomController {
     private MesMdUnitMeasureService unitMeasureService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建产品BOM")
+    @Operation(summary = "新增产品BOM")
     @PreAuthorize("@ss.hasPermission('mes:md-item:create')")
     public CommonResult<Long> createProductBom(@Valid @RequestBody MesMdProductBomSaveReqVO createReqVO) {
         return success(productBomService.createProductBom(createReqVO));
@@ -75,7 +75,7 @@ public class MesMdProductBomController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得产品BOM")
+    @Operation(summary = "查询产品BOM")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<MesMdProductBomRespVO> getProductBom(@RequestParam("id") Long id) {
@@ -84,7 +84,7 @@ public class MesMdProductBomController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得产品BOM分页")
+    @Operation(summary = "查询产品BOM分页")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<PageResult<MesMdProductBomRespVO>> getProductBomPage(@Valid MesMdProductBomPageReqVO pageReqVO) {
         PageResult<MesMdProductBomDO> pageResult = productBomService.getProductBomPage(pageReqVO);
@@ -93,7 +93,7 @@ public class MesMdProductBomController {
     }
 
     @GetMapping("/list-by-item-id")
-    @Operation(summary = "根据物料产品编号获得产品BOM列表")
+    @Operation(summary = "按物料产品编号查询产品BOM列表")
     @Parameter(name = "itemId", description = "物料产品编号", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('mes:md-item:query')")
     public CommonResult<List<MesMdProductBomRespVO>> getProductBomListByItemId(
@@ -102,7 +102,7 @@ public class MesMdProductBomController {
         return success(buildProductBomRespVOList(list));
     }
 
-    // ==================== 拼接 VO ====================
+    // ========== VO 拼装 ==========
 
     private List<MesMdProductBomRespVO> buildProductBomRespVOList(List<MesMdProductBomDO> list) {
         if (CollUtil.isEmpty(list)) {

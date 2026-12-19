@@ -48,7 +48,7 @@ public class MesTmToolController {
     private MesTmToolTypeService toolTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建工具")
+    @Operation(summary = "新增工具")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:create')")
     public CommonResult<Long> createTool(@Valid @RequestBody MesTmToolSaveReqVO createReqVO) {
         return success(toolService.createTool(createReqVO));
@@ -72,7 +72,7 @@ public class MesTmToolController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得工具")
+    @Operation(summary = "查询工具")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:query')")
     public CommonResult<MesTmToolRespVO> getTool(@RequestParam("id") Long id) {
@@ -89,7 +89,7 @@ public class MesTmToolController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得工具分页")
+    @Operation(summary = "查询工具分页")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:query')")
     public CommonResult<PageResult<MesTmToolRespVO>> getToolPage(@Valid MesTmToolPageReqVO pageReqVO) {
         PageResult<MesTmToolDO> pageResult = toolService.getToolPage(pageReqVO);
@@ -110,14 +110,14 @@ public class MesTmToolController {
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得工具精简列表")
+    @Operation(summary = "查询工具精简列表")
     @PreAuthorize("@ss.hasPermission('mes:tm-tool:query')")
     public CommonResult<List<MesTmToolRespVO>> getToolSimpleList() {
         List<MesTmToolDO> list = toolService.getToolList();
         return success(BeanUtils.toBean(list, MesTmToolRespVO.class));
     }
 
-    // ==================== 拼接 VO ====================
+    // ========== VO 拼装 ==========
 
     @SuppressWarnings("CodeBlock2Expr")
     private List<MesTmToolRespVO> buildToolRespVOList(List<MesTmToolDO> list) {

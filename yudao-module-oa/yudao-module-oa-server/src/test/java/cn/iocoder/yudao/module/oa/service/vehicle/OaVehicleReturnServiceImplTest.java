@@ -5,23 +5,28 @@ import org.junit.jupiter.api.BeforeEach;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
+import cn.iocoder.yudao.framework.test.core.ut.BaseDbAndRedisUnitTest;
 import cn.iocoder.yudao.module.bpm.api.event.BpmProcessInstanceStatusEvent;
 import cn.iocoder.yudao.module.bpm.api.task.BpmProcessInstanceApi;
 import cn.iocoder.yudao.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import cn.iocoder.yudao.module.oa.controller.admin.vehicle.vo.returning.*;
-import cn.iocoder.yudao.module.oa.dal.dataobject.vehicle.*;
+import cn.iocoder.yudao.module.oa.controller.admin.vehicle.vo.returning.OaVehicleReturnPageReqVO;
+import cn.iocoder.yudao.module.oa.controller.admin.vehicle.vo.returning.OaVehicleReturnSaveReqVO;
+import cn.iocoder.yudao.module.oa.dal.dataobject.vehicle.OaVehicleApplyDO;
+import cn.iocoder.yudao.module.oa.dal.dataobject.vehicle.OaVehicleDO;
+import cn.iocoder.yudao.module.oa.dal.dataobject.vehicle.OaVehicleReturnDO;
 import cn.iocoder.yudao.module.oa.dal.mysql.vehicle.OaVehicleApplyMapper;
 import cn.iocoder.yudao.module.oa.dal.mysql.vehicle.OaVehicleMapper;
 import cn.iocoder.yudao.module.oa.dal.mysql.vehicle.OaVehicleReturnMapper;
 import cn.iocoder.yudao.module.oa.dal.redis.no.OaNoRedisDAO;
 import cn.iocoder.yudao.module.oa.enums.BpmModelConstants;
 import cn.iocoder.yudao.module.oa.service.vehicle.listener.OaVehicleReturnStatusListener;
+import com.github.yulichang.autoconfigure.MybatisPlusJoinAutoConfiguration;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -40,11 +45,12 @@ import static org.mockito.Mockito.*;
  *
  * @author 芋道源码
  */
-@Import({OaVehicleReturnServiceImpl.class, OaVehicleReturnStatusListener.class})
-public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
+@Import({OaVehicleReturnServiceImpl.class, OaVehicleReturnStatusListener.class, OaNoRedisDAO.class,
+        MybatisPlusJoinAutoConfiguration.class})
+public class OaVehicleReturnServiceImplTest extends BaseDbAndRedisUnitTest {
 
     @Resource
-    private OaVehicleReturnService vehicleReturnService;
+    private OaVehicleReturnServiceImpl vehicleReturnService;
 
     @Resource
     private OaVehicleReturnMapper vehicleReturnMapper;
@@ -56,8 +62,9 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
     @Resource
     private ApplicationEventPublisher eventPublisher;
 
-    @MockitoBean
+    @MockitoSpyBean
     private OaNoRedisDAO noRedisDAO;
+
     @MockitoBean
     private OaVehicleApplyService vehicleApplyService;
     @MockitoBean
@@ -78,7 +85,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
                 .setStartLocation("客户现场").setReason("现场支持").setPassenger("李四");
         // mock 方法
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(apply);
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("HC202609170001");
 
         // 调用
         Long id = vehicleReturnService.createVehicleReturn(reqVO, 10L);
@@ -137,7 +143,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetVehicleReturn_notExists() {
-
         // 调用，并断言
         assertNull(vehicleReturnService.getVehicleReturn(-1L));
     }
@@ -156,15 +161,12 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.updateVehicleReturn(reqVO, 10L);
-
         // 断言
         assertEquals(Collections.emptyList(), vehicleReturnMapper.selectById(record.getId()).getFileUrls());
     }
 
     @Test
     public void testCreateVehicleReturn() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("VEHICLE_RETURN20260912000001");
         // 准备参数
         OaVehicleReturnSaveReqVO reqVO = toBean(randomVehicleReturnDO(), OaVehicleReturnSaveReqVO.class);
         reqVO.setFileUrls(Arrays.asList("https://example.com/a.pdf", "https://example.com/b.docx"));
@@ -173,10 +175,10 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         Long id = vehicleReturnService.createVehicleReturn(reqVO, 10L);
-
         // 断言
         OaVehicleReturnDO actual = vehicleReturnMapper.selectById(id);
-        assertEquals("VEHICLE_RETURN20260912000001", actual.getNo());
+        assertTrue(actual.getNo().matches("HC\\d{14}"), actual.getNo());
+        verify(noRedisDAO).generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX);
         assertEquals(30L, actual.getVehicleId());
         assertEquals(10L, actual.getUserId());
         assertEquals(40L, actual.getDeptId());
@@ -188,8 +190,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateVehicleReturn_noDuplicate() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("HC12345678");
         // mock 数据
         OaVehicleReturnDO other = randomVehicleReturnDO().setApplyId(21L).setNo("HC12345678");
         vehicleReturnMapper.insert(other);
@@ -197,6 +197,8 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         OaVehicleReturnSaveReqVO reqVO = toBean(randomVehicleReturnDO(), OaVehicleReturnSaveReqVO.class);
         // mock 方法
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(randomVehicleApplyDO());
+        // mock 方法（单号与已有记录重复）
+        doReturn(other.getNo()).when(noRedisDAO).generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX);
 
         // 调用，并断言异常
         assertServiceException(() -> vehicleReturnService.createVehicleReturn(reqVO, 10L), VEHICLE_RETURN_NO_DUPLICATE);
@@ -214,7 +216,7 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         // mock 方法
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(randomVehicleApplyDO());
 
-        // 调用，并断言原单号不变
+        // 调用，并断言：原单号不变
         vehicleReturnService.updateVehicleReturn(reqVO, 10L);
         verifyNoInteractions(noRedisDAO);
         assertEquals(vehicleReturn.getNo(), vehicleReturnMapper.selectById(vehicleReturn.getId()).getNo());
@@ -222,8 +224,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateVehicleReturn_duplicateDraft() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("VEHICLE_RETURN20260912000001");
         // mock 数据
         vehicleReturnMapper.insert(randomVehicleReturnDO());
         // mock 方法
@@ -240,8 +240,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateVehicleReturn_afterRejected() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("VEHICLE_RETURN20260912000001");
         // mock 数据
         vehicleReturnMapper.insert(randomVehicleReturnDO().setStatus(3));
         vehicleReturnMapper.insert(randomVehicleReturnDO().setStatus(4));
@@ -256,8 +254,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateVehicleReturn_beforeDeparture() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("VEHICLE_RETURN20260912000001");
         // mock 方法
         OaVehicleApplyDO apply = randomVehicleApplyDO();
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(apply);
@@ -271,8 +267,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateVehicleReturn_notApproved() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("VEHICLE_RETURN20260912000001");
         // mock 方法
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(randomVehicleApplyDO().setStatus(1));
         // 准备参数
@@ -298,9 +292,9 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         assertEquals("return-process", vehicleReturnService.submitVehicleReturn(vehicleReturn.getId(), 10L));
+        // 调用，并断言异常
         assertServiceException(() -> vehicleReturnService.submitVehicleReturn(vehicleReturn.getId(), 10L),
                 VEHICLE_RETURN_STATUS_INVALID);
-
         // 断言
         assertEquals(1, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
         verify(vehicleApplyService, times(1)).updateVehicleApplyReturnStatus(20L, 1, 2);
@@ -316,9 +310,8 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(randomVehicleApplyDO());
         when(processInstanceApi.createProcessInstance(eq(10L), any())).thenThrow(new IllegalStateException("模型未发布"));
 
-        // 调用
+        // 调用，并断言异常
         assertThrows(IllegalStateException.class, () -> vehicleReturnService.submitVehicleReturn(vehicleReturn.getId(), 10L));
-
         // 断言
         assertEquals(-1, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
         assertNull(vehicleReturnMapper.selectById(vehicleReturn.getId()).getProcessInstanceId());
@@ -334,7 +327,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         vehicleReturnService.updateVehicleReturnStatus(vehicleReturn.getId(), 2);
         vehicleReturnService.updateVehicleReturnStatus(vehicleReturn.getId(), 2);
         vehicleReturnService.updateVehicleReturnStatus(vehicleReturn.getId(), 3);
-
         // 断言
         assertEquals(2, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
         assertEquals("approved", vehicleReturnMapper.selectById(vehicleReturn.getId()).getProcessInstanceId());
@@ -351,9 +343,10 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         doThrow(new IllegalStateException("原用车单更新失败")).when(vehicleApplyService)
                 .updateVehicleApplyReturnStatus(20L, 2, 3);
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(IllegalStateException.class,
                 () -> vehicleReturnService.updateVehicleReturnStatus(vehicleReturn.getId(), 2));
+        // 断言
         assertEquals(1, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
     }
 
@@ -365,7 +358,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.updateVehicleReturnStatus(vehicleReturn.getId(), 3);
-
         // 断言
         verify(vehicleApplyService).updateVehicleApplyReturnStatus(20L, 2, 1);
         assertEquals(3, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
@@ -387,7 +379,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.submitVehicleReturn(vehicleReturn.getId(), 10L);
-
         // 断言
         assertEquals(2, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
         assertEquals("auto", vehicleReturnMapper.selectById(vehicleReturn.getId()).getProcessInstanceId());
@@ -406,7 +397,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.updateVehicleReturn(reqVO, 10L);
-
         // 断言
         OaVehicleReturnDO actual = vehicleReturnMapper.selectById(vehicleReturn.getId());
         assertEquals(21L, actual.getApplyId());
@@ -424,6 +414,8 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
         // 调用，并断言
         assertEquals(0, vehicleReturnService.getVehicleReturnPage(10L, new OaVehicleReturnPageReqVO()).getTotal());
         assertEquals(vehicleReturn.getId(), vehicleReturnService.getVehicleReturn(vehicleReturn.getId()).getId());
+
+        // 调用，并断言异常
         assertServiceException(() -> vehicleReturnService.deleteVehicleReturn(vehicleReturn.getId(), 10L),
                 VEHICLE_RETURN_NOT_OWNER);
     }
@@ -443,7 +435,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.cancelVehicleReturn(vehicleReturn.getId(), 10L);
-
         // 断言
         assertEquals(4, vehicleReturnMapper.selectById(vehicleReturn.getId()).getStatus());
         verify(vehicleApplyService).updateVehicleApplyReturnStatus(20L, 2, 1);
@@ -459,7 +450,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.deleteVehicleReturn(draft.getId(), 10L);
-
         // 断言
         assertNull(vehicleReturnMapper.selectById(draft.getId()));
         assertServiceException(() -> vehicleReturnService.deleteVehicleReturn(running.getId(), 10L),
@@ -468,8 +458,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateVehicleReturn_futureTime() {
-        // mock 单号生成
-        when(noRedisDAO.generate(OaNoRedisDAO.VEHICLE_RETURN_NO_PREFIX)).thenReturn("VEHICLE_RETURN20260912000001");
         // mock 方法
         when(vehicleApplyService.validateVehicleApplyExists(20L)).thenReturn(randomVehicleApplyDO());
         // 准备参数
@@ -492,6 +480,7 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用，并断言异常
         assertServiceException(() -> vehicleReturnService.updateVehicleReturn(reqVO, 10L), VEHICLE_RETURN_NOT_OWNER);
+        // 断言
         assertEquals(20L, vehicleReturnMapper.selectById(vehicleReturn.getId()).getApplyId());
     }
 
@@ -507,7 +496,6 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.updateVehicleReturn(reqVO, 10L);
-
         // 断言：空部门遵循 updateById 默认忽略策略
         OaVehicleReturnDO actual = vehicleReturnMapper.selectById(vehicleReturn.getId());
         assertEquals(21L, actual.getApplyId());
@@ -532,15 +520,12 @@ public class OaVehicleReturnServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         vehicleReturnService.submitVehicleReturn(first.getId(), 10L);
-
         // 断言：另一草稿不能再次发起，还车流程只有一个
         assertServiceException(() -> vehicleReturnService.submitVehicleReturn(second.getId(), 10L),
                 VEHICLE_RETURN_STATUS_INVALID);
         assertEquals(-1, vehicleReturnMapper.selectById(second.getId()).getStatus());
         verify(processInstanceApi, times(1)).createProcessInstance(eq(10L), any());
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造尚未提交的还车申请。

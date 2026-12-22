@@ -9,6 +9,10 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 @Schema(description = "管理后台 - 注册 Request VO")
 @Data
 public class AuthRegisterReqVO extends CaptchaVerificationReqVO {

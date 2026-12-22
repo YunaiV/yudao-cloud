@@ -26,7 +26,7 @@ public class AiPptTimeoutJob {
     @TenantJob
     public void execute(String param) {
         int count = pptService.timeoutPpt();
-        log.info("[execute][超时 AI PPT ({}) 个]", count);
+        log.info("[execute][超时 AI PPT({}) 个]", count);
         XxlJobHelper.log(String.format("超时 AI PPT %s 个", count));
     }
 

@@ -24,7 +24,7 @@ public class AiSpeechSyncJob {
     @TenantJob
     public void execute(String param) {
         int count = speechService.syncSpeech();
-        log.info("[execute][同步 AI 语音 ({}) 个]", count);
+        log.info("[execute][同步 AI 语音({}) 个]", count);
         XxlJobHelper.log(String.format("同步 AI 语音 %s 个", count));
     }
 

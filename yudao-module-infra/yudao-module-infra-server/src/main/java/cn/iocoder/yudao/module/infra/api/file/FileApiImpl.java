@@ -46,4 +46,9 @@ public class FileApiImpl implements FileApi {
         return success(content == null || content.length > maxBytes ? null : content);
     }
 
+    @Override
+    public byte[] getFileContentByUrl(String url, long maxBytes) {
+        return fileService.getFileContentByUrl(url, maxBytes);
+    }
+
 }

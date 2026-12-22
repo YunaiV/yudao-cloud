@@ -176,6 +176,7 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         Long creatorUserId = randomLongId();
         Long adminUserId = randomLongId();
         Long memberUserId = randomLongId();
+
         // 调用
         memberService.createLibraryMemberList(libraryId, creatorUserId,
                 Collections.singletonList(adminUserId), Collections.singletonList(memberUserId));
@@ -199,6 +200,7 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         Long libraryId = randomLongId();
         Long creatorUserId = randomLongId();
         Long memberUserId = randomLongId();
+
         // 调用，并断言异常
         assertServiceException(() -> memberService.createLibraryMemberList(libraryId, creatorUserId,
                         Arrays.asList(memberUserId, memberUserId), Collections.emptyList()),
@@ -244,7 +246,7 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         memberMapper.insert(randomMemberDO(libraryId, userId, null,
                 PmsKnowledgeLibraryMemberLevelEnum.ADMIN.getLevel()));
 
-        // 调用
+        // 调用，并断言
         assertNotNull(memberService.validateLibraryAdmin(libraryId, userId));
     }
 
@@ -259,7 +261,7 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         memberMapper.insert(randomMemberDO(libraryId, userId, null,
                 PmsKnowledgeLibraryMemberLevelEnum.ADMIN.getLevel()));
 
-        // 调用，并断言：管理员可以协作，但不能执行创建人级别的高危操作
+        // 调用，并断言异常：管理员可以协作，但不能执行创建人级别的高危操作
         assertServiceException(() -> memberService.validateLibraryCreator(libraryId, userId),
                 KNOWLEDGE_LIBRARY_ADMIN_REQUIRED);
     }
@@ -445,8 +447,6 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         verify(contentPermissionService, never()).deleteContentPermissionMemberListByLibraryId(
                 anyLong(), anyCollection(), anyCollection());
     }
-
-    // ========== 随机对象 ==========
 
     private PmsKnowledgeLibraryMemberDO randomMemberDO(Long libraryId, Long userId, Long deptId, Integer level) {
         return randomPojo(PmsKnowledgeLibraryMemberDO.class, member -> member.setId(null).setLibraryId(libraryId)

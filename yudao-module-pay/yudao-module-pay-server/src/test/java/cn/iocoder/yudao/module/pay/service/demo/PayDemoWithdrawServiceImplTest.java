@@ -34,7 +34,7 @@ public class PayDemoWithdrawServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateDemoWithdrawTransferred_success() {
-        // mock 数据
+        // mock 方法
         when(demoTransferMapper.selectById(eq(1L))).thenReturn(buildWithdraw(PayDemoWithdrawStatusEnum.WAITING.getStatus()));
         when(payTransferApi.getTransfer(eq(100L))).thenReturn(success(buildTransfer(100L)));
 
@@ -47,7 +47,7 @@ public class PayDemoWithdrawServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateDemoWithdrawTransferred_repeatNotify() {
-        // mock 数据：已结束，且转账单编号相同
+        // mock 方法：已结束，且转账单编号相同
         when(demoTransferMapper.selectById(eq(1L))).thenReturn(buildWithdraw(PayDemoWithdrawStatusEnum.SUCCESS.getStatus()));
 
         // 调用：重复通知，幂等返回
@@ -59,7 +59,7 @@ public class PayDemoWithdrawServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testUpdateDemoWithdrawTransferred_waitingPayTransferIdNotBound() {
-        // mock 数据：未结束；其它支付应用、或重新转账前，存在相同商户转账编号、金额、渠道的转账单
+        // mock 方法：未结束；其它支付应用、或重新转账前，存在相同商户转账编号、金额、渠道的转账单
         when(demoTransferMapper.selectById(eq(1L))).thenReturn(buildWithdraw(PayDemoWithdrawStatusEnum.WAITING.getStatus()));
 
         // 调用，并断言异常

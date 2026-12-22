@@ -82,7 +82,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         tenantPackageService.updateTenantPackage(reqVO);
-        // 校验是否更新正确
+        // 断言：校验是否更新正确
         TenantPackageDO tenantPackage = tenantPackageMapper.selectById(reqVO.getId()); // 获取最新的
         assertPojoEquals(reqVO, tenantPackage);
         // 校验调用租户的菜单
@@ -95,7 +95,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         TenantPackageSaveReqVO reqVO = randomPojo(TenantPackageSaveReqVO.class);
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> tenantPackageService.updateTenantPackage(reqVO), TENANT_PACKAGE_NOT_EXISTS);
     }
 
@@ -111,7 +111,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         tenantPackageService.deleteTenantPackage(id);
-        // 校验数据不存在了
+        // 断言：校验数据不存在了
         assertNull(tenantPackageMapper.selectById(id));
     }
 
@@ -120,7 +120,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> tenantPackageService.deleteTenantPackage(id), TENANT_PACKAGE_NOT_EXISTS);
     }
 
@@ -134,7 +134,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         // mock 租户在使用该套餐
         when(tenantService.getTenantCountByPackageId(eq(id))).thenReturn(1L);
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> tenantPackageService.deleteTenantPackage(id), TENANT_PACKAGE_USED);
     }
 
@@ -189,7 +189,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         Long id = randomLongId();
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> tenantPackageService.validateTenantPackage(id), TENANT_PACKAGE_NOT_EXISTS);
     }
 
@@ -200,7 +200,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
                 o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         tenantPackageMapper.insert(dbTenantPackage);// @Sql: 先插入出一条存在的数据
 
-        // 调用, 并断言异常
+        // 调用，并断言异常
         assertServiceException(() -> tenantPackageService.validateTenantPackage(dbTenantPackage.getId()),
                 TENANT_PACKAGE_DISABLE, dbTenantPackage.getName());
     }
@@ -230,6 +230,7 @@ public class TenantPackageServiceImplTest extends BaseDbUnitTest {
         // 调用
         List<TenantPackageDO> list = tenantPackageService.getTenantPackageListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
+        // 断言
         assertEquals(1, list.size());
         assertPojoEquals(dbTenantPackage, list.get(0));
     }

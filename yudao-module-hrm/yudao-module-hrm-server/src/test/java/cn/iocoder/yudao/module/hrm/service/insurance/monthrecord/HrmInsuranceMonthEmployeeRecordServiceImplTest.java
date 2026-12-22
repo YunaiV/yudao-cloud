@@ -100,8 +100,8 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
                 project(4002L, 10, BigDecimal.valueOf(10000), BigDecimal.valueOf(7), BigDecimal.valueOf(7)));
         when(insuranceEmployeeInfoService.getInsuranceEmployeeInfoList())
                 .thenReturn(Collections.singletonList(insuranceEmployeeInfo));
-        when(insuranceSchemeService.getSchemeListByIds(anyCollection()))
-                .thenReturn(Collections.singletonList(scheme));
+        when(insuranceSchemeService.getSchemeMap(anyCollection()))
+                .thenReturn(Collections.singletonMap(schemeId, scheme));
         when(insuranceSchemeService.getSchemeProjectListMap(anyCollection()))
                 .thenReturn(Collections.singletonMap(schemeId, projects));
         when(employeeService.getEmployeeMap(anyCollection()))
@@ -109,7 +109,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
 
         // 调用
         monthEmployeeRecordService.createMonthEmployeeRecordList(monthRecord);
-
         // 断言
         HrmInsuranceMonthEmployeeRecordDO employeeRecord =
                 monthEmployeeRecordMapper.selectByMonthRecordIdAndEmployeeId(monthRecord.getId(), employeeId);
@@ -138,8 +137,8 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
                 .setType(HrmInsuranceSchemeTypeEnum.AMOUNT.getType());
         when(insuranceEmployeeInfoService.getInsuranceEmployeeInfoList())
                 .thenReturn(Collections.singletonList(insuranceEmployeeInfo));
-        when(insuranceSchemeService.getSchemeListByIds(anyCollection()))
-                .thenReturn(Collections.singletonList(scheme));
+        when(insuranceSchemeService.getSchemeMap(anyCollection()))
+                .thenReturn(Collections.singletonMap(schemeId, scheme));
         when(insuranceSchemeService.getSchemeProjectListMap(anyCollection()))
                 .thenReturn(Collections.singletonMap(schemeId, Collections.singletonList(
                         project(4001L, 1, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO))));
@@ -148,7 +147,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
 
         // 调用
         monthEmployeeRecordService.createMonthEmployeeRecordList(monthRecord);
-
         // 断言
         assertNotNull(monthEmployeeRecordMapper.selectByMonthRecordIdAndEmployeeId(monthRecord.getId(), employeeId));
     }
@@ -182,7 +180,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
 
         // 调用
         monthEmployeeRecordService.updateMonthEmployeeRecord(reqVO);
-
         // 断言
         HrmInsuranceMonthEmployeeRecordDO dbEmployeeRecord =
                 monthEmployeeRecordMapper.selectById(employeeRecord.getId());
@@ -204,7 +201,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
         // 调用
         monthEmployeeRecordService.stopMonthEmployeeRecordList(
                 Collections.singletonList(employeeRecord.getId()));
-
         // 断言
         assertEquals(HrmInsuranceEmployeeStatusEnum.STOPPED.getStatus(),
                 monthEmployeeRecordMapper.selectById(employeeRecord.getId()).getStatus());
@@ -233,7 +229,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
         // 调用
         PageResult<HrmInsuranceMonthEmployeeRecordDO> pageResult =
                 monthEmployeeRecordService.getMonthEmployeeRecordPage(reqVO);
-
         // 断言
         assertEquals(1, pageResult.getTotal());
         assertEquals(matchedRecord.getId(), pageResult.getList().get(0).getId());
@@ -252,7 +247,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
         // 调用
         PageResult<HrmInsuranceMonthEmployeeRecordDO> pageResult =
                 monthEmployeeRecordService.getMonthEmployeeRecordPage(reqVO);
-
         // 断言
         assertEquals(0, pageResult.getTotal());
     }
@@ -275,13 +269,12 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
                 .setEmployeeId(activeEmployee.getId()).setSchemeId(2001L);
         when(insuranceEmployeeInfoService.getInsuranceEmployeeInfoMap(anyCollection()))
                 .thenReturn(Collections.singletonMap(activeEmployee.getId(), employeeInfo));
-        when(insuranceSchemeService.getSchemeListByIds(anyCollection()))
+        when(insuranceSchemeService.getSchemeList(anyCollection()))
                 .thenReturn(Collections.singletonList(new HrmInsuranceSchemeDO().setId(2001L)));
 
         // 调用
         List<HrmEmployeeDO> employees =
                 monthEmployeeRecordService.getUninsuredEmployeeList(monthRecordId);
-
         // 断言
         assertEquals(1, employees.size());
         assertEquals(activeEmployee.getId(), employees.get(0).getId());
@@ -291,7 +284,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
     public void testGetUninsuredEmployeeList_monthRecordNotExists() {
         // 调用
         List<HrmEmployeeDO> employees = monthEmployeeRecordService.getUninsuredEmployeeList(3001L);
-
         // 断言
         assertTrue(employees.isEmpty());
     }
@@ -335,8 +327,8 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
                 .thenReturn(Collections.singletonMap(employeeId, employee));
         when(insuranceEmployeeInfoService.getInsuranceEmployeeInfoMap(anyCollection()))
                 .thenReturn(Collections.singletonMap(employeeId, employeeInfo));
-        when(insuranceSchemeService.getSchemeListByIds(anyCollection()))
-                .thenReturn(Collections.singletonList(new HrmInsuranceSchemeDO().setId(schemeId)));
+        when(insuranceSchemeService.getSchemeMap(anyCollection()))
+                .thenReturn(Collections.singletonMap(schemeId, new HrmInsuranceSchemeDO().setId(schemeId)));
         when(insuranceSchemeService.getSchemeProjectListMap(anyCollection()))
                 .thenReturn(Collections.singletonMap(schemeId, Collections.singletonList(
                         project(4001L, 1, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO))));
@@ -380,7 +372,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
 
         // 调用
         monthEmployeeRecordService.updateMonthEmployeeRecord(reqVO);
-
         // 断言
         assertEquals(0, BigDecimal.valueOf(300).compareTo(monthEmployeeRecordMapper
                 .selectById(employeeRecord.getId()).getPersonalInsuranceAmount()));
@@ -398,7 +389,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
         // 调用
         Map<Long, HrmInsuranceMonthEmployeeRecordDO> recordMap =
                 monthEmployeeRecordService.getNormalMonthEmployeeRecordMap(2026, 7);
-
         // 断言
         assertEquals(1, recordMap.size());
         assertTrue(recordMap.containsKey(normalRecord.getEmployeeId()));
@@ -425,7 +415,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
         // 调用
         monthEmployeeRecordService.updateInsuranceMonthEmployeeRecordSchemeIdBySchemeId(
                 oldSchemeId, newSchemeId);
-
         // 断言
         HrmInsuranceMonthEmployeeRecordDO dbMigratedRecord =
                 monthEmployeeRecordMapper.selectById(migratedRecord.getId());
@@ -473,7 +462,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
 
         // 调用
         monthEmployeeRecordService.updateMonthEmployeeRecord(reqVO);
-
         // 断言
         HrmInsuranceMonthEmployeeRecordDO dbEmployeeRecord =
                 monthEmployeeRecordMapper.selectById(employeeRecord.getId());
@@ -484,8 +472,6 @@ public class HrmInsuranceMonthEmployeeRecordServiceImplTest extends BaseDbUnitTe
         assertEquals(0, BigDecimal.valueOf(400).compareTo(
                 project.getPersonalAmount()));
     }
-
-    // ========== 随机对象 ==========
 
     private HrmInsuranceMonthEmployeeRecordDO randomEmployeeRecord(Long monthRecordId, Long employeeId) {
         return randomPojo(HrmInsuranceMonthEmployeeRecordDO.class, record -> record

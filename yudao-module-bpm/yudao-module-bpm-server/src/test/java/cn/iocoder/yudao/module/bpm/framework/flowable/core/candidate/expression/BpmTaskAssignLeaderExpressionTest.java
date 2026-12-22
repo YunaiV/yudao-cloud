@@ -38,10 +38,10 @@ public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
     public void testCalculateUsers_noDept() {
         // 准备参数
         DelegateExecution execution = mockDelegateExecution(1L);
-        // mock 方法(startUser)
+        // mock 方法（startUser）
         AdminUserRespDTO startUser = randomPojo(AdminUserRespDTO.class, o -> o.setDeptId(10L));
         when(adminUserApi.getUser(eq(1L))).thenReturn(success(startUser));
-        // mock 方法(getStartUserDept)没有部门
+        // mock 方法（getStartUserDept）没有部门
         when(deptApi.getDept(eq(10L))).thenReturn(success(null));
 
         // 调用
@@ -54,7 +54,7 @@ public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
     public void testCalculateUsers_noParentDept() {
         // 准备参数
         DelegateExecution execution = mockDelegateExecution(1L);
-        // mock 方法(startUser)
+        // mock 方法（startUser）
         AdminUserRespDTO startUser = randomPojo(AdminUserRespDTO.class, o -> o.setDeptId(10L));
         when(adminUserApi.getUser(eq(1L))).thenReturn(success(startUser));
         DeptRespDTO startUserDept = randomPojo(DeptRespDTO.class, o -> o.setId(10L).setParentId(100L)
@@ -73,7 +73,7 @@ public class BpmTaskAssignLeaderExpressionTest extends BaseMockitoUnitTest {
     public void testCalculateUsers_existParentDept() {
         // 准备参数
         DelegateExecution execution = mockDelegateExecution(1L);
-        // mock 方法(startUser)
+        // mock 方法（startUser）
         AdminUserRespDTO startUser = randomPojo(AdminUserRespDTO.class, o -> o.setDeptId(10L));
         when(adminUserApi.getUser(eq(1L))).thenReturn(success(startUser));
         DeptRespDTO startUserDept = randomPojo(DeptRespDTO.class, o -> o.setId(10L).setParentId(100L)

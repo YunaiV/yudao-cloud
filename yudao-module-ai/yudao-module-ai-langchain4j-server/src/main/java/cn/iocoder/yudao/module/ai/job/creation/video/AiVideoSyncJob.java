@@ -24,7 +24,7 @@ public class AiVideoSyncJob {
     @TenantJob
     public void execute(String param) {
         int count = videoService.syncVideo();
-        log.info("[execute][同步 AI 视频 ({}) 个]", count);
+        log.info("[execute][同步 AI 视频({}) 个]", count);
         XxlJobHelper.log(String.format("同步 AI 视频 %s 个", count));
     }
 

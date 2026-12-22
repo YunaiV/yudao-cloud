@@ -97,7 +97,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
         // 调用
         SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(userId), new MockHttpServletRequest());
         Long noteId = noteService.createNote(reqVO, userId);
-
         // 断言
         OaNoteDO note = noteMapper.selectById(noteId);
         assertEquals(userId.toString(), note.getCreator());
@@ -123,7 +122,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         OaNoteDO result = noteService.getNote(note.getId(), receiverUserId);
-
         // 断言
         assertEquals(note.getId(), result.getId());
     }
@@ -143,7 +141,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.updateNote(reqVO, userId);
-
         // 断言
         OaNoteDO updatedNote = noteMapper.selectById(note.getId());
         assertEquals(reqVO.getCategoryId(), updatedNote.getCategoryId());
@@ -166,7 +163,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
         // 调用
         noteService.updateNoteShare(note.getId(), Collections.singletonList(receiverUserId), creatorUserId);
         noteService.updateNoteShare(note.getId(), Collections.singletonList(receiverUserId), creatorUserId);
-
         // 断言
         assertEquals(2, noteReceiverMapper.selectListByNoteIds(Collections.singleton(note.getId())).size());
     }
@@ -184,7 +180,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用：新增接收人，不重建已有关系
         noteService.updateNoteShare(note.getId(), Arrays.asList(2L, 3L, 3L), userId);
-
         // 断言
         assertEquals(3, noteReceiverMapper.selectListByNoteId(note.getId()).size());
         assertEquals(receiver.getId(), noteReceiverMapper.selectByNoteIdAndUserId(note.getId(), 2L).getId());
@@ -194,7 +189,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
             noteService.updateNoteShare(note.getId(), Collections.emptyList(), userId);
             noteService.updateNoteShare(note.getId(), Collections.singletonList(2L), userId);
         }
-
         // 断言：历史关系仍保留，默认 Map 只返回未删除关系
         assertTrue(new JdbcTemplate(dataSource).queryForObject("SELECT COUNT(*) FROM oa_note_receiver WHERE deleted = TRUE", Long.class) > 0);
         assertEquals(new HashSet<>(Arrays.asList(userId, 2L)), new HashSet<>(noteService.getNoteReceiverUserIdListMap(
@@ -216,7 +210,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.deleteReceivedNote(note.getId(), userId);
-
         // 断言：仅移除本人关系，正文和其他接收人的访问保留
         assertNull(noteReceiverMapper.selectByNoteIdAndUserId(note.getId(), userId));
         assertEquals(note.getId(), noteService.getNote(note.getId(), otherUserId).getId());
@@ -237,7 +230,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.deleteNote(note.getId(), ownerId);
-
         // 断言：作者退出所有入口，其他持有人及正文不受影响
         assertNull(noteReceiverMapper.selectByNoteIdAndUserId(note.getId(), ownerId));
         assertEquals(ownerId.toString(), noteMapper.selectById(note.getId()).getCreator());
@@ -269,7 +261,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.updateNoteFavorite(note.getId(), true, receiverId);
-
         // 断言：源产品的主表收藏状态对所有持有人一致，外人不能修改
         assertTrue(noteService.getNote(note.getId(), ownerId).getFavorite());
         assertTrue(noteService.getNote(note.getId(), otherReceiverId).getFavorite());
@@ -290,7 +281,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.deleteNote(note.getId(), ownerId);
-
         // 断言
         assertNull(noteMapper.selectById(note.getId()));
     }
@@ -319,7 +309,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.updateNoteFavorite(note.getId(), true, userId);
-
         // 断言
         OaNoteDO updatedNote = noteMapper.selectById(note.getId());
         assertTrue(updatedNote.getFavorite());
@@ -340,7 +329,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.updateNoteShare(note.getId(), Arrays.asList(userId, receiverUserId, userId, receiverUserId), userId);
-
         // 断言
         assertEquals(2, noteReceiverMapper.selectListByNoteIds(Collections.singleton(note.getId())).size());
     }
@@ -372,7 +360,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OaNoteDO> page = noteService.getMyNotePage(reqVO, userId);
-
         // 断言
         assertEquals(1L, page.getTotal());
         assertEquals(mine.getId(), CollUtil.getFirst(page.getList()).getId());
@@ -408,7 +395,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OaNoteDO> page = noteService.getReceivedNotePage(reqVO, userId);
-
         // 断言
         assertEquals(0L, page.getTotal());
         assertTrue(CollUtil.isEmpty(page.getList()));
@@ -427,7 +413,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.updateNoteShare(note.getId(), Collections.emptyList(), userId);
-
         // 断言
         assertEquals(1, noteReceiverMapper.selectListByNoteId(note.getId()).size());
         assertEquals(userId, CollUtil.getFirst(noteReceiverMapper.selectListByNoteId(note.getId())).getUserId());
@@ -466,7 +451,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.updateNote(reqVO, userId);
-
         // 断言
         assertEquals(2, noteReceiverMapper.selectListByNoteId(note.getId()).size());
         assertEquals(receiverId, noteReceiverMapper.selectByNoteIdAndUserId(note.getId(), receiverId).getUserId());
@@ -482,7 +466,6 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.deleteNote(note.getId(), userId);
-
         // 断言：共享类型只退出关系，即使没有其他持有人也保留正文
         assertEquals(note.getId(), noteMapper.selectById(note.getId()).getId());
         assertTrue(CollUtil.isEmpty(noteReceiverMapper.selectListByNoteId(note.getId())));
@@ -497,8 +480,9 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
         noteMapper.insert(note);
         noteReceiverMapper.insert(new OaNoteReceiverDO().setNoteId(note.getId()).setUserId(userId));
 
-        // 调用，并断言：不能通过接收人入口绕过创建人的删除入口
+        // 调用，并断言异常：不能通过接收人入口绕过创建人的删除入口
         assertServiceException(() -> noteService.deleteReceivedNote(note.getId(), userId), NOTE_ACCESS_DENIED);
+        // 断言
         assertEquals(note.getId(), noteService.getNote(note.getId(), userId).getId());
     }
 
@@ -517,15 +501,12 @@ public class OaNoteServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         noteService.deleteNotesByCategoryId(categoryId, userId);
-
         // 断言：仅清理仍持有的目录笔记，已经退出的正文及其他人的关系保留
         assertNull(noteMapper.selectById(held.getId()));
         assertTrue(CollUtil.isEmpty(noteReceiverMapper.selectListByNoteId(held.getId())));
         assertEquals(exited.getId(), noteService.getNote(exited.getId(), receiverId).getId());
         assertServiceException(() -> noteService.getNote(exited.getId(), userId), NOTE_ACCESS_DENIED);
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造普通优先级的共享笔记保存参数。

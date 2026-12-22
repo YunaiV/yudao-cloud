@@ -29,7 +29,7 @@ public class AiDramaSyncJob {
     public void execute(String param) {
         int syncCount = storyboardService.syncStoryboardVideo();
         int timeoutCount = taskService.timeoutTasks();
-        log.info("[execute][同步镜头视频 ({}) 个，超时 ({}) 个]", syncCount, timeoutCount);
+        log.info("[execute][同步镜头视频({}) 个，超时({}) 个]", syncCount, timeoutCount);
         XxlJobHelper.log(String.format("同步镜头视频 %s 个，超时 %s 个", syncCount, timeoutCount));
     }
 

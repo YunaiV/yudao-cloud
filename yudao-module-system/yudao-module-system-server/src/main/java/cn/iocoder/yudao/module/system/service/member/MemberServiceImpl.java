@@ -2,7 +2,9 @@ package cn.iocoder.yudao.module.system.service.member;
 
 import cn.hutool.core.util.ClassUtil;
 import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -46,7 +48,8 @@ public class MemberServiceImpl implements MemberService {
         if (id == null) {
             return null;
         }
-        return ReflectUtil.invoke(getMemberUserApi(), "getUser", id);
+        CommonResult<?> result = ReflectUtil.invoke(getMemberUserApi(), "getUser", id);
+        return result.getCheckedData();
     }
 
     /**
@@ -56,7 +59,9 @@ public class MemberServiceImpl implements MemberService {
      */
     private Object getMemberUserApi() {
         if (memberUserApi == null) {
-            memberUserApi = SpringUtil.getBean(ClassUtil.loadClass(String.format("%s.module.member.api.user.MemberUserApi", basePackage)));
+            // system-server 独立部署时，basePackage 以 .module.system 结尾，需要先还原成根包；yudao-server 聚合部署时，本身就是根包
+            String rootPackage = StrUtil.removeSuffix(basePackage, ".module.system");
+            memberUserApi = SpringUtil.getBean(ClassUtil.loadClass(String.format("%s.module.member.api.user.MemberUserApi", rootPackage)));
         }
         return memberUserApi;
     }

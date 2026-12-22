@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class DesensitizeTest {
 
     @Test
-    public void test() {
+    public void testToJsonString_desensitize() {
         // 准备参数
         DesensitizeDemo desensitizeDemo = new DesensitizeDemo();
         desensitizeDemo.setNickname("芋道源码");

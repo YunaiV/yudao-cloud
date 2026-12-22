@@ -162,7 +162,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         assertEquals(received.getId(), CollUtil.getFirst(scheduleService.getSchedulePage(reqVO, userId).getList()).getId());
         reqVO.setPageNo(2);
         assertEquals(mine.getId(), CollUtil.getFirst(scheduleService.getSchedulePage(reqVO, userId).getList()).getId());
-
         // 断言：搜索条件同时限制本人和共享日程
         reqVO.setTitle("不存在的日程");
         assertEquals(0L, scheduleService.getSchedulePage(reqVO, userId).getTotal());
@@ -240,7 +239,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         // 调用
         SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(userId), new MockHttpServletRequest());
         Long scheduleId = scheduleService.createSchedule(reqVO, userId);
-
         // 断言
         OaScheduleDO schedule = scheduleMapper.selectById(scheduleId);
         assertNotNull(schedule);
@@ -262,7 +260,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         OaScheduleDO result = scheduleService.getSchedule(schedule.getId(), participantUserId);
-
         // 断言
         assertEquals(schedule.getId(), result.getId());
     }
@@ -296,7 +293,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         // 调用
         scheduleService.updateSchedule(reqVO, ownerUserId);
         scheduleService.updateSchedule(reqVO, ownerUserId);
-
         // 断言
         assertEquals(1, scheduleParticipantMapper.selectListByScheduleIds(
                 Collections.singleton(schedule.getId())).size());
@@ -318,7 +314,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         scheduleService.updateSchedule(reqVO, userId);
-
         // 断言：保留已有关系编号，新增去重，重置提醒但保留归属和阅读回执
         assertEquals(2, scheduleParticipantMapper.selectListByScheduleId(schedule.getId()).size());
         assertNotNull(scheduleParticipantMapper.selectById(participant.getId()));
@@ -345,7 +340,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
             scheduleService.updateSchedule(reqVO.setParticipantUserIds(Collections.singletonList(2L)), userId);
             scheduleService.updateSchedule(reqVO.setParticipantUserIds(Collections.emptyList()), userId);
         }
-
         // 断言：历史关系仍保留，但业务查询不再返回
         assertEquals(3L, new JdbcTemplate(dataSource).queryForObject("SELECT COUNT(*) FROM oa_schedule_participant WHERE deleted = TRUE", Long.class));
         assertTrue(CollUtil.isEmpty(scheduleParticipantMapper.selectListByScheduleId(schedule.getId())));
@@ -409,9 +403,10 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         when(notifyMessageSendApi.sendSingleMessageToAdmin(any()))
                 .thenReturn(success(10L)).thenThrow(new IllegalStateException("发送失败")).thenReturn(success(11L));
 
-        // 调用，并断言：失败不能标记完成，重试整条日程
+        // 调用，并断言异常：失败不能标记完成，重试整条日程
         assertThrows(IllegalStateException.class,
                 () -> scheduleService.sendScheduleReminder(schedule.getId(), remindTime));
+        // 断言
         assertFalse(scheduleMapper.selectById(schedule.getId()).getReminded());
         assertTrue(scheduleService.sendScheduleReminder(schedule.getId(), remindTime));
         assertTrue(scheduleMapper.selectById(schedule.getId()).getReminded());
@@ -483,7 +478,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         int count = scheduleService.sendScheduleReminders();
-
         // 断言：统计和异常隔离均由 Service 负责
         assertEquals(1, count);
         assertFalse(scheduleMapper.selectById(failed.getId()).getReminded());
@@ -493,7 +487,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSendScheduleReminders_empty() {
-
         // 调用，并断言
         assertEquals(0, scheduleService.sendScheduleReminders());
         verifyNoInteractions(notifyMessageSendApi);
@@ -513,7 +506,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         scheduleService.updateScheduleReadStatus(schedule.getId(), 2L);
-
         // 断言：只更新本人参与关系
         OaScheduleParticipantDO result = scheduleParticipantMapper.selectById(participant.getId());
         assertTrue(result.getReadStatus());
@@ -535,7 +527,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         // 调用
         scheduleService.updateScheduleReadStatus(schedule.getId(), 2L);
         scheduleService.updateScheduleReadStatus(schedule.getId(), 2L);
-
         // 断言：不覆盖首次时间
         assertEquals(readTime, scheduleParticipantMapper.selectById(participant.getId()).getReadTime());
     }
@@ -554,7 +545,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         scheduleService.getScheduleParticipantList(schedule.getId());
         scheduleService.getReceivedSchedulePage(new OaSchedulePageReqVO(), 2L);
         scheduleService.getMySchedulePage(new OaSchedulePageReqVO(), 2L);
-
         // 断言
         OaScheduleParticipantDO result = scheduleParticipantMapper.selectById(participant.getId());
         assertFalse(result.getReadStatus());
@@ -583,7 +573,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         scheduleService.updateScheduleReadStatus(schedule.getId(), userId);
-
         // 断言：不为创建人自动新增参与关系
         assertTrue(CollUtil.isEmpty(scheduleParticipantMapper.selectListByScheduleId(schedule.getId())));
     }
@@ -624,6 +613,7 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用，并断言异常
         assertServiceException(() -> scheduleService.updateScheduleReadStatus(schedule.getId(), 2L), SCHEDULE_NOT_EXISTS);
+        // 断言
         assertFalse(scheduleParticipantMapper.selectById(participant.getId()).getReadStatus());
     }
 
@@ -642,7 +632,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
         // 调用：先移除，再重新邀请同一个用户
         scheduleService.updateSchedule(reqVO.setParticipantUserIds(Collections.emptyList()), userId);
         scheduleService.updateSchedule(reqVO.setParticipantUserIds(Collections.singletonList(2L)), userId);
-
         // 断言：历史阅读不沿用到新参与关系
         OaScheduleParticipantDO result = CollUtil.getFirst(scheduleParticipantMapper.selectListByScheduleId(schedule.getId()));
         assertFalse(result.getReadStatus());
@@ -658,7 +647,6 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         Map<Long, List<Long>> participants = scheduleService.getScheduleParticipantUserIdListMap(Collections.singletonList(10L));
-
         // 断言
         assertEquals(1, participants.size());
         assertEquals(2, participants.get(10L).size());
@@ -667,12 +655,9 @@ public class OaScheduleServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetScheduleParticipantUserIdListMap_empty() {
-
         // 调用，并断言
         assertTrue(scheduleService.getScheduleParticipantUserIdListMap(Collections.emptyList()).isEmpty());
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造开始时间晚于当前时间且开启提醒的日程参数。

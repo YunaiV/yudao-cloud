@@ -24,7 +24,7 @@ public class AiMidjourneySyncJob {
     @TenantJob
     public void execute(String param) {
         Integer count = imageService.midjourneySync();
-        log.info("[execute][同步 Midjourney ({}) 个]", count);
+        log.info("[execute][同步 Midjourney({}) 个]", count);
         XxlJobHelper.log(String.format("同步 Midjourney %s 个", count));
     }
 

@@ -92,7 +92,7 @@ public class PayWalletRechargeControllerSecurityTest {
         loginAdmin(NO_PERMISSION_USER_ID);
         when(permissionApi.hasAnyPermissions(anyLong(), any(String[].class))).thenReturn(CommonResult.success(false));
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(AccessDeniedException.class, () -> controller.refundWalletRecharge(RECHARGE_ID));
         verify(permissionApi).hasAnyPermissions(eq(NO_PERMISSION_USER_ID), eq(PERMISSION));
         verifyNoInteractions(walletRechargeService);
@@ -104,7 +104,7 @@ public class PayWalletRechargeControllerSecurityTest {
         SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken("key", "anonymousUser",
                 AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(AccessDeniedException.class, () -> controller.refundWalletRecharge(RECHARGE_ID));
         verifyNoInteractions(permissionApi, walletRechargeService);
     }

@@ -24,7 +24,7 @@ public class AiMusicSyncJob {
     @TenantJob
     public void execute(String param) {
         int count = musicService.syncMusic();
-        log.info("[execute][同步 AI 音乐 ({}) 个]", count);
+        log.info("[execute][同步 AI 音乐({}) 个]", count);
         XxlJobHelper.log(String.format("同步 AI 音乐 %s 个", count));
     }
 

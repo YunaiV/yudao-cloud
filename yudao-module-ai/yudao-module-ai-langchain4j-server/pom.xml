@@ -283,7 +283,7 @@
         </dependency>
 
         <!-- A2A：远端 A2A 智能体的客户端，A2A 官方 Java SDK 1.5 的 JDK8 版本（协议 1.0，JSON-RPC 绑定）。
-             JDK8 没有协议 0.3 的 SDK（io.a2a 0.3.X 需要 JDK17），与 yudao-module-ai1-agentscope 一致使用协议 1.0 -->
+             JDK8 没有协议 0.3 的 SDK（io.a2a 0.3.X 需要 JDK17），与 yudao-module-ai-agentscope 一致使用协议 1.0 -->
         <dependency>
             <groupId>cn.iocoder.agentscope</groupId>
             <artifactId>agentscope-a2a-sdk-java8</artifactId>

@@ -34,7 +34,7 @@ import static org.mockito.Mockito.lenient;
 public class OaFilePermissionServiceImplTest extends BaseDbUnitTest {
 
     @Resource
-    private OaFilePermissionService filePermissionService;
+    private OaFilePermissionServiceImpl filePermissionService;
 
     @Resource
     private OaFilePermissionMapper filePermissionMapper;
@@ -115,8 +115,9 @@ public class OaFilePermissionServiceImplTest extends BaseDbUnitTest {
         OaFilePermissionSaveReqVO reqVO = new OaFilePermissionSaveReqVO().setNodeId(10L)
                 .setSubjectType(99).setSubjectId(20L).setLevel(1).setInherit(true);
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(IllegalArgumentException.class, () -> filePermissionService.saveFilePermission(reqVO, 1L));
+        // 断言
         assertTrue(filePermissionMapper.selectList().isEmpty());
         verifyNoInteractions(adminUserApi, deptApi);
     }
@@ -186,8 +187,6 @@ public class OaFilePermissionServiceImplTest extends BaseDbUnitTest {
         assertEquals(1, result.size());
         assertEquals(user.getId(), CollUtil.getFirst(result).getId());
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造允许继承且永不过期的查看权限。

@@ -4,11 +4,11 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import cn.iocoder.yudao.module.im.enums.ImContentTypeEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
-import lombok.Data;
-
 import java.util.List;
 
 @Schema(description = "管理后台 - 群聊消息发送 Request VO")
@@ -23,7 +23,7 @@ public class ImGroupMessageSendReqVO {
     @NotNull(message = "群编号不能为空")
     private Long groupId;
 
-    @Schema(description = "消息类型，参见 ImContentTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")
+    @Schema(description = "消息类型，参见 ImContentTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "101")
     @NotNull(message = "消息类型不能为空")
     @InEnum(ImContentTypeEnum.class)
     private Integer type;

@@ -36,7 +36,7 @@ public class ImRtcParticipantTimeoutJob {
     public void execute(String param) {
         int thresholdMinutes = resolveThresholdMinutes(param);
         int timedOut = rtcCallService.timeoutInvitingParticipants(thresholdMinutes);
-        log.info("[execute][振铃超时参与者数量 ({}) 个]", timedOut);
+        log.info("[execute][振铃超时参与者数量({}) 个]", timedOut);
         XxlJobHelper.handleSuccess(String.format("振铃超时 %s 个", timedOut));
     }
 

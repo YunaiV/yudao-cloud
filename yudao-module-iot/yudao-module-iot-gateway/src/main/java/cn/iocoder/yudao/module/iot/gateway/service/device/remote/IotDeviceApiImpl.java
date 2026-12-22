@@ -4,6 +4,8 @@ import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.iot.core.biz.IotDeviceCommonApi;
 import cn.iocoder.yudao.module.iot.core.biz.dto.*;
+import cn.iocoder.yudao.module.iot.core.biz.dto.IotProductGetReqDTO;
+import cn.iocoder.yudao.module.iot.core.biz.dto.IotProductRespDTO;
 import cn.iocoder.yudao.module.iot.core.topic.auth.IotDeviceRegisterReqDTO;
 import cn.iocoder.yudao.module.iot.core.topic.auth.IotDeviceRegisterRespDTO;
 import cn.iocoder.yudao.module.iot.core.topic.auth.IotSubDeviceRegisterRespDTO;
@@ -76,6 +78,11 @@ public class IotDeviceApiImpl implements IotDeviceCommonApi {
     @Override
     public CommonResult<IotDeviceRespDTO> getDevice(IotDeviceGetReqDTO getReqDTO) {
         return doPost("/rpc-api/iot/device/get", getReqDTO, new ParameterizedTypeReference<CommonResult<IotDeviceRespDTO>>() { });
+    }
+
+    @Override
+    public CommonResult<IotProductRespDTO> getProduct(IotProductGetReqDTO getReqDTO) {
+        return doPost("/rpc-api/iot/product/get", getReqDTO, new ParameterizedTypeReference<CommonResult<IotProductRespDTO>>() { });
     }
 
     @Override

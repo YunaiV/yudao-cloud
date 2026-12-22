@@ -6,8 +6,8 @@ import cn.iocoder.yudao.module.erp.controller.admin.product.vo.unit.ErpProductUn
 import cn.iocoder.yudao.module.erp.controller.admin.product.vo.unit.ErpProductUnitSaveReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.common.vo.ErpImportRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductUnitDO;
-import javax.validation.Valid;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -96,10 +96,10 @@ public interface ErpProductUnitService {
     /**
      * 导入产品单位
      *
-     * @param list           Excel 数据
+     * @param importUnits Excel 数据
      * @param updateSupport 是否支持更新已存在的单位
      * @return 导入结果
      */
-    ErpImportRespVO importProductUnitList(List<ErpProductUnitImportExcelVO> list, boolean updateSupport);
+    ErpImportRespVO importProductUnitList(List<ErpProductUnitImportExcelVO> importUnits, boolean updateSupport);
 
 }

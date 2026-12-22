@@ -167,7 +167,7 @@ spring:
           enabled: false # TODO @芋艿：有 bug https://github.com/spring-projects/spring-ai/issues/4917 需要官方修复
 
 yudao:
-  ai1: # 按「提供方 + 能力」分层，对齐 spring.ai.{provider}.{capability}
+  ai: # 按「提供方 + 能力」分层，对齐 spring.ai.{provider}.{capability}
     gemini: # 谷歌：Gemini
       chat:
         enable: true
@@ -239,7 +239,7 @@ yudao:
   #      base-url: https://api.holdai.top/mj-relax/mj
         base-url: https://api.holdai.top/mj
         api-key: ${MIDJOURNEY_API_KEY:sk-xxxx}
-        notify-url: http://java.nat300.top/admin-api/ai1/image/midjourney/notify
+        notify-url: http://java.nat300.top/admin-api/ai/image/midjourney/notify
     web-search:
       enable: true
       platform: deepseek # 联网搜索平台：deepseek（默认）、bocha、baidu、parallel（匿名访问 mcp.parallel.ai，无需 API Key）、keenable（未配置 API Key 时匿名访问 api.keenable.ai，有使用限额）
@@ -276,7 +276,7 @@ yudao:
 yudao:
   info:
     version: 1.0.0
-    base-package: cn.iocoder.yudao.module.ai1
+    base-package: cn.iocoder.yudao.module.ai
   web:
     admin-ui:
       url: http://dashboard.yudao.iocoder.cn # Admin 管理后台 UI 的地址

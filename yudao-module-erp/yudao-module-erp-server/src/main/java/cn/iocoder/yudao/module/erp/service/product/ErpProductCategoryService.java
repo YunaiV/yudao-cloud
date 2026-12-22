@@ -5,8 +5,8 @@ import cn.iocoder.yudao.module.erp.controller.admin.product.vo.category.ErpProdu
 import cn.iocoder.yudao.module.erp.controller.admin.product.vo.category.ErpProductCategorySaveReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.common.vo.ErpImportRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.product.ErpProductCategoryDO;
-import javax.validation.Valid;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -95,10 +95,10 @@ public interface ErpProductCategoryService {
     /**
      * 导入产品分类
      *
-     * @param list           Excel 数据
+     * @param importCategories Excel 数据
      * @param updateSupport 是否支持更新已存在的分类
      * @return 导入结果
      */
-    ErpImportRespVO importProductCategoryList(List<ErpProductCategoryImportExcelVO> list, boolean updateSupport);
+    ErpImportRespVO importProductCategoryList(List<ErpProductCategoryImportExcelVO> importCategories, boolean updateSupport);
 
 }

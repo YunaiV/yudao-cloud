@@ -40,7 +40,7 @@ import static org.mockito.Mockito.lenient;
 public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
 
     @Resource
-    private OaMeetingRoomService meetingRoomService;
+    private OaMeetingRoomServiceImpl meetingRoomService;
 
     @Resource
     private OaMeetingRoomMapper meetingRoomMapper;
@@ -89,7 +89,6 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         meetingRoomService.updateMeetingRoom(reqVO);
-
         // 断言
         assertEquals(reqVO.getName(), meetingRoomMapper.selectById(room.getId()).getName());
         verify(adminUserApi).validateUser(room.getManagerUserId());
@@ -103,7 +102,6 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         meetingRoomService.deleteMeetingRoom(room.getId());
-
         // 断言
         assertNull(meetingRoomMapper.selectById(room.getId()));
         verify(meetingRoomBookingService).hasActiveMeetingRoomBooking(room.getId());
@@ -119,6 +117,7 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
 
         // 调用，并断言异常
         assertServiceException(() -> meetingRoomService.deleteMeetingRoom(room.getId()), MEETING_ROOM_HAS_BOOKING);
+        // 断言
         assertNotNull(meetingRoomMapper.selectById(room.getId()));
     }
 
@@ -140,7 +139,6 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
         PageResult<OaMeetingRoomDO> firstPage = meetingRoomService.getMeetingRoomPageByBookingUserId(reqVO, 1L);
         reqVO.setPageNo(2);
         PageResult<OaMeetingRoomDO> secondPage = meetingRoomService.getMeetingRoomPageByBookingUserId(reqVO, 1L);
-
         // 断言
         assertEquals(3L, firstPage.getTotal());
         assertEquals(Arrays.asList(1025L, 1024L), convertList(firstPage.getList(), OaMeetingRoomDO::getId));
@@ -170,7 +168,6 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
         PageResult<OaMeetingRoomDO> secondPage = meetingRoomService.getMeetingRoomPageByBookingUserId(reqVO, 1L);
         reqVO.setPageNo(3);
         PageResult<OaMeetingRoomDO> emptyPage = meetingRoomService.getMeetingRoomPageByBookingUserId(reqVO, 1L);
-
         // 断言
         assertEquals(2L, firstPage.getTotal());
         assertEquals(Collections.singletonList(1025L), convertList(firstPage.getList(), OaMeetingRoomDO::getId));
@@ -195,7 +192,6 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
         // 调用
         PageResult<OaMeetingRoomDO> page = meetingRoomService.getMeetingRoomPageByBookingUserId(
                 new OaMeetingRoomPageReqVO(), userId);
-
         // 断言
         assertEquals(1L, page.getTotal());
         assertEquals(Collections.singletonList(matched.getId()), convertList(page.getList(), OaMeetingRoomDO::getId));
@@ -215,13 +211,10 @@ public class OaMeetingRoomServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OaMeetingRoomDO> page = meetingRoomService.getMeetingRoomPageByBookingUserId(reqVO, 1L);
-
         // 断言
         assertEquals(1L, page.getTotal());
         assertEquals(Collections.singletonList(room.getId()), convertList(page.getList(), OaMeetingRoomDO::getId));
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造测试数据，固定业务字段的合法取值。

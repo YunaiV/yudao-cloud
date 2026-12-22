@@ -3,8 +3,9 @@ package cn.iocoder.yudao.module.crm.controller.admin.clue.vo;
 import cn.iocoder.yudao.framework.common.validation.InEnum;
 import cn.iocoder.yudao.module.crm.enums.permission.CrmPermissionLevelEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import javax.validation.constraints.NotNull;
 import lombok.Data;
+
+import javax.validation.constraints.NotNull;
 
 @Schema(description = "管理后台 - 线索转移 Request VO")
 @Data
@@ -18,8 +19,7 @@ public class CrmClueTransferReqVO {
     @NotNull(message = "新负责人的用户编号不能为空")
     private Long newOwnerUserId;
 
-    @Schema(description = "老负责人加入团队后的权限级别，参见 CrmPermissionLevelEnum 枚举。如果为 null 说明移除",
-            requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @Schema(description = "老负责人加入团队后的权限级别，参见 CrmPermissionLevelEnum 枚举；为空时表示移出团队", example = "2")
     @InEnum(value = CrmPermissionLevelEnum.class)
     private Integer oldOwnerPermissionLevel;
 

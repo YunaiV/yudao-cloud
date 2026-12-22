@@ -1,9 +1,9 @@
 package cn.iocoder.yudao.module.system.service.logger;
 
-import cn.iocoder.yudao.framework.common.biz.system.logger.dto.OperateLogCreateReqDTO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
 import cn.iocoder.yudao.framework.test.core.util.RandomUtils;
+import cn.iocoder.yudao.framework.common.biz.system.logger.dto.OperateLogCreateReqDTO;
 import cn.iocoder.yudao.module.system.api.logger.dto.OperateLogPageReqDTO;
 import cn.iocoder.yudao.module.system.controller.admin.logger.vo.operatelog.OperateLogPageReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.logger.OperateLogDO;
@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class OperateLogServiceImplTest extends BaseDbUnitTest {
 
     @Resource
-    private OperateLogService operateLogServiceImpl;
+    private OperateLogServiceImpl operateLogServiceImpl;
 
     @Resource
     private OperateLogMapper operateLogMapper;
@@ -75,7 +75,7 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OperateLogDO> pageResult = operateLogServiceImpl.getOperateLogPage(reqVO);
-        // 断言，只查到了一条符合条件的
+        // 断言：只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(operateLogDO, pageResult.getList().get(0));
@@ -105,7 +105,7 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OperateLogDO> pageResult = operateLogServiceImpl.getOperateLogPage(reqDTO);
-        // 断言，只查到了一条符合条件的
+        // 断言：只查到了一条符合条件的
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(operateLogDO, pageResult.getList().get(0));

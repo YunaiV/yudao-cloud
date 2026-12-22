@@ -1,9 +1,12 @@
 package cn.iocoder.yudao.module.erp.controller.admin.product.vo.category;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
-import lombok.Data;
 
 @Schema(description = "管理后台 - ERP 产品分类新增/修改 Request VO")
 @Data
@@ -30,6 +33,7 @@ public class ErpProductCategorySaveReqVO {
 
     @Schema(description = "开启状态，参见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "开启状态不能为空")
+    @InEnum(CommonStatusEnum.class)
     private Integer status;
 
 }

@@ -58,7 +58,7 @@ public class HrmEmployeeChangeJob {
                 }
             } catch (RuntimeException ex) {
                 failureCount++;
-                log.error("[execute][应用员工异动记录失败，changeRecordId=({})]", changeRecord.getId(), ex);
+                log.error("[execute][应用员工异动记录失败，changeRecordId({})]", changeRecord.getId(), ex);
             }
         }
 
@@ -73,7 +73,7 @@ public class HrmEmployeeChangeJob {
                 }
             } catch (RuntimeException ex) {
                 failureCount++;
-                log.error("[execute][应用员工转正失败，employeeId=({})]", employee.getId(), ex);
+                log.error("[execute][应用员工转正失败，employeeId({})]", employee.getId(), ex);
             }
         }
 
@@ -89,7 +89,7 @@ public class HrmEmployeeChangeJob {
                 }
             } catch (RuntimeException ex) {
                 failureCount++;
-                log.error("[execute][应用员工离职失败，quitInfoId=({})]", quitInfo.getId(), ex);
+                log.error("[execute][应用员工离职失败，quitInfoId({})]", quitInfo.getId(), ex);
             }
         }
 

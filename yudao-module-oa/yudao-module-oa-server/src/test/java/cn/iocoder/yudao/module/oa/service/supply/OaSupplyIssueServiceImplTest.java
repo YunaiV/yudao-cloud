@@ -3,9 +3,11 @@ package cn.iocoder.yudao.module.oa.service.supply;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
-import cn.iocoder.yudao.module.oa.controller.admin.supply.vo.apply.*;
-import cn.iocoder.yudao.module.oa.controller.admin.supply.vo.issue.*;
-import cn.iocoder.yudao.module.oa.dal.dataobject.supply.*;
+import cn.iocoder.yudao.module.oa.controller.admin.supply.vo.issue.OaSupplyIssuePageReqVO;
+import cn.iocoder.yudao.module.oa.controller.admin.supply.vo.issue.OaSupplyIssueReqVO;
+import cn.iocoder.yudao.module.oa.controller.admin.supply.vo.issue.OaSupplyReturnReqVO;
+import cn.iocoder.yudao.module.oa.dal.dataobject.supply.OaSupplyApplyDO;
+import cn.iocoder.yudao.module.oa.dal.dataobject.supply.OaSupplyApplyItemDO;
 import cn.iocoder.yudao.module.oa.dal.mysql.supply.OaSupplyApplyItemMapper;
 import cn.iocoder.yudao.module.oa.dal.mysql.supply.OaSupplyApplyMapper;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -38,7 +40,7 @@ import static org.mockito.Mockito.lenient;
 public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
     @Resource
-    private OaSupplyIssueService supplyIssueService;
+    private OaSupplyIssueServiceImpl supplyIssueService;
 
     @Resource
     private OaSupplyApplyItemMapper supplyApplyItemMapper;
@@ -72,7 +74,6 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         supplyIssueService.issueSupply(reqVO, 1L);
-
         // 断言
         OaSupplyApplyItemDO dbItem = supplyApplyItemMapper.selectById(item.getId());
         assertEquals(3, dbItem.getIssuedQuantity());
@@ -92,7 +93,6 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         supplyIssueService.issueSupply(new OaSupplyIssueReqVO().setId(item.getId()).setIssuedQuantity(2), 1L);
-
         // 断言
         assertEquals(1, supplyApplyItemMapper.selectById(item.getId()).getStatus());
     }
@@ -120,7 +120,6 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         supplyIssueService.returnSupply(new OaSupplyReturnReqVO().setId(item.getId()).setQuantity(1));
-
         // 断言
         assertEquals(1, supplyApplyItemMapper.selectById(item.getId()).getReturnedQuantity());
         assertEquals(2, supplyApplyItemMapper.selectById(item.getId()).getStatus());
@@ -155,7 +154,6 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OaSupplyApplyItemDO> page = supplyIssueService.getSupplyIssuePage(reqVO);
-
         // 断言
         assertEquals(0L, page.getTotal());
         assertTrue(page.getList().isEmpty());
@@ -183,7 +181,6 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         PageResult<OaSupplyApplyItemDO> page = supplyIssueService.getSupplyIssuePage(reqVO);
-
         // 断言
         assertEquals(1L, page.getTotal());
         assertEquals(item.getId(), CollUtil.getFirst(page.getList()).getId());
@@ -199,6 +196,7 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
 
         // 调用，并断言异常
         assertServiceException(() -> supplyIssueService.issueSupply(reqVO, 1L), SUPPLY_APPLY_NOT_EXISTS);
+        // 断言
         assertEquals(0, supplyApplyItemMapper.selectById(item.getId()).getIssuedQuantity());
         verifyNoInteractions(supplyItemService);
     }
@@ -214,15 +212,14 @@ public class OaSupplyIssueServiceImplTest extends BaseDbUnitTest {
         when(supplyApplyService.getSupplyApply(1L)).thenReturn(new OaSupplyApplyDO().setId(1L).setStatus(2));
         doThrow(new IllegalStateException("库存不足")).when(supplyItemService).updateSupplyItemStockQuantity(10L, -3);
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(IllegalStateException.class, () -> new TransactionTemplate(transactionManager)
                 .executeWithoutResult(status -> supplyIssueService.issueSupply(reqVO, 1L)));
+        // 断言
         OaSupplyApplyItemDO actual = supplyApplyItemMapper.selectById(item.getId());
         assertEquals(0, actual.getStatus());
         assertEquals(0, actual.getIssuedQuantity());
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造测试数据，固定业务字段的合法取值。

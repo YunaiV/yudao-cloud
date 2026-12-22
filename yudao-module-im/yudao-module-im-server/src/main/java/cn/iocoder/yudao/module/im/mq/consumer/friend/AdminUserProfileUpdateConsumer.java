@@ -8,13 +8,13 @@ import cn.iocoder.yudao.module.im.service.friend.ImFriendService;
 import cn.iocoder.yudao.module.im.service.websocket.ImWebSocketService;
 import cn.iocoder.yudao.module.im.service.websocket.notification.friend.FriendInfoUpdatedNotification;
 import cn.iocoder.yudao.module.system.api.message.user.AdminUserProfileUpdateMessage;
-import javax.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -61,7 +61,7 @@ public class AdminUserProfileUpdateConsumer {
                             userId, friend.getFriendUserId(), e);
                 }
             }
-            log.info("[onMessage][userId({}) 推送 FRIEND_INFO_UPDATED 给 {} 位好友]", userId, successCount);
+            log.info("[onMessage][userId({}) 推送 FRIEND_INFO_UPDATED 给好友数量({})]", userId, successCount);
         } catch (Exception e) {
             log.error("[onMessage][消息内容({}) 处理失败]", message, e);
         }

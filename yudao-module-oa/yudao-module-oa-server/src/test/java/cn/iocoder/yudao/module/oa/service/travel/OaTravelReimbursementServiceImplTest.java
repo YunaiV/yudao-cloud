@@ -9,10 +9,11 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.dict.core.DictFrameworkUtils;
 import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
-import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
+import cn.iocoder.yudao.framework.test.core.ut.BaseDbAndRedisUnitTest;
 import cn.iocoder.yudao.module.bpm.api.task.BpmProcessInstanceApi;
 import cn.iocoder.yudao.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import cn.iocoder.yudao.module.oa.controller.admin.travel.vo.reimbursement.*;
+import cn.iocoder.yudao.module.oa.controller.admin.travel.vo.reimbursement.OaTravelReimbursementPageReqVO;
+import cn.iocoder.yudao.module.oa.controller.admin.travel.vo.reimbursement.OaTravelReimbursementSaveReqVO;
 import cn.iocoder.yudao.module.oa.controller.admin.travel.vo.reimbursement.OaTravelReimbursementSubmitReqVO;
 import cn.iocoder.yudao.module.oa.dal.dataobject.travel.OaTravelReimbursementDO;
 import cn.iocoder.yudao.module.oa.dal.mysql.travel.OaTravelReimbursementMapper;
@@ -34,6 +35,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -54,17 +56,18 @@ import static org.mockito.Mockito.*;
  *
  * @author 芋道源码
  */
-@Import({OaTravelReimbursementServiceImpl.class, ValidationAutoConfiguration.class})
-public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
+@Import({OaTravelReimbursementServiceImpl.class, OaNoRedisDAO.class, ValidationAutoConfiguration.class})
+public class OaTravelReimbursementServiceImplTest extends BaseDbAndRedisUnitTest {
 
     @Resource
-    private OaTravelReimbursementService travelReimbursementService;
+    private OaTravelReimbursementServiceImpl travelReimbursementService;
 
     @Resource
     private OaTravelReimbursementMapper travelReimbursementMapper;
 
-    @MockBean
+    @SpyBean
     private OaNoRedisDAO noRedisDAO;
+
     @MockBean
     private AdminUserApi adminUserApi;
     @MockBean
@@ -100,8 +103,8 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         OaTravelReimbursementDO record = randomTravelReimbursementDO();
         travelReimbursementMapper.insert(record);
-        // mock 方法
-        when(noRedisDAO.generate(anyString())).thenReturn(record.getNo());
+        // mock 方法（单号与已有记录重复）
+        doReturn(record.getNo()).when(noRedisDAO).generate(OaNoRedisDAO.TRAVEL_REIMBURSEMENT_NO_PREFIX);
         when(adminUserApi.validateUser(10L)).thenReturn(new AdminUserRespDTO().setId(10L).setDeptId(20L));
 
         // 调用，并断言异常
@@ -123,7 +126,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         travelReimbursementService.submitTravelReimbursement(reqVO, 10L);
-
         // 断言：仅提交审批，不覆盖正文及明细
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(record.getId());
         assertEquals(record.getReason(), updated.getReason());
@@ -152,12 +154,10 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO(), OaTravelReimbursementSaveReqVO.class);
         // mock 方法
-        when(noRedisDAO.generate(anyString())).thenReturn("TRAVEL-NEW");
         when(adminUserApi.validateUser(10L)).thenReturn(new AdminUserRespDTO().setId(10L).setDeptId(20L));
 
         // 调用
         Long id = travelReimbursementService.createTravelReimbursement(reqVO, 10L);
-
         // 断言：新增保存明细、附件并计算天数和总金额
         OaTravelReimbursementDO record = travelReimbursementMapper.selectById(id);
         assertEquals(1, record.getDays());
@@ -165,7 +165,8 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         assertEquals(LocalDateTime.of(2026, 9, 14, 10, 0), CollUtil.getFirst(record.getItems()).getExpenseTime());
         assertEquals(reqVO.getFileUrls(), record.getFileUrls());
         assertEquals(new BigDecimal("0.00"), record.getTotalPrice());
-        assertEquals("TRAVEL-NEW", record.getNo());
+        assertTrue(record.getNo().matches("CLBX\\d{14}"), record.getNo());
+        verify(noRedisDAO).generate(OaNoRedisDAO.TRAVEL_REIMBURSEMENT_NO_PREFIX);
         verifyNoInteractions(processInstanceApi);
     }
 
@@ -175,7 +176,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO(), OaTravelReimbursementSaveReqVO.class)
                 .setId(999L);
 
-        // 调用，并断言：修改不存在的单据不会转为新增
+        // 调用，并断言异常：修改不存在的单据不会转为新增
         assertServiceException(() -> travelReimbursementService.updateTravelReimbursement(reqVO, 10L), TRAVEL_NOT_EXISTS);
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
@@ -196,7 +197,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO(), OaTravelReimbursementSaveReqVO.class)
                 .setItems(Collections.singletonList(null));
 
-        // 调用，并断言：空明细由级联校验拦截，不进入字典查询及保存
+        // 调用，并断言异常：空明细由级联校验拦截，不进入字典查询及保存
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(dictDataApi, noRedisDAO, processInstanceApi);
     }
@@ -206,7 +207,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         OaTravelReimbursementSaveReqVO reqVO = new OaTravelReimbursementSaveReqVO();
 
-        // 调用，并断言：草稿保存也必须填写完整内容
+        // 调用，并断言异常：草稿保存也必须填写完整内容
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
@@ -224,7 +225,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         travelReimbursementService.updateTravelReimbursement(reqVO, 10L);
-
         // 断言：跨年按实际时长计算天数，JSON 明细正常读取
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(record.getId());
         assertEquals(2, updated.getDays());
@@ -241,8 +241,9 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // 准备参数
         OaTravelReimbursementSaveReqVO reqVO = toBean(record, OaTravelReimbursementSaveReqVO.class).setReason(null);
 
-        // 调用，并断言：修改不能清空必填内容，已有数据保持不变
+        // 调用，并断言异常：修改不能清空必填内容，已有数据保持不变
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.updateTravelReimbursement(reqVO, 10L));
+        // 断言
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(record.getId());
         assertEquals(record.getReason(), updated.getReason());
         assertEquals(record.getStatus(), updated.getStatus());
@@ -256,7 +257,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
                 .setId(null)
                 .setStartTime(LocalDateTime.of(2026, 9, 15, 0, 0)).setEndTime(LocalDateTime.of(2026, 9, 14, 0, 0));
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
     }
 
@@ -279,7 +280,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO().setReason(null)
                 .setStartTime(null), OaTravelReimbursementSaveReqVO.class);
 
-        // 调用，并断言：必填校验在保存时完成，不生成单号或发起审批
+        // 调用，并断言异常：必填校验在保存时完成，不生成单号或发起审批
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
@@ -290,7 +291,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO()
                 .setItems(Collections.emptyList()), OaTravelReimbursementSaveReqVO.class);
 
-        // 调用，并断言：必填校验在保存时完成，不生成单号或发起审批
+        // 调用，并断言异常：必填校验在保存时完成，不生成单号或发起审批
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
@@ -309,7 +310,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // 调用
         travelReimbursementService.submitTravelReimbursement(reqVO, 10L);
         Long id = record.getId();
-
         // 断言：不重复创建单据，使用新的审批实例
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(id);
         assertEquals(record.getId(), id);
@@ -328,8 +328,9 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // mock 方法
         when(processInstanceApi.createProcessInstance(eq(10L), any())).thenThrow(new IllegalStateException("流程未部署"));
 
-        // 调用，并断言：失败不遗留审批中单据，也不覆盖草稿
+        // 调用，并断言异常：失败不遗留审批中单据，也不覆盖草稿
         assertThrows(IllegalStateException.class, () -> travelReimbursementService.submitTravelReimbursement(reqVO, 10L));
+        // 断言
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(record.getId());
         assertEquals(-1, updated.getStatus());
         assertEquals(record.getReason(), updated.getReason());
@@ -349,7 +350,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         travelReimbursementService.submitTravelReimbursement(new OaTravelReimbursementSubmitReqVO().setId(record.getId()), 10L);
-
         // 断言：绑定流程编号不会把同步审批通过回退成审批中
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(record.getId());
         assertEquals(2, updated.getStatus());
@@ -364,7 +364,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         travelReimbursementService.cancelTravelReimbursement(record.getId(), 10L);
-
         // 断言：通过 BPM 撤回，由事件回写状态
         verify(processInstanceApi).cancelProcessInstanceByStartUser(eq(10L), eq("running"), anyString());
     }
@@ -446,7 +445,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementDO detail = travelReimbursementService.getTravelReimbursement(record.getId());
         PageResult<OaTravelReimbursementDO> page = travelReimbursementService.getTravelReimbursementPage(10L,
                 new OaTravelReimbursementPageReqVO());
-
         // 断言：未声明 ObjectMapper Bean 时使用 JsonUtils 的 ObjectMapper，详情、列表读取明细时间
         assertSame(JsonUtils.getObjectMapper(), JacksonTypeHandler.getObjectMapper());
         assertEquals(expenseTime, CollUtil.getFirst(detail.getItems()).getExpenseTime());
@@ -456,7 +454,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateTravelReimbursementStatus_notExists() {
-
         // 调用，并断言异常
         assertServiceException(() -> travelReimbursementService.updateTravelReimbursementStatus(999L, 2), TRAVEL_NOT_EXISTS);
     }
@@ -470,7 +467,6 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         travelReimbursementService.updateTravelReimbursementStatus(record.getId(), status);
-
         // 断言：按业务编号更新结果，不重新绑定流程编号
         OaTravelReimbursementDO updated = travelReimbursementMapper.selectById(record.getId());
         assertEquals(status, updated.getStatus());
@@ -486,7 +482,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         // mock 方法
         when(dictDataApi.getDictDataList(anyString())).thenReturn(success(Collections.emptyList()));
 
-        // 调用，并断言：保存入口通过 InDict 校验费用类型
+        // 调用，并断言异常：保存入口通过 InDict 校验费用类型
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verify(dictDataApi, never()).validateDictDataList(anyString(), anyCollection());
         verifyNoInteractions(noRedisDAO, processInstanceApi);
@@ -498,7 +494,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO()
                 .setItems(Collections.singletonList(new OaTravelReimbursementDO.Item())), OaTravelReimbursementSaveReqVO.class);
 
-        // 调用，并断言：必填校验在保存时完成，不生成单号或发起审批
+        // 调用，并断言异常：必填校验在保存时完成，不生成单号或发起审批
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
@@ -509,7 +505,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO()
                 .setFileUrls(Collections.emptyList()), OaTravelReimbursementSaveReqVO.class);
 
-        // 调用，并断言：必填校验在保存时完成，不生成单号或发起审批
+        // 调用，并断言异常：必填校验在保存时完成，不生成单号或发起审批
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
@@ -537,7 +533,7 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO(), OaTravelReimbursementSaveReqVO.class)
                 .setItems(Collections.singletonList(new OaTravelReimbursementSaveReqVO.Item().setPrice(BigDecimal.ONE.negate())));
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertThrows(ConstraintViolationException.class, () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
     }
 
@@ -582,19 +578,16 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO(), OaTravelReimbursementSaveReqVO.class)
                 .setStartTime(startTime).setEndTime(startTime.plusMinutes(minutes));
         // mock 方法
-        when(noRedisDAO.generate(anyString())).thenReturn("TRAVEL-DAYS");
         when(adminUserApi.validateUser(10L)).thenReturn(new AdminUserRespDTO().setId(10L).setDeptId(20L));
 
         // 调用
         Long id = travelReimbursementService.createTravelReimbursement(reqVO, 10L);
-
         // 断言：按经过时长向上取整，不额外增加首尾日期
         assertEquals(expectedDays, travelReimbursementMapper.selectById(id).getDays());
 
         // 调用：修改开始、结束时间后重新计算
         reqVO.setId(id).setStartTime(startTime.plusMonths(1)).setEndTime(startTime.plusMonths(1).plusMinutes(minutes));
         travelReimbursementService.updateTravelReimbursement(reqVO, 10L);
-
         // 断言
         assertEquals(expectedDays, travelReimbursementMapper.selectById(id).getDays());
     }
@@ -606,13 +599,11 @@ public class OaTravelReimbursementServiceImplTest extends BaseDbUnitTest {
         OaTravelReimbursementSaveReqVO reqVO = toBean(randomTravelReimbursementDO(), OaTravelReimbursementSaveReqVO.class)
                 .setStartTime(startTime).setEndTime(startTime.minusHours(1));
 
-        // 调用，并断言：不能保存负时长的出差
+        // 调用，并断言异常：不能保存负时长的出差
         assertThrows(ConstraintViolationException.class,
                 () -> travelReimbursementService.createTravelReimbursement(reqVO, 10L));
         verifyNoInteractions(noRedisDAO, processInstanceApi);
     }
-
-    // ========== 随机对象 ==========
 
     /**
      * 构造测试数据，固定业务字段的合法取值。

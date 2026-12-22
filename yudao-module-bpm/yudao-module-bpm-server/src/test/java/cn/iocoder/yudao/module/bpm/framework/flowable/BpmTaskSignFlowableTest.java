@@ -1,8 +1,14 @@
 package cn.iocoder.yudao.module.bpm.framework.flowable;
 
-import cn.iocoder.yudao.framework.common.util.collection.SetUtils;
+import com.google.common.collect.ImmutableSet;
 import cn.iocoder.yudao.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.*;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskApproveReqVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskDelegateReqVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskRejectReqVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskReturnReqVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskSignCreateReqVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskSignDeleteReqVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.task.vo.task.BpmTaskTransferReqVO;
 import cn.iocoder.yudao.module.bpm.enums.definition.BpmUserTaskAssignStartUserHandlerTypeEnum;
 import cn.iocoder.yudao.module.bpm.enums.task.BpmCommentTypeEnum;
 import cn.iocoder.yudao.module.bpm.enums.task.BpmProcessInstanceStatusEnum;
@@ -31,9 +37,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -93,13 +99,13 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         repositoryService.deleteDeployment(deployment.getId(), true);
     }
 
-    // ========== 加签 ==========
-
     @Test
     public void testCreateSignTask_beforeMultiLevel_thenApprove() {
         // 准备参数：task1 向前加签给用户 2，用户 2 再向前加签给用户 3
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
+
+        // 调用
         Task childTask = createSignTask(1L, task1.getId(), BpmTaskSignTypeEnum.BEFORE, 2L).get(0);
         Task grandchildTask = createSignTask(2L, childTask.getId(), BpmTaskSignTypeEnum.BEFORE, 3L).get(0);
         // 断言：task1、子任务都处于等待中，只有孙任务可以审批
@@ -158,8 +164,6 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         assertFalse(runtimeService.hasVariable(processInstanceId, returnFlag));
     }
 
-    // ========== 等待中（WAIT）任务的权限 ==========
-
     @Test
     public void testApproveTask_beforeSignParentWait() {
         // 准备参数：task1 向前加签给用户 2，task1 只有 owner 没有 assignee
@@ -215,27 +219,27 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
     @Test
     public void testApproveTask_emptyAssigneeAndOwner_withoutUserId() {
         // 准备参数：task1 计算不到审批人，没有 assignee、owner
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(SetUtils.asSet());
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(ImmutableSet.of());
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
         assertNull(task1.getAssignee());
         assertNull(task1.getOwner());
 
         // 调用：保持自动审批的历史行为，userId 为 null 时允许审批
-        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(SetUtils.asSet(1L));
+        when(taskCandidateInvoker.calculateUsersByTask(any())).thenReturn(ImmutableSet.of(1L));
         approveTask(null, task1.getId());
         // 断言：流程流转到 task2
         assertEquals(BpmTaskStatusEnum.APPROVE.getStatus(), getTaskStatus(task1.getId()));
         assertEquals("task2", getRunningTask(processInstanceId).getTaskDefinitionKey());
     }
 
-    // ========== 审批不通过 ==========
-
     @Test
     public void testRejectTask_afterSignChild() {
         // 准备参数：task1 向后加签给用户 2，并且用户 1 已审批 task1
         String processInstanceId = startProcessInstance();
         Task task1 = getRunningTask(processInstanceId);
+
+        // 调用
         Task childTask = createSignTask(1L, task1.getId(), BpmTaskSignTypeEnum.AFTER, 2L).get(0);
         approveTask(1L, task1.getId());
         // 断言：审批通过中的 task1，不能再被审批不通过
@@ -280,8 +284,6 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         assertEquals(BpmTaskStatusEnum.CANCEL.getStatus(), getTaskStatus(grandchildTask.getId()));
         assertProcessInstanceRejected(processInstanceId);
     }
-
-    // ========== 减签 ==========
 
     @Test
     public void testDeleteSignTask_afterPartial_thenApprove() {
@@ -397,13 +399,13 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         assertWaitTask(task1.getId(), "1", BpmTaskSignTypeEnum.BEFORE);
     }
 
-    // ========== 委派 + 加签 ==========
-
     @Test
     public void testApproveTask_delegatedBeforeSign() {
         // 准备参数：用户 1 委派给用户 2，用户 2 向前加签给用户 3
         String processInstanceId = startProcessInstance();
         String taskId = getRunningTask(processInstanceId).getId();
+
+        // 调用
         delegateTask(1L, taskId, 2L);
         Task childTask = createSignTask(2L, taskId, BpmTaskSignTypeEnum.BEFORE, 3L).get(0);
         // 断言：父任务等待中，owner 仍为委派人用户 1，等待人为用户 2
@@ -472,9 +474,12 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         delegateTask(1L, taskId, 2L);
         Task childTask = createSignTask(2L, taskId, BpmTaskSignTypeEnum.BEFORE, 3L).get(0);
         BpmTaskSignDeleteReqVO reqVO = new BpmTaskSignDeleteReqVO().setId(childTask.getId()).setReason("减签");
-        // 断言：加签人是用户 2，委派人用户 1 看不到待办，也不能减签
+
+        // 调用，并断言：加签人是用户 2，委派人用户 1 看不到待办
         assertEquals(taskId, taskQueryService.getTodoTask(2L, taskId, processInstanceId).getId());
         assertNull(taskQueryService.getTodoTask(1L, taskId, processInstanceId));
+
+        // 调用，并断言异常：委派人用户 1 不能减签
         assertServiceException(() -> taskUpdateService.deleteSignTask(1L, reqVO), TASK_SIGN_DELETE_FAIL_NOT_SELF);
 
         // 调用：用户 2 减签
@@ -491,6 +496,8 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         // 准备参数：用户 1 向后加签给用户 3，再把任务委派给用户 2
         String processInstanceId = startProcessInstance();
         String taskId = getRunningTask(processInstanceId).getId();
+
+        // 调用
         Task childTask = createSignTask(1L, taskId, BpmTaskSignTypeEnum.AFTER, 3L).get(0);
         delegateTask(1L, taskId, 2L);
         // 断言：用户 1 是实际的加签人，仍可查看待办详情
@@ -510,6 +517,7 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         // 断言：归还给用户 1，节点没有推进
         assertRunningTask(taskId, "1");
         assertEquals(DelegationState.RESOLVED, taskQueryService.getTask(taskId).getDelegationState());
+
         // 调用：用户 1 审批
         approveTask(1L, taskId);
         // 断言：节点完成
@@ -547,7 +555,7 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         delegateTask(1L, taskId, 2L);
         Task childTask = createSignTask(2L, taskId, BpmTaskSignTypeEnum.BEFORE, 3L).get(0);
 
-        // 调用：用户 3 加签给等待中的用户 2，并断言异常
+        // 调用，并断言异常：用户 3 加签给等待中的用户 2，并断言异常
         assertServiceException(() -> createSignTask(3L, childTask.getId(), BpmTaskSignTypeEnum.BEFORE, 2L),
                 TASK_SIGN_CREATE_USER_REPEAT, "用户2");
     }
@@ -572,10 +580,10 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
         // 调用：用户 2 审批，用户 3 审批加签任务
         approveTask(2L, task1.getId());
         approveTask(3L, childTask.getId());
-
         // 断言：加签任务完成时保留退回标记，归还给用户 1 时没有被自动跳过
         assertEquals(true, runtimeService.getVariable(processInstanceId, returnFlag));
         assertRunningTask(task1.getId(), "1");
+
         // 调用：用户 1 审批
         approveTask(1L, task1.getId());
         // 断言：节点完成时，清理退回标记
@@ -619,15 +627,12 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
             taskUpdateService.rejectTask(3L, new BpmTaskRejectReqVO().setId(childTask.getId()).setReason("不同意"));
             return null;
         });
-
         // 断言：流程不通过，用户 2 的审批意见仍然保留
         assertProcessInstanceRejected(processInstanceId);
         Comment comment = getComment(taskId, BpmCommentTypeEnum.APPROVE);
         assertEquals("2", comment.getUserId());
         assertEquals(BpmCommentTypeEnum.APPROVE.formatComment("用户 2 的意见"), comment.getFullMessage());
     }
-
-    // ========== 私有方法 ==========
 
     private void delegateTask(Long userId, String taskId, Long delegateUserId) {
         taskUpdateService.delegateTask(userId, new BpmTaskDelegateReqVO().setId(taskId)
@@ -674,7 +679,7 @@ public class BpmTaskSignFlowableTest extends BaseFlowableUnitTest {
 
     private List<Task> createSignTask(Long userId, String taskId, BpmTaskSignTypeEnum type, Long... userIds) {
         taskUpdateService.createSignTask(userId, new BpmTaskSignCreateReqVO().setId(taskId)
-                .setType(type.getType()).setUserIds(com.google.common.collect.ImmutableSet.copyOf(userIds)).setReason("加签"));
+                .setType(type.getType()).setUserIds(ImmutableSet.copyOf(userIds)).setReason("加签"));
         List<Task> childTasks = taskQueryService.getTaskListByParentTaskId(taskId);
         assertEquals(userIds.length, childTasks.size());
         return childTasks;

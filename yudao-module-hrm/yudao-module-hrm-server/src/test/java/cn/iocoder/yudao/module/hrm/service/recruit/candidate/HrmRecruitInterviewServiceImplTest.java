@@ -94,7 +94,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         Long interviewId = recruitInterviewService.createRecruitInterview(reqVO);
-
         // 断言
         assertNotNull(interviewId);
         HrmRecruitInterviewDO interview = recruitInterviewMapper.selectById(interviewId);
@@ -122,6 +121,7 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用，并断言异常
         assertServiceException(() -> recruitInterviewService.createRecruitInterview(reqVO), EMPLOYEE_NOT_EXISTS);
+        // 断言
         assertEquals(0L, recruitInterviewMapper.selectCount());
     }
 
@@ -140,7 +140,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         Long interviewId = recruitInterviewService.createRecruitInterview(reqVO);
-
         // 断言
         assertEquals(asList(2L, 3L),
                 recruitInterviewMapper.selectById(interviewId).getOtherInterviewEmployeeIds());
@@ -163,7 +162,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         Long interviewId = recruitInterviewService.createRecruitInterview(reqVO);
-
         // 断言
         assertEquals(emptyList(),
                 recruitInterviewMapper.selectById(interviewId).getOtherInterviewEmployeeIds());
@@ -185,6 +183,7 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         // 调用，并断言异常
         assertServiceException(() -> recruitInterviewService.createRecruitInterview(reqVO),
                 RECRUIT_INTERVIEW_STATE_INVALID);
+        // 断言
         assertEquals(0L, recruitInterviewMapper.selectCount());
         verifyNoInteractions(employeeService);
     }
@@ -206,7 +205,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         recruitInterviewService.updateRecruitInterview(reqVO);
-
         // 断言
         HrmRecruitInterviewDO interview = recruitInterviewMapper.selectById(dbInterview.getId());
         assertPojoEquals(reqVO, interview, "result", "evaluate", "cancelReason");
@@ -234,7 +232,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         recruitInterviewService.updateRecruitInterview(reqVO);
-
         // 断言
         HrmRecruitInterviewDO interview = recruitInterviewMapper.selectById(dbInterview.getId());
         assertEquals(dbInterview.getStageNumber(), interview.getStageNumber());
@@ -273,7 +270,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         recruitInterviewService.deleteRecruitInterview(dbInterview.getId());
-
         // 断言
         assertNull(recruitInterviewMapper.selectById(dbInterview.getId()));
         verify(recruitCandidateService).updateRecruitCandidateInterviewState(
@@ -299,7 +295,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         HrmRecruitInterviewDO interview = recruitInterviewService.getRecruitInterview(dbInterview.getId());
-
         // 断言
         assertPojoEquals(dbInterview, interview);
         verifyNoInteractions(recruitCandidateService);
@@ -321,7 +316,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         // 调用
         List<HrmRecruitInterviewDO> interviews = recruitInterviewService
                 .getRecruitInterviewListByCandidateId(candidateId);
-
         // 断言
         assertEquals(asList(secondInterview.getId(), firstInterview.getId()),
                 convertList(interviews, HrmRecruitInterviewDO::getId));
@@ -346,7 +340,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         // 调用
         Map<Long, HrmRecruitInterviewDO> interviewMap = recruitInterviewService
                 .getLatestRecruitInterviewMapByCandidateIds(asList(firstCandidateId, secondCandidateId));
-
         // 断言
         assertEquals(2, interviewMap.size());
         assertPojoEquals(latestInterview, interviewMap.get(firstCandidateId));
@@ -358,7 +351,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         // 调用
         Map<Long, HrmRecruitInterviewDO> interviewMap = recruitInterviewService
                 .getLatestRecruitInterviewMapByCandidateIds(emptyList());
-
         // 断言
         assertTrue(interviewMap.isEmpty());
     }
@@ -377,7 +369,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         recruitInterviewService.deleteRecruitInterviewByCandidateId(candidateId);
-
         // 断言
         assertNull(recruitInterviewMapper.selectById(firstInterview.getId()));
         assertNull(recruitInterviewMapper.selectById(secondInterview.getId()));
@@ -393,7 +384,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         // 调用
         recruitInterviewService.finishCurrentRecruitInterviewForElimination(
                 interview.getCandidateId(), "专业能力不匹配");
-
         // 断言
         HrmRecruitInterviewDO dbInterview = recruitInterviewMapper.selectById(interview.getId());
         assertEquals(HrmRecruitInterviewResultEnum.NOT_PASS.getResult(), dbInterview.getResult());
@@ -449,7 +439,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         recruitInterviewService.updateRecruitInterviewResult(reqVO);
-
         // 断言
         HrmRecruitInterviewDO interview = recruitInterviewMapper.selectById(dbInterview.getId());
         assertPojoEquals(reqVO, interview);
@@ -491,9 +480,10 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         HrmRecruitInterviewResultReqVO reqVO = new HrmRecruitInterviewResultReqVO()
                 .setId(historicalInterview.getId()).setResult(HrmRecruitInterviewResultEnum.PASS.getResult());
 
-        // 调用、断言
+        // 调用，并断言异常
         assertServiceException(() -> recruitInterviewService.updateRecruitInterviewResult(reqVO),
                 RECRUIT_INTERVIEW_NOT_CURRENT);
+        // 断言
         assertEquals(HrmRecruitInterviewResultEnum.UNFINISHED.getResult(),
                 recruitInterviewMapper.selectById(historicalInterview.getId()).getResult());
         verify(recruitCandidateService, never()).updateRecruitCandidateStatusByInterviewResult(anyLong(), anyInt());
@@ -519,7 +509,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         recruitInterviewService.createRecruitInterview(reqVO);
-
         // 断言
         ArgumentCaptor<NotifySendSingleToUserReqDTO> notifyCaptor =
                 ArgumentCaptor.forClass(NotifySendSingleToUserReqDTO.class);
@@ -528,8 +517,6 @@ public class HrmRecruitInterviewServiceImplTest extends BaseDbUnitTest {
         assertEquals(candidate.getName(),
                 notifyCaptor.getAllValues().get(0).getTemplateParams().get("candidateName"));
     }
-
-    // ========== 随机对象 ==========
 
     @SafeVarargs
     private static HrmRecruitInterviewDO randomRecruitInterviewDO(Consumer<HrmRecruitInterviewDO>... consumers) {

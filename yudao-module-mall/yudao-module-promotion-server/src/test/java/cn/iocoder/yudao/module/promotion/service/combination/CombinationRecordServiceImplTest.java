@@ -76,7 +76,6 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         // 调用
         KeyValue<CombinationActivityDO, CombinationProductDO> result = combinationRecordService
                 .validateCombinationRecord(USER_ID, ACTIVITY_ID, null, SKU_ID, 1);
-
         // 断言
         assertSame(activity, result.getKey());
         assertEquals(SKU_ID, result.getValue().getSkuId());
@@ -90,7 +89,6 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         // 调用
         KeyValue<CombinationActivityDO, CombinationProductDO> result = combinationRecordService
                 .validateCombinationRecord(USER_ID, ACTIVITY_ID, CombinationRecordDO.HEAD_ID_GROUP, SKU_ID, 1);
-
         // 断言
         assertSame(activity, result.getKey());
         assertEquals(SKU_ID, result.getValue().getSkuId());
@@ -110,7 +108,6 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         // 调用
         KeyValue<CombinationActivityDO, CombinationProductDO> result = combinationRecordService
                 .validateCombinationRecord(USER_ID, ACTIVITY_ID, HEAD_ID, SKU_ID, 1);
-
         // 断言
         assertSame(activity, result.getKey());
         assertEquals(SKU_ID, result.getValue().getSkuId());
@@ -121,7 +118,7 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         // mock 数据：拼团活动正常，但父拼团不存在
         mockActivity();
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertServiceException(() -> combinationRecordService.validateCombinationRecord(
                 USER_ID, ACTIVITY_ID, HEAD_ID, SKU_ID, 1), COMBINATION_RECORD_HEAD_NOT_EXISTS);
     }
@@ -134,7 +131,6 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         // 调用
         KeyValue<CombinationActivityDO, CombinationProductDO> result = combinationRecordService
                 .validateCombinationRecord(USER_ID, ACTIVITY_ID, null, SKU_ID, 10);
-
         // 断言
         assertNotNull(result);
     }
@@ -144,7 +140,7 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
         // mock 数据：库存不足
         mockValidateContext(10);
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertServiceException(() -> combinationRecordService.validateCombinationRecord(
                 USER_ID, ACTIVITY_ID, null, SKU_ID, 11), COMBINATION_ACTIVITY_UPDATE_STOCK_FAIL);
     }
@@ -158,7 +154,7 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
             o.setCount(1);
         }));
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertServiceException(() -> combinationRecordService.validateCombinationRecord(
                 USER_ID, ACTIVITY_ID, null, SKU_ID, 1), COMBINATION_RECORD_FAILED_HAVE_JOINED);
     }
@@ -173,7 +169,7 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
             o.setCount(3);
         }));
 
-        // 调用，并断言
+        // 调用，并断言异常
         assertServiceException(() -> combinationRecordService.validateCombinationRecord(
                 USER_ID, ACTIVITY_ID, null, SKU_ID, 3), COMBINATION_RECORD_FAILED_TOTAL_LIMIT_COUNT_EXCEED);
     }
@@ -187,7 +183,6 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         CombinationRecordDO record = combinationRecordService.createCombinationRecord(reqDTO);
-
         // 断言：仍然按开团处理，不更新其它团记录
         assertNotNull(record.getId());
         assertEquals(CombinationRecordDO.HEAD_ID_GROUP, record.getHeadId());
@@ -225,7 +220,6 @@ public class CombinationRecordServiceImplTest extends BaseDbUnitTest {
 
         // 调用
         combinationRecordService.handleExpireRecord(headRecord);
-
         // 断言：整团记录标记为失败，并取消已支付订单
         List<CombinationRecordDO> records = combinationRecordMapper.selectList();
         assertEquals(2, records.size());

@@ -10,8 +10,8 @@ import cn.iocoder.yudao.gateway.util.WebFrameworkUtils;
 import cn.iocoder.yudao.framework.common.biz.system.oauth2.OAuth2TokenCommonApi;
 import cn.iocoder.yudao.framework.common.biz.system.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import org.springframework.cloud.client.loadbalancer.reactive.ReactorLoadBalancerExchangeFilterFunction;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -24,9 +24,6 @@ import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.util.Objects;
-import java.util.function.Function;
-
-import static cn.iocoder.yudao.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
 
 /**
  * Token 过滤器，验证 token 的有效性
@@ -52,6 +49,12 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
      * 2. {@link #buildUser(String)} 时，如果 Token 已经过期，返回 LOGIN_USER_EMPTY 对象，避免缓存无法刷新
      */
     private static final LoginUser LOGIN_USER_EMPTY = new LoginUser();
+    /**
+     * 空的 LoginUser 的结果，但不缓存
+     *
+     * {@link #buildUser(String)} 时，如果校验结果不正确（非 401 的错误等），本次按未登录转发，下次请求重新校验
+     */
+    private static final LoginUser LOGIN_USER_EMPTY_UNCACHED = new LoginUser();
 
     private final WebClient webClient;
 
@@ -60,17 +63,13 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
      *
      * key1：多租户的编号
      * key2：访问令牌
+     * value：共享的校验结果，同租户同 token 的并发请求只校验一次
      */
-    private final LoadingCache<KeyValue<Long, String>, LoginUser> loginUserCache = buildAsyncReloadingCache(Duration.ofMinutes(1),
-            new CacheLoader<KeyValue<Long, String>, LoginUser>() {
-
-                @Override
-                public LoginUser load(KeyValue<Long, String> token) {
-                    String body = checkAccessToken(token.getKey(), token.getValue()).block();
-                    return buildUser(body);
-                }
-
-            });
+    private final Cache<KeyValue<Long, String>, Mono<LoginUser>> loginUserCache = CacheBuilder.newBuilder()
+            .maximumSize(10000)
+            // 硬过期，到期后由首个请求重新校验。不使用 refreshAfterWrite，避免重新校验失败时，继续使用旧的授权
+            .expireAfterWrite(Duration.ofMinutes(1))
+            .build();
 
     public TokenAuthenticationFilter(ReactorLoadBalancerExchangeFilterFunction lbFunction) {
         // Q：为什么不使用 OAuth2TokenApi 进行调用？
@@ -112,24 +111,20 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
     }
 
     private Mono<LoginUser> getLoginUser(ServerWebExchange exchange, String token) {
-        // 从缓存中，获取 LoginUser
         Long tenantId = WebFrameworkUtils.getTenantId(exchange);
-        KeyValue<Long, String> cacheKey = new KeyValue<Long, String>().setKey(tenantId).setValue(token);
-        LoginUser localUser = loginUserCache.getIfPresent(cacheKey);
-        if (localUser != null) {
-            return Mono.just(localUser);
-        }
+        KeyValue<Long, String> cacheKey = new KeyValue<>(tenantId, token);
+        // 从缓存中，原子获取或创建校验结果。创建时只组装 Mono，订阅后才请求远程服务，不在缓存的锁内执行
+        return loginUserCache.asMap().computeIfAbsent(cacheKey, this::buildLoginUserMono);
+    }
 
-        // 缓存不存在，则请求远程服务
-        return checkAccessToken(tenantId, token).flatMap((Function<String, Mono<LoginUser>>) body -> {
-            LoginUser remoteUser = buildUser(body);
-            if (remoteUser != null) {
-                // 非空，则进行缓存
-                loginUserCache.put(cacheKey, remoteUser);
-                return Mono.just(remoteUser);
-            }
-            return Mono.empty();
-        });
+    private Mono<LoginUser> buildLoginUserMono(KeyValue<Long, String> cacheKey) {
+        return checkAccessToken(cacheKey.getKey(), cacheKey.getValue())
+                .map(this::buildUser)
+                .defaultIfEmpty(LOGIN_USER_EMPTY_UNCACHED)
+                // 共享给并发的请求：
+                // 1. 部分请求取消时，不影响其它请求；全部取消时，才取消远程请求
+                // 2. 失败（如远程服务异常）、LOGIN_USER_EMPTY_UNCACHED 的结果不缓存，下次请求重新校验
+                .cacheInvalidateIf(user -> user == LOGIN_USER_EMPTY_UNCACHED);
     }
 
     private Mono<String> checkAccessToken(Long tenantId, String token) {
@@ -143,14 +138,14 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
         // 处理结果，结果不正确
         CommonResult<OAuth2AccessTokenCheckRespDTO> result = JsonUtils.parseObject(body, CHECK_RESULT_TYPE_REFERENCE);
         if (result == null) {
-            return null;
+            return LOGIN_USER_EMPTY_UNCACHED;
         }
         if (result.isError()) {
             // 特殊情况：令牌已经过期（code = 401），需要返回 LOGIN_USER_EMPTY，避免 Token 一直因为缓存，被误判为有效
             if (Objects.equals(result.getCode(), HttpStatus.UNAUTHORIZED.value())) {
                 return LOGIN_USER_EMPTY;
             }
-            return null;
+            return LOGIN_USER_EMPTY_UNCACHED;
         }
 
         // 创建登录用户

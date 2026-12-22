@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.time.LocalDateTime;
@@ -51,12 +52,10 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
     private ImFriendService friendService;
     @Mock
     private ImWebSocketService websocketService;
-    @Mock
-    private ImProperties imProperties;
+    @Spy
+    private ImProperties imProperties = new ImProperties();
     @Mock
     private AdminUserApi adminUserApi;
-
-    // ========== applyFriend ==========
 
     @Test
     public void testApplyFriend_addSelf() {
@@ -108,7 +107,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
 
         // 调用
         ImFriendRequestDO result = friendRequestService.applyFriend(1L, reqVO);
-
         // 断言：走静默重新加好友，不落申请记录
         assertNull(result);
         verify(friendService).silentReAddFriend(eq(1L), eq(2L), eq("老张"), eq(1));
@@ -143,11 +141,9 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
         when(friendService.getFriend(2L, 1L)).thenReturn(null);
         when(friendRequestMapper.selectByFromUserIdAndToUserId(1L, 2L)).thenReturn(null);
         when(adminUserApi.getUser(1L)).thenReturn(success(new AdminUserRespDTO().setNickname("张三").setAvatar("a.png")));
-        when(imProperties.getFriend()).thenReturn(new ImProperties.Friend());
 
         // 调用
         ImFriendRequestDO result = friendRequestService.applyFriend(1L, reqVO);
-
         // 断言：落新申请记录
         ArgumentCaptor<ImFriendRequestDO> captor = ArgumentCaptor.forClass(ImFriendRequestDO.class);
         verify(friendRequestMapper).insert(captor.capture());
@@ -174,7 +170,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
                 .setHandleContent("旧拒绝").setApplyContent("旧内容");
         when(friendRequestMapper.selectByFromUserIdAndToUserId(1L, 2L)).thenReturn(old);
         when(adminUserApi.getUser(1L)).thenReturn(success(null));
-        when(imProperties.getFriend()).thenReturn(new ImProperties.Friend());
 
         // 调用
         ImFriendRequestDO result = friendRequestService.applyFriend(1L, reqVO);
@@ -202,7 +197,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
         when(friendRequestMapper.selectByFromUserIdAndToUserId(1L, 2L)).thenReturn(null, old);
         when(friendRequestMapper.insert(any(ImFriendRequestDO.class))).thenThrow(new DuplicateKeyException("dup"));
         when(adminUserApi.getUser(1L)).thenReturn(success(null));
-        when(imProperties.getFriend()).thenReturn(new ImProperties.Friend());
 
         // 调用
         ImFriendRequestDO result = friendRequestService.applyFriend(1L, reqVO);
@@ -213,8 +207,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
         assertEquals(ImFriendRequestHandleResultEnum.UNHANDLED.getResult(), result.getHandleResult());
         verify(websocketService).sendNotificationAsync(eq(2L), anyInt(), anyInt(), any());
     }
-
-    // ========== agreeFriendRequest ==========
 
     @Test
     public void testAgreeFriendRequest_success() {
@@ -227,7 +219,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
 
         // 调用
         friendRequestService.agreeFriendRequest(2L, 100L);
-
         // 断言：双向建立好友 + 推 APPROVED 给发起方
         verify(adminUserApi, never()).validateUserList(any());
         verify(friendService).becomeFriends(request);
@@ -286,8 +277,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
         verify(friendService, never()).becomeFriends(any(ImFriendRequestDO.class));
     }
 
-    // ========== refuseFriendRequest ==========
-
     @Test
     public void testRefuseFriendRequest_success() {
         // 准备
@@ -299,7 +288,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
 
         // 调用
         friendRequestService.refuseFriendRequest(2L, 100L, "不认识");
-
         // 断言：handleResult / handleContent 写入；推 REJECTED 给发起方
         ArgumentCaptor<ImFriendRequestDO> captor = ArgumentCaptor.forClass(ImFriendRequestDO.class);
         verify(friendRequestMapper).updateByIdAndHandleResult(eq(100L),
@@ -323,8 +311,6 @@ public class ImFriendRequestServiceImplTest extends BaseMockitoUnitTest {
         assertEquals(FRIEND_REQUEST_HANDLED.getCode(), exception.getCode());
         verify(websocketService, never()).sendNotificationAsync(anyLong(), anyInt(), anyInt(), any());
     }
-
-    // ========== getMyFriendRequestList ==========
 
     @Test
     public void testGetMyFriendRequestList_delegate() {

@@ -313,7 +313,7 @@ public class PmsKnowledgeRecycleServiceImplTest extends BaseDbUnitTest {
                         .setEntityId(randomLongId()).setName("未知类型"));
         recycleRecordMapper.insert(record);
 
-        // 调用并断言统一业务异常
+        // 调用，并断言异常：统一业务异常
         assertServiceException(() -> recycleService.restoreContentRecycle(record.getId(), randomLongId()),
                 KNOWLEDGE_RECYCLE_TYPE_INVALID);
     }
@@ -326,7 +326,7 @@ public class PmsKnowledgeRecycleServiceImplTest extends BaseDbUnitTest {
                         .setEntityId(randomLongId()).setName("未知类型"));
         recycleRecordMapper.insert(record);
 
-        // 调用并断言统一业务异常
+        // 调用，并断言异常：统一业务异常
         assertServiceException(() -> recycleService.deleteContentRecycle(record.getId(), randomLongId()),
                 KNOWLEDGE_RECYCLE_TYPE_INVALID);
     }
@@ -363,8 +363,6 @@ public class PmsKnowledgeRecycleServiceImplTest extends BaseDbUnitTest {
         // 断言
         assertEquals(0, cleanCount);
     }
-
-    // ========== 随机对象 ==========
 
     private PmsKnowledgeLibraryDO randomLibraryDO() {
         return randomPojo(PmsKnowledgeLibraryDO.class, library -> library.setId(null).setName("测试知识库")

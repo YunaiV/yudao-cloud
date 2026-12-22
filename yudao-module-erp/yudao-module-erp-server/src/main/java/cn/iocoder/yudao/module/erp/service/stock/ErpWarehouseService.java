@@ -6,8 +6,8 @@ import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.warehouse.ErpWareho
 import cn.iocoder.yudao.module.erp.controller.admin.stock.vo.warehouse.ErpWarehousePageReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.common.vo.ErpImportRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.stock.ErpWarehouseDO;
-import javax.validation.Valid;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -122,10 +122,10 @@ public interface ErpWarehouseService {
     /**
      * 导入仓库
      *
-     * @param list           Excel 数据
+     * @param importWarehouses Excel 数据
      * @param updateSupport 是否支持更新已存在的仓库
      * @return 导入结果
      */
-    ErpImportRespVO importWarehouseList(List<ErpWarehouseImportExcelVO> list, boolean updateSupport);
+    ErpImportRespVO importWarehouseList(List<ErpWarehouseImportExcelVO> importWarehouses, boolean updateSupport);
 
 }

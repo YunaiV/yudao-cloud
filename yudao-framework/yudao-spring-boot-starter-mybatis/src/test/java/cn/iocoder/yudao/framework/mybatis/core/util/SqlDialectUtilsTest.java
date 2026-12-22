@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils.Dialect;
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.google.common.collect.ImmutableMap;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.ParameterMapping;
@@ -29,6 +30,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -65,8 +67,6 @@ public class SqlDialectUtilsTest {
         new SpringUtil().postProcessBeanFactory(originBeanFactory);
     }
 
-    // ========== SQL 片段 ==========
-
     @Test
     public void testFormatDate() {
         assertEquals("DATE_FORMAT(create_time, '%Y-%m-%d')", SqlDialectUtils.formatDate(Dialect.ORIGINAL, "create_time"));
@@ -85,7 +85,7 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testFormatYearDashMonth() {
-        assertEquals("CONCAT(EXTRACT(YEAR FROM pay_time), '-', LPAD(CONCAT(EXTRACT(MONTH FROM pay_time)), 2, '0'))",
+        assertEquals("DATE_FORMAT(pay_time, '%Y-%m')",
                 SqlDialectUtils.formatYearDashMonth(Dialect.ORIGINAL, "pay_time"));
         assertEquals("TO_CHAR(pay_time, 'YYYY-MM')", SqlDialectUtils.formatYearDashMonth(Dialect.POSTGRESQL, "pay_time"));
         assertEquals("TO_CHAR(pay_time, 'YYYY-MM')", SqlDialectUtils.formatYearDashMonth(Dialect.ORACLE, "pay_time"));
@@ -231,13 +231,11 @@ public class SqlDialectUtilsTest {
                     + " LEFT JOIN crm_contract contract ON contract.customer_id = customer.id"
                     + " GROUP BY customer.owner_user_id";
             assertNotNull(CCJSqlParserUtil.parse(dealCycleSql), dialect + " customerDealCycle");
-            String summarySql = "SELECT (SELECT COUNT(1) FROM ai_agent) AS agentCount, "
-                    + "(SELECT COUNT(1) FROM ai_model) AS modelCount " + SqlDialectUtils.fromDual(dialect);
+            String summarySql = "SELECT (SELECT COUNT(1) FROM ai1_agent) AS agentCount, "
+                    + "(SELECT COUNT(1) FROM ai1_model) AS modelCount " + SqlDialectUtils.fromDual(dialect);
             assertNotNull(CCJSqlParserUtil.parse(summarySql), dialect + " fromDual");
         }
     }
-
-    // ========== 逗号分隔列表 ==========
 
     @Test
     public void testFindInSetColumn() {
@@ -348,8 +346,6 @@ public class SqlDialectUtilsTest {
             assertNotNull(CCJSqlParserUtil.parse(sql), route.getValue() + " " + sql);
         }
     }
-
-    // ========== JSON 数组 ==========
 
     @Test
     public void testJsonArrayContains() {
@@ -582,7 +578,7 @@ public class SqlDialectUtilsTest {
         assertEquals(Dialect.POSTGRESQL, resolveJson("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/postgres", 9));
         assertEquals(Dialect.ORIGINAL, resolve("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/postgres", 9));
         // 产品名为 PostgreSQL 或未登记时，按原生驱动 URL 识别，不区分大小写
-        for (String url : java.util.Arrays.asList("jdbc:opengauss://127.0.0.1:5432/test", "jdbc:gaussdb://127.0.0.1:8000/test",
+        for (String url : Arrays.asList("jdbc:opengauss://127.0.0.1:5432/test", "jdbc:gaussdb://127.0.0.1:8000/test",
                 "jdbc:mogdb://127.0.0.1:5432/test", "JDBC:OPENGAUSS://127.0.0.1:5432/test")) {
             assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", url, 9), url);
             assertEquals(Dialect.POSTGRESQL, resolveJson("MogDB", url, 5), url);
@@ -686,12 +682,12 @@ public class SqlDialectUtilsTest {
     public void testBoundSql_jsonArrayContains_openGauss() throws Exception {
         FakeDataSource openGauss = new FakeDataSource("openGauss", "jdbc:opengauss://127.0.0.1:15434/postgres", 9);
         FakeDataSource gaussDB = new FakeDataSource("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/postgres", 9);
-        mockDynamicRoutingDataSource(com.google.common.collect.ImmutableMap.of("master", openGauss, "gaussdb", gaussDB));
+        mockDynamicRoutingDataSource(ImmutableMap.of("master", openGauss, "gaussdb", gaussDB));
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "<script>SELECT id FROM pms_work_item ${ew.customSqlSegment}</script>", Map.class);
         long id = 9007199254740992L; // 2^53，与相邻编号转为 double 后相同
 
-        for (String route : java.util.Arrays.asList("master", "gaussdb")) {
+        for (String route : Arrays.asList("master", "gaussdb")) {
             DynamicDataSourceContextHolder.push(route);
             // PMS：参数为 Long
             String labelCondition = SqlDialectUtils.jsonArrayContains("label_ids", true);
@@ -704,7 +700,7 @@ public class SqlDialectUtilsTest {
             assertTrue(sql.contains(expected + " OR " + expected), sql);
             assertFalse(sql.toUpperCase().contains("JSON_CONTAINS"), sql);
             assertFalse(sql.contains(String.valueOf(id)), sql); // 值只通过参数绑定，不拼接到 SQL 中
-            assertEquals(java.util.Arrays.asList(id, id + 1), getParameterValues(boundSql, labelWrapper));
+            assertEquals(Arrays.asList(id, id + 1), getParameterValues(boundSql, labelWrapper));
             assertNotNull(CCJSqlParserUtil.parse(sql), route + " " + sql);
 
             // OA：参数仍为 ID 的数字文本，由 CAST(? AS BIGINT) 转为整数
@@ -730,8 +726,6 @@ public class SqlDialectUtilsTest {
         assertEquals(Dialect.ORIGINAL, SqlDialectUtils.getDialect());
         assertEquals(Dialect.POSTGRESQL, SqlDialectUtils.getJsonDialect());
     }
-
-    // ========== 行数限制 ==========
 
     @Test
     public void testLimitRows() {
@@ -773,8 +767,6 @@ public class SqlDialectUtilsTest {
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.limitParam(dialect, null, true));
         }
     }
-
-    // ========== 分批删除 ==========
 
     @Test
     public void testDeleteBatchByLessThan() {
@@ -825,8 +817,6 @@ public class SqlDialectUtilsTest {
             assertNotNull(CCJSqlParserUtil.parse(unorderedSql), dialect + " " + unorderedSql);
         }
     }
-
-    // ========== 方言识别 ==========
 
     @Test
     public void testResolveDialect_accepted() throws SQLException {
@@ -1118,8 +1108,6 @@ public class SqlDialectUtilsTest {
         Exception ex = assertThrows(Exception.class, () -> sqlSource.getBoundSql(com.google.common.collect.ImmutableMap.of("year", 2026)));
         assertTrue(causeMessages(ex).contains("不支持的数据库产品：SQLite"), causeMessages(ex));
     }
-
-    // ========== 工具方法 ==========
 
     private static Dialect resolveJson(String productName, String url, int majorVersion) throws SQLException {
         return SqlDialectUtils.resolveJsonDialect(new FakeDataSource(productName, url, majorVersion).getMetaData());

@@ -1,13 +1,16 @@
 package cn.iocoder.yudao.module.bpm.framework.flowable;
 
+import java.util.NoSuchElementException;
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableMap;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.ObjUtil;
-import cn.hutool.core.collection.ListUtil;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.module.bpm.api.task.dto.BpmProcessInstanceCreateReqDTO;
-import cn.iocoder.yudao.module.bpm.controller.admin.base.user.UserSimpleRespVO;
+import cn.iocoder.yudao.module.bpm.controller.admin.base.vo.user.UserSimpleRespVO;
 import cn.iocoder.yudao.module.bpm.controller.admin.definition.vo.model.BpmModelSaveReqVO;
 import cn.iocoder.yudao.module.bpm.controller.admin.definition.vo.model.simple.BpmSimpleModelNodeVO;
 import cn.iocoder.yudao.module.bpm.controller.admin.definition.vo.model.simple.BpmSimpleModelUpdateReqVO;
@@ -78,7 +81,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
-import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -240,6 +242,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
 
         // 调用，并断言异常：非模型管理员不允许部署
         assertServiceException(() -> modelServiceImpl.deployModel(2L, modelId), MODEL_UPDATE_FAIL_NOT_MANAGER, "模型部署");
+        // 断言
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
@@ -254,7 +257,8 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         modelServiceImpl.updateModelState(1L, modelId, SuspensionState.SUSPENDED.getStateCode());
         assertTrue(repositoryService.getProcessDefinition(processDefinitionId).isSuspended());
         assertStartProcessInstanceFail(PROCESS_DEFINITION_NOT_EXISTS);
-        // 调用 + 断言：激活后恢复发起
+
+        // 调用，并断言：激活后恢复发起
         modelServiceImpl.updateModelState(1L, modelId, SuspensionState.ACTIVE.getStateCode());
         assertFalse(repositoryService.getProcessDefinition(processDefinitionId).isSuspended());
         assertEquals("approve", getRunningTask(startProcessInstance()).getTaskDefinitionKey());
@@ -301,7 +305,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertProcessInstanceStatus(processInstanceId, BpmProcessInstanceStatusEnum.APPROVE.getStatus());
     }
 
-    // ========== 审批超时自动跳转相关（模型保存 → 部署 → 定时器 → BpmTaskEventListener#timerFired） ==========
+    // 审批超时自动跳转相关（模型保存 → 部署 → 定时器 → BpmTaskEventListener#timerFired）
 
     @Test
     public void testTimeoutJump_sameConditionBranch() {
@@ -331,7 +335,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         // 准备参数：金额 200 走 B1 分支，B1 为会签（用户 1、2），超时跳转到另一条分支的 C1
         when(taskCandidateInvoker.calculateUsersByTask(any())).thenAnswer(invocation ->
                 "approve-b1".equals(((DelegateExecution) invocation.getArgument(0)).getCurrentActivityId())
-                        ? new LinkedHashSet<>(com.google.common.collect.ImmutableList.of(1L, 2L)) : com.google.common.collect.ImmutableSet.of(1L));
+                        ? new LinkedHashSet<>(ListUtil.of(1L, 2L)) : ImmutableSet.of(1L));
         BpmSimpleModelNodeVO approveA = buildTimeoutJumpNodes("approve-b1", "approve-c1");
         BpmSimpleModelNodeVO approveB1 = approveA.getChildNode().getConditionNodes().get(0).getChildNode();
         approveB1.setApproveMethod(BpmUserTaskApproveMethodEnum.RATIO.getMethod()).setApproveRatio(100);
@@ -339,7 +343,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         modelServiceImpl.deployModel(1L, modelId);
         String processInstanceId = processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(MODEL_KEY).setBusinessKey("business-1")
-                .setVariables(new HashMap<>(com.google.common.collect.ImmutableMap.of("amount", 200))));
+                .setVariables(new HashMap<>(ImmutableMap.of("amount", 200))));
         approveTask(getRunningTask(processInstanceId)); // 审批 A
         List<Task> tasksB1 = taskQueryService.getRunningTaskListByProcessInstanceId(processInstanceId, null, "approve-b1");
         assertEquals(2, tasksB1.size());
@@ -381,8 +385,8 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 String.format(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_RETURN_FLAG, "approve-a")));
         // 断言：审批详情中，A 之后已经审批过的节点会再次执行，仍然预测展示
         BpmApprovalDetailRespVO detail = getApprovalDetail(processInstanceId);
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-a"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b1", "approve-b2", "approve-d", "end"),
+        assertEquals(ListUtil.of("approve-a"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
+        assertEquals(ListUtil.of("approve-b1", "approve-b2", "approve-d", "end"),
                 getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
         // 断言：A 重新审批后，按条件再次进入 B1
         approveTask(getRunningTask(processInstanceId));
@@ -396,7 +400,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         approveTask(getRunningTask(processInstanceId)); // 审批 A
         Task taskB1 = getRunningTask(processInstanceId);
         taskUpdateService.createSignTask(1L, new BpmTaskSignCreateReqVO().setId(taskB1.getId())
-                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(com.google.common.collect.ImmutableSet.of(2L)).setReason("加签"));
+                .setType(BpmTaskSignTypeEnum.BEFORE.getType()).setUserIds(ImmutableSet.of(2L)).setReason("加签"));
         Task childTask = taskQueryService.getTaskListByParentTaskId(taskB1.getId()).get(0);
 
         // 调用：B1 的超时定时器到期
@@ -412,12 +416,12 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         HistoricProcessInstance processInstance = processInstanceQueryService.getHistoricProcessInstance(processInstanceId);
         List<HistoricTaskInstance> finishedTasks = taskQueryService.getFinishedTaskListByProcessInstanceIdWithoutCancel(processInstanceId);
         HistoricTaskInstance parentTask = finishedTasks.stream().filter(task -> task.getId().equals(taskB1.getId()))
-                .findFirst().orElseThrow(IllegalStateException::new);
+                .findFirst().orElseThrow(NoSuchElementException::new);
         assertNull(parentTask.getAssignee());
         assertEquals("1", parentTask.getOwner());
         BpmProcessPrintDataRespVO printData = BpmProcessInstanceConvert.INSTANCE.buildProcessInstancePrintData(processInstance,
                 processDefinitionServiceImpl.getProcessDefinitionInfo(processInstance.getProcessDefinitionId()), finishedTasks,
-                Collections.singletonMap(1L, new AdminUserRespDTO().setId(1L).setNickname("用户1")), new UserSimpleRespVO());
+                ImmutableMap.of(1L, new AdminUserRespDTO().setId(1L).setNickname("用户1")), new UserSimpleRespVO());
         Map<String, String> descriptions = printData.getTasks().stream().collect(Collectors.toMap(
                 BpmProcessPrintDataRespVO.Task::getId, BpmProcessPrintDataRespVO.Task::getDescription));
         assertTrue(descriptions.get(taskB1.getId()).startsWith("用户1 / 审批 B1 / "));
@@ -446,24 +450,27 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         // 准备参数：金额 200 走 B1 分支，B1 超时跳转到另一条分支的 C1
         String processInstanceId = deployAndStartTimeoutJumpModel("approve-b1", "approve-c1", 200);
         approveTask(getRunningTask(processInstanceId)); // 审批 A
-        // 断言：跳转前，按流程变量预测 B1 分支
+
+        // 调用，并断言：跳转前，按流程变量预测 B1 分支
         BpmApprovalDetailRespVO detail = getApprovalDetail(processInstanceId);
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b1"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b2", "approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
+        assertEquals(ListUtil.of("approve-b1"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
+        assertEquals(ListUtil.of("approve-b2", "approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
 
         // 调用：B1 的超时定时器到期
         executeTimerJob(processInstanceId);
         // 断言：跳转后，进行中的是 C1，只预测 C1 之后的 D、结束；B1 保留跳过的审批记录，已绕过的 B2 不再展示
         detail = getApprovalDetail(processInstanceId);
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-c1"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b1"), getActivityNodeIds(detail, BpmTaskStatusEnum.SKIP));
+        assertEquals(ListUtil.of("approve-c1"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
+        assertEquals(ListUtil.of("approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
+        assertEquals(ListUtil.of("approve-b1"), getActivityNodeIds(detail, BpmTaskStatusEnum.SKIP));
         assertTrue(detail.getActivityNodes().stream().noneMatch(node -> "approve-b2".equals(node.getId())));
-        // 断言：C1 审批后，预测 D 之后的节点
+
+        // 调用：C1 审批
         approveTask(getRunningTask(processInstanceId));
+        // 断言：预测 D 之后的节点
         detail = getApprovalDetail(processInstanceId);
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-d"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
-        assertEquals(com.google.common.collect.ImmutableList.of("end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
+        assertEquals(ListUtil.of("approve-d"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
+        assertEquals(ListUtil.of("end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
     }
 
     @Test
@@ -477,10 +484,13 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 "<flowable:timeoutHandlerType>4</flowable:timeoutHandlerType>")));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, bpmnModelId),
                 MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_SIMPLE, "一级审批");
+        // 断言
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
+
         // 调用：BPMN 设计器的模型，其它超时执行动作，正常部署
         modelServiceImpl.updateModelBpmnXml(bpmnModelId, bpmnXml);
         modelServiceImpl.deployModel(1L, bpmnModelId);
+        // 断言
         assertEquals(1, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
         tearDown();
 
@@ -488,9 +498,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         String simpleModelId = modelServiceImpl.createModel(buildModelSaveReqVO(buildTimeoutJumpNodes("approve-b1", "approve-c1")));
         ReflectionTestUtils.invokeMethod(modelServiceImpl, "updateModelSimpleJson", simpleModelId,
                 buildModelSaveReqVO(buildTimeoutJumpNodes("approve-b1", "approve-b1")).getSimpleModel());
+
         // 调用，并断言异常：部署时，同样校验 SIMPLE 模型
         assertServiceException(() -> modelServiceImpl.deployModel(1L, simpleModelId),
                 MODEL_SAVE_FAIL_TIMEOUT_JUMP_NODE_INVALID, "审批 B1");
+        // 断言
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
     }
 
@@ -501,6 +513,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP)));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId),
                 MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_SIMPLE, "子流程审批");
+        // 断言
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
 
         // 调用：嵌入式子流程中，其它超时执行动作，正常部署
@@ -524,16 +537,19 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
         modelServiceImpl.updateModelBpmnXml(modelId, updateTimeoutBoundaryEvent(bpmnXml, "approve-b1", USER_TASK_TIMEOUT_JUMP_NODE_ID, "not-exists"));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
+
         // 调用，并断言异常：流程图中缺少自动跳转（执行动作改为自动同意）
         modelServiceImpl.updateModelBpmnXml(modelId, updateTimeoutBoundaryEvent(bpmnXml, "approve-b1", USER_TASK_TIMEOUT_HANDLER_TYPE,
                 String.valueOf(BpmUserTaskTimeoutHandlerTypeEnum.APPROVE.getType())));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
+
         // 调用，并断言异常：流程图中多出自动跳转（SIMPLE 模型中，B1 未开启超时）
         modelServiceImpl.updateModelBpmnXml(modelId, bpmnXml);
         BpmSimpleModelNodeVO noTimeoutSimpleModel = buildModelSaveReqVO(buildTimeoutJumpNodes("approve-b1", "approve-c1")).getSimpleModel();
         noTimeoutSimpleModel.getChildNode().getChildNode().getConditionNodes().get(0).getChildNode().setTimeoutHandler(null);
         ReflectionTestUtils.invokeMethod(modelServiceImpl, "updateModelSimpleJson", modelId, noTimeoutSimpleModel);
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
+        // 断言
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
 
         // 调用：恢复一致后，正常部署
@@ -553,16 +569,19 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         modelServiceImpl.updateModelBpmnXml(modelId, updateBpmnXml(bpmnXml,
                 bpmnModel -> bpmnModel.getMainProcess().removeFlowElement("approve-c1")));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
+
         // 调用，并断言异常：流程图中目标节点 C1 改为自动通过，不支持跳转
         modelServiceImpl.updateModelBpmnXml(modelId, updateBpmnXml(bpmnXml, bpmnModel -> CollUtil.getFirst(
                 BpmnModelUtils.getFlowElementById(bpmnModel, "approve-c1").getExtensionElements().get(USER_TASK_APPROVE_TYPE))
                 .setElementText(String.valueOf(BpmUserTaskApproveTypeEnum.AUTO_APPROVE.getType()))));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
+
         // 调用，并断言异常：流程图中目标节点 C1 改为办理节点（同样是人工审批的用户任务），不支持跳转
         modelServiceImpl.updateModelBpmnXml(modelId, updateBpmnXml(bpmnXml, bpmnModel -> CollUtil.getFirst(
                 BpmnModelUtils.getFlowElementById(bpmnModel, "approve-c1").getExtensionElements().get(NODE_TYPE))
                 .setElementText(String.valueOf(BpmSimpleModelNodeTypeEnum.TRANSACTOR_NODE.getType()))));
         assertServiceException(() -> modelServiceImpl.deployModel(1L, modelId), MODEL_DEPLOY_FAIL_TIMEOUT_JUMP_NOT_MATCH, "审批 B1");
+        // 断言
         assertEquals(0, repositoryService.createProcessDefinitionQuery().processDefinitionKey(MODEL_KEY).count());
 
         // 调用：恢复后，正常部署
@@ -598,11 +617,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         modelServiceImpl.deployModel(1L, modelId);
         UserTask userTaskB1 = (UserTask) BpmnModelUtils.getFlowElementById(
                 repositoryService.getBpmnModel(getActiveProcessDefinition().getId()), "approve-b1");
-        assertEquals(com.google.common.collect.ImmutableList.of("reminder-b1", jumpEventId), userTaskB1.getBoundaryEvents().stream().map(BoundaryEvent::getId).collect(java.util.stream.Collectors.toList()));
+        assertEquals(ListUtil.of("reminder-b1", jumpEventId), userTaskB1.getBoundaryEvents().stream().map(BoundaryEvent::getId).collect(Collectors.toList()));
         // 准备参数：金额 200，审批 A 后到达 B1
         String processInstanceId = processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(MODEL_KEY).setBusinessKey("business-1")
-                .setVariables(new HashMap<>(com.google.common.collect.ImmutableMap.of("amount", 200))));
+                .setVariables(new HashMap<>(ImmutableMap.of("amount", 200))));
         approveTask(getRunningTask(processInstanceId)); // 审批 A
         Task taskB1 = getRunningTask(processInstanceId);
         assertEquals("approve-b1", taskB1.getTaskDefinitionKey());
@@ -643,15 +662,15 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_TIMEOUT_JUMPED));
         // 断言：审批详情从进行中的 A 开始预测，A 之后已经审批过的节点会再次执行，仍然展示
         BpmApprovalDetailRespVO detail = getApprovalDetail(processInstanceId);
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-a"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b1", "approve-b2", "approve-d", "end"),
+        assertEquals(ListUtil.of("approve-a"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
+        assertEquals(ListUtil.of("approve-b1", "approve-b2", "approve-d", "end"),
                 getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
         assertTrue(detail.getActivityNodes().stream().noneMatch(node -> "approve-c1".equals(node.getId())));
         // 断言：A 重新审批后，从进行中的 B1 开始预测
         approveTask(getRunningTask(processInstanceId));
         detail = getApprovalDetail(processInstanceId);
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b1"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
-        assertEquals(com.google.common.collect.ImmutableList.of("approve-b2", "approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
+        assertEquals(ListUtil.of("approve-b1"), getActivityNodeIds(detail, BpmTaskStatusEnum.RUNNING));
+        assertEquals(ListUtil.of("approve-b2", "approve-d", "end"), getActivityNodeIds(detail, BpmTaskStatusEnum.NOT_START));
     }
 
     @Test
@@ -665,22 +684,25 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         // 调用：保存成功，按钮类型编号按原样保存
         String modelId = modelServiceImpl.createModel(createReqVO);
         BpmSimpleModelNodeVO simpleModel = modelServiceImpl.getSimpleModel(modelId);
-        assertEquals(com.google.common.collect.ImmutableList.of(1, 2, 3, 4, 5, 6), getButtonIds(simpleModel));
-        assertEquals(com.google.common.collect.ImmutableList.of(1, 2, 3, 4, 5, 6, 7), getButtonIds(getSimpleNode(simpleModel, "approve-a")));
-        assertEquals(com.google.common.collect.ImmutableList.of(7, 1), getButtonIds(getSimpleNode(simpleModel, "approve-b1")));
+        assertEquals(ListUtil.of(1, 2, 3, 4, 5, 6), getButtonIds(simpleModel));
+        assertEquals(ListUtil.of(1, 2, 3, 4, 5, 6, 7), getButtonIds(getSimpleNode(simpleModel, "approve-a")));
+        assertEquals(ListUtil.of(7, 1), getButtonIds(getSimpleNode(simpleModel, "approve-b1")));
 
         // 调用，并断言异常：新建时，条件分支内的节点使用无效的按钮类型编号
         BpmModelSaveReqVO invalidCreateReqVO = buildModelSaveReqVO(buildTimeoutJumpNodes("approve-b1", "approve-c1"));
         invalidCreateReqVO.setKey(MODEL_KEY + "Invalid");
         getSimpleNode(invalidCreateReqVO.getSimpleModel(), "approve-b1").setButtonsSetting(buildButtonsSetting(1, 8));
         assertThrows(ConstraintViolationException.class, () -> modelServiceImpl.createModel(invalidCreateReqVO));
+        // 断言
         assertEquals(0, repositoryService.createModelQuery().modelKey(MODEL_KEY + "Invalid").count());
+
         // 调用，并断言异常：更新 SIMPLE 模型时，子节点使用无效的按钮类型编号，模型保持不变
         BpmSimpleModelNodeVO invalidSimpleModel = buildModelSaveReqVO(buildTimeoutJumpNodes("approve-b1", "approve-c1")).getSimpleModel();
         getSimpleNode(invalidSimpleModel, "approve-a").setButtonsSetting(buildButtonsSetting(0));
         assertThrows(ConstraintViolationException.class, () -> modelServiceImpl.updateSimpleModel(1L,
                 new BpmSimpleModelUpdateReqVO().setId(modelId).setSimpleModel(invalidSimpleModel)));
-        assertEquals(com.google.common.collect.ImmutableList.of(7, 1), getButtonIds(getSimpleNode(modelServiceImpl.getSimpleModel(modelId), "approve-b1")));
+        // 断言
+        assertEquals(ListUtil.of(7, 1), getButtonIds(getSimpleNode(modelServiceImpl.getSimpleModel(modelId), "approve-b1")));
     }
 
     @Test
@@ -694,7 +716,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertTrue(validator.validate(reqVO).isEmpty());
         // 调用 + 断言：根节点的按钮类型编号无效
         simpleModel.setButtonsSetting(buildButtonsSetting(1, 8));
-        assertEquals(com.google.common.collect.ImmutableSet.of("simpleModel.buttonsSetting[1].id"), validator.validate(reqVO).stream()
+        assertEquals(ImmutableSet.of("simpleModel.buttonsSetting[1].id"), validator.validate(reqVO).stream()
                 .map(violation -> violation.getPropertyPath().toString()).collect(Collectors.toSet()));
         // 调用 + 断言：子节点未级联校验（避免一并校验节点的其它约束），由保存时遍历所有节点的按钮校验，见 testSaveSimpleModel_buttonsSetting
         simpleModel.setButtonsSetting(null);
@@ -707,9 +729,11 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         // 调用，并断言异常：跳转到自己
         assertServiceException(() -> modelServiceImpl.createModel(buildModelSaveReqVO(
                 buildTimeoutJumpNodes("approve-b1", "approve-b1"))), MODEL_SAVE_FAIL_TIMEOUT_JUMP_NODE_INVALID, "审批 B1");
+
         // 调用，并断言异常：跳转到发起人节点
         assertServiceException(() -> modelServiceImpl.createModel(buildModelSaveReqVO(
                 buildTimeoutJumpNodes("approve-b1", "start-user"))), MODEL_SAVE_FAIL_TIMEOUT_JUMP_NODE_INVALID, "审批 B1");
+
         // 调用，并断言异常：跳转到审批人为【发起人自选】的节点；当前节点为自选时，可以保存
         BpmSimpleModelNodeVO selectApproveA = buildTimeoutJumpNodes("approve-b1", "approve-c1");
         selectApproveA.getChildNode().getConditionNodes().get(1).getChildNode()
@@ -720,12 +744,13 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         selectSourceA.getChildNode().getConditionNodes().get(1).getChildNode()
                 .setCandidateStrategy(BpmTaskCandidateStrategyEnum.START_USER_SELECT.getStrategy());
         repositoryService.deleteModel(modelServiceImpl.createModel(buildModelSaveReqVO(selectSourceA)));
+
         // 调用，并断言异常：跳转到并行分支内的节点
         BpmSimpleModelNodeVO approveA = buildTimeoutJumpNodes("approve-a", "parallel-approve");
         BpmSimpleModelNodeVO approveD = approveA.getChildNode().getChildNode();
         BpmSimpleModelNodeVO parallel = new BpmSimpleModelNodeVO().setId("parallel").setName("并行分支")
                 .setType(BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE.getType())
-                .setConditionNodes(com.google.common.collect.ImmutableList.of(
+                .setConditionNodes(ListUtil.of(
                         new BpmSimpleModelNodeVO().setId("parallel-1").setType(BpmSimpleModelNodeTypeEnum.CONDITION_NODE.getType())
                                 .setChildNode(approveNode("parallel-approve", "并行审批")),
                         new BpmSimpleModelNodeVO().setId("parallel-2").setType(BpmSimpleModelNodeTypeEnum.CONDITION_NODE.getType())))
@@ -744,8 +769,6 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         assertServiceException(() -> modelServiceImpl.updateSimpleModel(1L, updateReqVO),
                 MODEL_SAVE_FAIL_TIMEOUT_JUMP_NODE_INVALID, "审批 D");
     }
-
-    // ========== 私有方法 ==========
 
     /**
      * 创建 Simple 模型：发起人 -> 审批（用户 1）-> 结束，管理员为用户 1
@@ -772,7 +795,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         reqVO.setFormCustomCreatePath("/bpm/oa/leave/create");
         reqVO.setFormCustomViewPath("/bpm/oa/leave/detail");
         reqVO.setVisible(true);
-        reqVO.setManagerUserIds(com.google.common.collect.ImmutableList.of(1L));
+        reqVO.setManagerUserIds(ListUtil.of(1L));
         return reqVO;
     }
 
@@ -789,14 +812,14 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
                 .setChildNode(approveNode("approve-b2", "审批 B2"));
         BpmSimpleModelNodeVO branch = new BpmSimpleModelNodeVO().setId("branch").setName("条件分支")
                 .setType(BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE.getType())
-                .setConditionNodes(com.google.common.collect.ImmutableList.of(conditionNode("condition-amount", "${amount > 100}", approveB1),
+                .setConditionNodes(ListUtil.of(conditionNode("condition-amount", "${amount > 100}", approveB1),
                         conditionNode("condition-default", null, approveNode("approve-c1", "审批 C1"))))
                 .setChildNode(approveD);
         BpmSimpleModelNodeVO approveA = approveNode("approve-a", "审批 A").setChildNode(branch);
         // 设置超时自动跳转
         BpmSimpleModelNodeVO timeoutNode = Stream.of(approveA, approveB1, approveB1.getChildNode(),
                         branch.getConditionNodes().get(1).getChildNode(), approveD)
-                .filter(node -> node.getId().equals(timeoutNodeId)).findFirst().orElseThrow(IllegalStateException::new);
+                .filter(node -> node.getId().equals(timeoutNodeId)).findFirst().orElseThrow(NoSuchElementException::new);
         timeoutNode.setTimeoutHandler(new BpmSimpleModelNodeVO.TimeoutHandler().setEnable(true)
                 .setType(BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP.getType()).setTimeDuration("PT1H")
                 .setJumpNodeId(jumpNodeId));
@@ -838,7 +861,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
     }
 
     private static List<Integer> getButtonIds(BpmSimpleModelNodeVO simpleNode) {
-        return simpleNode.getButtonsSetting().stream().map(BpmSimpleModelNodeVO.OperationButtonSetting::getId).collect(java.util.stream.Collectors.toList());
+        return simpleNode.getButtonsSetting().stream().map(BpmSimpleModelNodeVO.OperationButtonSetting::getId).collect(Collectors.toList());
     }
 
     private static BpmSimpleModelNodeVO getSimpleNode(BpmSimpleModelNodeVO rootNode, String nodeId) {
@@ -882,37 +905,37 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
      */
     private static String buildSubProcessBpmnXml(BpmUserTaskTimeoutHandlerTypeEnum timeoutHandlerType) {
         return String.format(
-                  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                + "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"\n"
-                + "             xmlns:flowable=\"http://flowable.org/bpmn\"\n"
-                + "             targetNamespace=\"http://www.yudao.iocoder.cn/bpm\">\n"
-                + "    <process id=\"%s\" name=\"%s\" isExecutable=\"true\">\n"
-                + "        <startEvent id=\"start\"/>\n"
-                + "        <sequenceFlow id=\"flow-start\" sourceRef=\"start\" targetRef=\"sub\"/>\n"
-                + "        <subProcess id=\"sub\" name=\"子流程\">\n"
-                + "            <startEvent id=\"sub-start\"/>\n"
-                + "            <sequenceFlow id=\"flow-sub-start\" sourceRef=\"sub-start\" targetRef=\"sub-task\"/>\n"
-                + "            <userTask id=\"sub-task\" name=\"子流程审批\">\n"
-                + "                <extensionElements>\n"
-                + "                    <flowable:candidateStrategy>30</flowable:candidateStrategy>\n"
-                + "                </extensionElements>\n"
-                + "            </userTask>\n"
-                + "            <boundaryEvent id=\"sub-task-timeout\" attachedToRef=\"sub-task\" cancelActivity=\"false\">\n"
-                + "                <extensionElements>\n"
-                + "                    <flowable:boundaryEventType>1</flowable:boundaryEventType>\n"
-                + "                    <flowable:timeoutHandlerType>%d</flowable:timeoutHandlerType>\n"
-                + "                </extensionElements>\n"
-                + "                <timerEventDefinition>\n"
-                + "                    <timeDuration>PT1H</timeDuration>\n"
-                + "                </timerEventDefinition>\n"
-                + "            </boundaryEvent>\n"
-                + "            <sequenceFlow id=\"flow-sub-task\" sourceRef=\"sub-task\" targetRef=\"sub-end\"/>\n"
-                + "            <endEvent id=\"sub-end\"/>\n"
-                + "        </subProcess>\n"
-                + "        <sequenceFlow id=\"flow-sub\" sourceRef=\"sub\" targetRef=\"end\"/>\n"
-                + "        <endEvent id=\"end\"/>\n"
-                + "    </process>\n"
-                + "</definitions>\n", MODEL_KEY, MODEL_NAME, timeoutHandlerType.getType());
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                        + "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\"\n"
+                        + "             xmlns:flowable=\"http://flowable.org/bpmn\"\n"
+                        + "             targetNamespace=\"http://www.yudao.iocoder.cn/bpm\">\n"
+                        + "    <process id=\"%s\" name=\"%s\" isExecutable=\"true\">\n"
+                        + "        <startEvent id=\"start\"/>\n"
+                        + "        <sequenceFlow id=\"flow-start\" sourceRef=\"start\" targetRef=\"sub\"/>\n"
+                        + "        <subProcess id=\"sub\" name=\"子流程\">\n"
+                        + "            <startEvent id=\"sub-start\"/>\n"
+                        + "            <sequenceFlow id=\"flow-sub-start\" sourceRef=\"sub-start\" targetRef=\"sub-task\"/>\n"
+                        + "            <userTask id=\"sub-task\" name=\"子流程审批\">\n"
+                        + "                <extensionElements>\n"
+                        + "                    <flowable:candidateStrategy>30</flowable:candidateStrategy>\n"
+                        + "                </extensionElements>\n"
+                        + "            </userTask>\n"
+                        + "            <boundaryEvent id=\"sub-task-timeout\" attachedToRef=\"sub-task\" cancelActivity=\"false\">\n"
+                        + "                <extensionElements>\n"
+                        + "                    <flowable:boundaryEventType>1</flowable:boundaryEventType>\n"
+                        + "                    <flowable:timeoutHandlerType>%d</flowable:timeoutHandlerType>\n"
+                        + "                </extensionElements>\n"
+                        + "                <timerEventDefinition>\n"
+                        + "                    <timeDuration>PT1H</timeDuration>\n"
+                        + "                </timerEventDefinition>\n"
+                        + "            </boundaryEvent>\n"
+                        + "            <sequenceFlow id=\"flow-sub-task\" sourceRef=\"sub-task\" targetRef=\"sub-end\"/>\n"
+                        + "            <endEvent id=\"sub-end\"/>\n"
+                        + "        </subProcess>\n"
+                        + "        <sequenceFlow id=\"flow-sub\" sourceRef=\"sub\" targetRef=\"end\"/>\n"
+                        + "        <endEvent id=\"end\"/>\n"
+                        + "    </process>\n"
+                        + "</definitions>\n", MODEL_KEY, MODEL_NAME, timeoutHandlerType.getType());
     }
 
     private BpmApprovalDetailRespVO getApprovalDetail(String processInstanceId) {
@@ -925,7 +948,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
      */
     private static List<String> getActivityNodeIds(BpmApprovalDetailRespVO detail, BpmTaskStatusEnum status) {
         return detail.getActivityNodes().stream().filter(node -> status.getStatus().equals(node.getStatus()))
-                .map(BpmApprovalDetailRespVO.ActivityNode::getId).collect(java.util.stream.Collectors.toList());
+                .map(BpmApprovalDetailRespVO.ActivityNode::getId).collect(Collectors.toList());
     }
 
     private static BpmSimpleModelNodeVO approveNode(String id, String name) {
@@ -959,7 +982,7 @@ public class BpmModelDeployFlowableTest extends BaseFlowableUnitTest {
         modelServiceImpl.deployModel(1L, modelId);
         return processInstanceUpdateService.createProcessInstance(1L, new BpmProcessInstanceCreateReqDTO()
                 .setProcessDefinitionKey(MODEL_KEY).setBusinessKey("business-1")
-                .setVariables(new HashMap<>(com.google.common.collect.ImmutableMap.of("amount", amount))));
+                .setVariables(new HashMap<>(ImmutableMap.of("amount", amount))));
     }
 
     /**

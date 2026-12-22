@@ -28,10 +28,8 @@ import java.math.BigDecimal;
 
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomLongId;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomPojo;
-import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.WM_PRODUCT_PRODUCE_LINE_NOT_EXISTS;
-import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.WM_PRODUCT_PRODUCE_NOT_EXISTS;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static cn.iocoder.yudao.module.mes.enums.ErrorCodeConstants.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -218,6 +216,7 @@ public class MesWmProductProduceServiceImplTest extends BaseDbUnitTest {
         ServiceException ex = assertThrows(ServiceException.class, () ->
                 productProduceService.splitPendingAndFinishProduce(feedbackId, sourceLineId,
                         BigDecimal.TEN, BigDecimal.ZERO));
+        // 断言
         assertEquals(WM_PRODUCT_PRODUCE_NOT_EXISTS.getCode(), ex.getCode());
     }
 
@@ -247,6 +246,7 @@ public class MesWmProductProduceServiceImplTest extends BaseDbUnitTest {
         ServiceException ex = assertThrows(ServiceException.class, () ->
                 productProduceService.splitPendingAndFinishProduce(feedbackId, sourceLineId,
                         BigDecimal.TEN, BigDecimal.ZERO));
+        // 断言
         assertEquals(WM_PRODUCT_PRODUCE_LINE_NOT_EXISTS.getCode(), ex.getCode());
     }
 

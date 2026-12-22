@@ -100,6 +100,7 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
         // 调用，并断言异常：在查询支付单前失败
         assertServiceException(() -> tradeOrderUpdateService.updateOrderPaid(ORDER_ID, OTHER_PAY_ORDER_ID),
                 ORDER_UPDATE_PAID_FAIL_PAY_ORDER_ID_ERROR);
+        // 断言
         assertNoSideEffect();
     }
 
@@ -145,6 +146,7 @@ public class TradeOrderUpdateServiceImplUnitTest extends BaseMockitoUnitTest {
         // 调用，并断言异常
         assertServiceException(() -> tradeOrderUpdateService.updateOrderPaid(ORDER_ID, OTHER_PAY_ORDER_ID),
                 ORDER_UPDATE_PAID_FAIL_PAY_ORDER_ID_ERROR);
+        // 断言
         assertNoSideEffect();
     }
 

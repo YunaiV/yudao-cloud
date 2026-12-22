@@ -12,9 +12,10 @@ import cn.iocoder.yudao.module.product.service.property.ProductPropertyValueServ
 import cn.iocoder.yudao.module.product.service.spu.ProductSpuService;
 import javax.annotation.Resource;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 
+import javax.annotation.Resource;
 import java.util.Arrays;
 import java.util.List;
 
@@ -193,7 +194,7 @@ public class ProductSkuServiceTest extends BaseDbUnitTest {
 
         // 调用
         productSkuService.deleteSku(id);
-        // 校验数据不存在了
+        // 断言：校验数据不存在了
         assertNull(productSkuMapper.selectById(id));
     }
 

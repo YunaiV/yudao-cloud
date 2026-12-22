@@ -90,4 +90,19 @@ public interface FileApi {
     CommonResult<byte[]> getRegisteredFileContent(@RequestParam("url") String url,
                                                  @RequestParam("maxBytes") long maxBytes);
 
+    /**
+     * 按访问地址读取已登记文件的内容
+     *
+     * 只读取文件记录里访问地址完全一致的文件，同一地址有多条记录时取查询结果的最后一条；内容经文件存储器读取，不按地址发起下载
+     * 注意：远程调用时，infra 服务的异常会被包装成失败的 CommonResult，无法区分查询文件记录失败、读取存储失败，所以失败时统一返回 null
+     *
+     * @param url 完整的文件访问地址，调用方需先去掉查询串和锚点
+     * @param maxBytes 文件大小上限，单位：字节；记录的大小、读取到的内容超过上限时都不返回
+     * @return 文件内容；地址没有登记、超过大小上限、内容为空或读取失败时返回 null
+     */
+    default byte[] getFileContentByUrl(String url, long maxBytes) {
+        CommonResult<byte[]> result = getRegisteredFileContent(url, maxBytes);
+        return result != null && result.isSuccess() ? result.getData() : null;
+    }
+
 }

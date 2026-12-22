@@ -35,9 +35,9 @@ public class TokenCleanJob {
     @TenantIgnore
     public void execute() {
         Integer refreshCount = oauth2TokenService.cleanRefreshToken(JOB_CLEAN_RETAIN_DAY, DELETE_LIMIT);
-        log.info("[execute][定时执行清理刷新令牌数量 ({}) 个]", refreshCount);
+        log.info("[execute][定时执行清理刷新令牌数量({}) 个]", refreshCount);
         Integer accessCount = oauth2TokenService.cleanAccessToken(JOB_CLEAN_RETAIN_DAY, DELETE_LIMIT);
-        log.info("[execute][定时执行清理访问令牌数量 ({}) 个]", accessCount);
+        log.info("[execute][定时执行清理访问令牌数量({}) 个]", accessCount);
         XxlJobHelper.handleSuccess(
                 String.format("定时执行清理刷新令牌数量 %s 个，访问令牌数量 %s 个", refreshCount, accessCount));
     }

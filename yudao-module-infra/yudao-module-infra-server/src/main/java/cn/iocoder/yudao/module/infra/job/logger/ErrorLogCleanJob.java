@@ -34,7 +34,7 @@ public class ErrorLogCleanJob {
     @TenantIgnore
     public void execute() {
         Integer count = apiErrorLogService.cleanApiErrorLog(JOB_CLEAN_RETAIN_DAY,DELETE_LIMIT);
-        log.info("[execute][定时执行清理错误日志数量 ({}) 个]", count);
+        log.info("[execute][定时执行清理错误日志数量({}) 个]", count);
     }
 
 }

@@ -6,8 +6,8 @@ import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.supplier.ErpSupp
 import cn.iocoder.yudao.module.erp.controller.admin.purchase.vo.supplier.ErpSupplierSaveReqVO;
 import cn.iocoder.yudao.module.erp.controller.admin.common.vo.ErpImportRespVO;
 import cn.iocoder.yudao.module.erp.dal.dataobject.purchase.ErpSupplierDO;
-import javax.validation.Valid;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -96,10 +96,10 @@ public interface ErpSupplierService {
     /**
      * 导入供应商
      *
-     * @param list           Excel 数据
+     * @param importSuppliers Excel 数据
      * @param updateSupport 是否支持更新已存在的供应商
      * @return 导入结果
      */
-    ErpImportRespVO importSupplierList(List<ErpSupplierImportExcelVO> list, boolean updateSupport);
+    ErpImportRespVO importSupplierList(List<ErpSupplierImportExcelVO> importSuppliers, boolean updateSupport);
 
 }

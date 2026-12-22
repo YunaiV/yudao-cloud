@@ -15,6 +15,7 @@ import cn.iocoder.yudao.module.bpm.controller.admin.oa.vo.BpmOALeaveUpdateReqVO;
 import cn.iocoder.yudao.module.bpm.dal.dataobject.oa.BpmOALeaveDO;
 import cn.iocoder.yudao.module.bpm.dal.mysql.oa.BpmOALeaveMapper;
 import cn.iocoder.yudao.module.bpm.enums.task.BpmTaskStatusEnum;
+import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -125,7 +126,8 @@ public class BpmOALeaveServiceImpl implements BpmOALeaveService {
         leaveMapper.updateById(new BpmOALeaveDO().setId(id).setStatus(status));
     }
 
-    private void validateLeaveExists(Long id) {
+    @VisibleForTesting
+    void validateLeaveExists(Long id) {
         if (leaveMapper.selectById(id) == null) {
             throw exception(OA_LEAVE_NOT_EXISTS);
         }

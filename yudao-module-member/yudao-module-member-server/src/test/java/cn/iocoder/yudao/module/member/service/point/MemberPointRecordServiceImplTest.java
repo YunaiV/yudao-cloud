@@ -80,8 +80,6 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
     @MockBean
     private MemberUserProducer memberUserProducer;
 
-    // ========== createPointRecord ==========
-
     @Test
     public void testCreatePointRecord_concurrentDecrNotEnough() throws Exception {
         // mock 数据
@@ -184,7 +182,7 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
             return result;
         }).when(memberUserService).getUser(eq(user.getId()));
 
-        // 调用：bizId 为空，违反 biz_id 非空约束，插入流水失败
+        // 调用，并断言异常：bizId 为空，违反 biz_id 非空约束，插入流水失败
         assertThrows(DataIntegrityViolationException.class,
                 () -> memberPointRecordService.createPointRecord(user.getId(), -30, SIGN, null));
         // 断言：事务内积分已扣减为 70，随插入流水失败一起回滚
@@ -192,8 +190,6 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
         assertEquals(100, memberUserMapper.selectById(user.getId()).getPoint());
         assertEquals(0, getPointRecordList(user.getId()).size());
     }
-
-    // ========== getPointRecordPage ==========
 
     @Test
     public void testGetPointRecordPage_app() {
@@ -264,8 +260,6 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
         assertEquals(1, pageResult.getTotal());
         assertEquals(record.getId(), pageResult.getList().get(0).getId());
     }
-
-    // ========== 私有方法 ==========
 
     /**
      * 两个线程各自开启事务，都读取到变动前的积分后，再并发变动积分

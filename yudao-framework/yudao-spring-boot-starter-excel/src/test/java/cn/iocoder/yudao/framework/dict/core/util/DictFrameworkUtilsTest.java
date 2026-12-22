@@ -41,6 +41,7 @@ public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
         // mock 方法
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(success(dictDatas));
 
+        // 调用，并断言
         // 断言返回值
         assertEquals("狗", DictFrameworkUtils.parseDictDataLabel("animal", "dog"));
     }
@@ -55,6 +56,7 @@ public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
         // mock 方法
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(success(dictDatas));
 
+        // 调用，并断言
         // 断言返回值
         assertEquals("dog", DictFrameworkUtils.parseDictDataValue("animal", "狗"));
     }

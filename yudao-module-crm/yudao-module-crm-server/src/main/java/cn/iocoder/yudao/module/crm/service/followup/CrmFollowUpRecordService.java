@@ -5,8 +5,8 @@ import cn.iocoder.yudao.module.crm.controller.admin.followup.vo.CrmFollowUpRecor
 import cn.iocoder.yudao.module.crm.controller.admin.followup.vo.CrmFollowUpRecordSaveReqVO;
 import cn.iocoder.yudao.module.crm.dal.dataobject.followup.CrmFollowUpRecordDO;
 import cn.iocoder.yudao.module.crm.service.followup.bo.CrmFollowUpCreateReqBO;
-import javax.validation.Valid;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 
@@ -30,9 +30,9 @@ public interface CrmFollowUpRecordService {
     /**
      * 批量新增跟进记录
      *
-     * @param list 请求
+     * @param createReqBOs 请求
      */
-    void createFollowUpRecordList(List<CrmFollowUpCreateReqBO> list);
+    void createFollowUpRecordList(List<CrmFollowUpCreateReqBO> createReqBOs);
 
     /**
      * 删除跟进记录

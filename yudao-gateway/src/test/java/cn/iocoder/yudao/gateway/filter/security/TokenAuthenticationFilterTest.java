@@ -283,6 +283,24 @@ public class TokenAuthenticationFilterTest {
         assertEquals(1, checkTokenRequests.size());
     }
 
+    @Test
+    public void testFilter_clientToken() {
+        // 准备参数
+        String token = "client_token";
+        // mock 方法（客户端模式的令牌，校验成功但没有用户）
+        mockCheckToken(request -> buildCheckTokenResponse(CommonResult.success(null)));
+
+        // 调用
+        HttpHeaders headers1 = doFilterAndGetHeaders(buildExchange(1L, token));
+        HttpHeaders headers2 = doFilterAndGetHeaders(buildExchange(1L, token));
+        // 断言：按未登录转发，移除伪造的 login-user，保留令牌
+        assertFalse(headers1.containsKey(LOGIN_USER_HEADER));
+        assertFalse(headers2.containsKey(LOGIN_USER_HEADER));
+        assertEquals("Bearer " + token, headers1.getFirst(HttpHeaders.AUTHORIZATION));
+        // 断言：缓存有效期内，不重复请求远程服务
+        assertEquals(1, checkTokenRequests.size());
+    }
+
     private HttpHeaders doFilterAndGetHeaders(ServerWebExchange exchange) {
         AtomicReference<ServerWebExchange> exchangeRef = new AtomicReference<>();
         GatewayFilterChain chain = filteredExchange -> {

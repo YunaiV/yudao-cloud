@@ -9,6 +9,7 @@ import cn.iocoder.yudao.framework.common.biz.system.oauth2.dto.OAuth2AccessToken
 import cn.iocoder.yudao.framework.common.biz.system.oauth2.dto.OAuth2AccessTokenRespDTO;
 import cn.iocoder.yudao.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import cn.iocoder.yudao.module.system.service.oauth2.OAuth2TokenService;
+import cn.iocoder.yudao.module.system.util.oauth2.OAuth2Utils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,12 +35,20 @@ public class OAuth2TokenApiImpl implements OAuth2TokenCommonApi {
     @TenantIgnore // 访问令牌校验时，无需传递租户编号；主要解决上传文件的场景，前端不会传递 tenant-id
     public CommonResult<OAuth2AccessTokenCheckRespDTO> checkAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.checkAccessToken(accessToken);
+        // 客户端模式的令牌不代表用户，不能作为登录凭证
+        if (!OAuth2Utils.hasUser(accessTokenDO.getUserId())) {
+            return success(null);
+        }
         return success(BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenCheckRespDTO.class));
     }
 
     @Override
     public CommonResult<OAuth2AccessTokenRespDTO> removeAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.removeAccessToken(accessToken);
+        // 客户端模式的令牌不代表用户，移除后不返回信息，避免调用方按用户登出处理
+        if (accessTokenDO == null || !OAuth2Utils.hasUser(accessTokenDO.getUserId())) {
+            return success(null);
+        }
         return success(BeanUtils.toBean(accessTokenDO, OAuth2AccessTokenRespDTO.class));
     }
 

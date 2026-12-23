@@ -47,6 +47,7 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
      * 用于解决如下问题：
      * 1. {@link #getLoginUser(ServerWebExchange, String)} 返回 Mono.empty() 时，会导致后续的 flatMap 无法进行处理的问题。
      * 2. {@link #buildUser(String)} 时，如果 Token 已经过期，返回 LOGIN_USER_EMPTY 对象，避免缓存无法刷新
+     * 3. {@link #buildUser(String)} 时，如果是客户端模式的 Token，不代表用户，返回 LOGIN_USER_EMPTY 对象
      */
     private static final LoginUser LOGIN_USER_EMPTY = new LoginUser();
     /**
@@ -148,8 +149,13 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
             return LOGIN_USER_EMPTY_UNCACHED;
         }
 
-        // 创建登录用户
+        // 特殊情况：客户端模式的令牌有效，但不代表用户，按未登录转发
         OAuth2AccessTokenCheckRespDTO tokenInfo = result.getData();
+        if (tokenInfo == null) {
+            return LOGIN_USER_EMPTY;
+        }
+
+        // 创建登录用户
         return new LoginUser().setId(tokenInfo.getUserId()).setUserType(tokenInfo.getUserType())
                 .setInfo(tokenInfo.getUserInfo()) // 额外的用户信息
                 .setTenantId(tokenInfo.getTenantId()).setScopes(tokenInfo.getScopes())

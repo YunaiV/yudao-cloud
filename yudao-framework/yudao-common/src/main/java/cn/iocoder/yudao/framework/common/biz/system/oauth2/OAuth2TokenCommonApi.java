@@ -31,12 +31,12 @@ public interface OAuth2TokenCommonApi {
     CommonResult<OAuth2AccessTokenRespDTO> createAccessToken(@Valid @RequestBody OAuth2AccessTokenCreateReqDTO reqDTO);
 
     @GetMapping(PREFIX + "/check")
-    @Operation(summary = "校验访问令牌")
+    @Operation(summary = "校验访问令牌", description = "如果是客户端模式的令牌，不代表用户，返回 null")
     @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "tudou")
     CommonResult<OAuth2AccessTokenCheckRespDTO> checkAccessToken(@RequestParam("accessToken") String accessToken);
 
     @DeleteMapping(PREFIX + "/remove")
-    @Operation(summary = "移除访问令牌")
+    @Operation(summary = "移除访问令牌", description = "如果令牌不存在，或者是客户端模式的令牌，返回 null")
     @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "tudou")
     CommonResult<OAuth2AccessTokenRespDTO> removeAccessToken(@RequestParam("accessToken") String accessToken);
 

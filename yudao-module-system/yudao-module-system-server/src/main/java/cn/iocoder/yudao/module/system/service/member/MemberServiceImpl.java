@@ -7,6 +7,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * Member Service 实现类
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
  * @author 芋道源码
  */
 @Service
+@Validated
 public class MemberServiceImpl implements MemberService {
 
     @Value("${yudao.info.base-package}")

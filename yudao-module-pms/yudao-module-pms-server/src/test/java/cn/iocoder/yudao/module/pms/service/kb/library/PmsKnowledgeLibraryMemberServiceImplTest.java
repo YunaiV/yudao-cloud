@@ -206,6 +206,8 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> memberService.createLibraryMemberList(libraryId, creatorUserId,
                         Arrays.asList(memberUserId, memberUserId), Collections.emptyList()),
                 KNOWLEDGE_LIBRARY_MEMBERS_INVALID);
+        // 断言：没有新增知识库成员
+        assertTrue(memberMapper.selectListByLibraryId(libraryId).isEmpty());
     }
 
     @Test
@@ -219,6 +221,8 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> memberService.createLibraryMemberList(libraryId, creatorUserId,
                         Collections.singletonList(memberUserId), Collections.singletonList(memberUserId)),
                 KNOWLEDGE_LIBRARY_MEMBERS_INVALID);
+        // 断言：没有新增知识库成员
+        assertTrue(memberMapper.selectListByLibraryId(libraryId).isEmpty());
     }
 
     @Test
@@ -364,6 +368,11 @@ public class PmsKnowledgeLibraryMemberServiceImplTest extends BaseDbUnitTest {
         // 调用，并断言异常
         assertServiceException(() -> memberService.updateLibraryMemberList(reqVO, creatorUserId),
                 KNOWLEDGE_LIBRARY_MEMBERS_INVALID);
+        // 断言：只保留原创建人，没有新增成员
+        List<PmsKnowledgeLibraryMemberDO> members = memberMapper.selectListByLibraryId(libraryId);
+        assertEquals(1, members.size());
+        assertEquals(creatorUserId, members.get(0).getUserId());
+        assertEquals(PmsKnowledgeLibraryMemberLevelEnum.CREATOR.getLevel(), members.get(0).getLevel());
     }
 
     @Test

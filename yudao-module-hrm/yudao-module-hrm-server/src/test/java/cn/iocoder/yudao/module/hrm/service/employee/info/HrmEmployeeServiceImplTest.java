@@ -1,5 +1,10 @@
 package cn.iocoder.yudao.module.hrm.service.employee.info;
 
+import cn.iocoder.yudao.module.hrm.service.employee.config.HrmEmployeeFieldConfigService;
+import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeChangeRecordService;
+import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeQuitInfoService;
+import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeSalaryCardService;
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
@@ -23,10 +28,6 @@ import cn.iocoder.yudao.module.hrm.enums.employee.employment.HrmEmployeeChangeTy
 import cn.iocoder.yudao.module.hrm.enums.employee.experience.HrmEmployeeEducationEnum;
 import cn.iocoder.yudao.module.hrm.enums.employee.info.*;
 import cn.iocoder.yudao.module.hrm.framework.excel.core.HrmRecruitChannelExcelColumnSelectFunction;
-import cn.iocoder.yudao.module.hrm.service.employee.config.HrmEmployeeFieldConfigService;
-import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeChangeRecordService;
-import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeQuitInfoService;
-import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeSalaryCardService;
 import cn.iocoder.yudao.module.hrm.service.insurance.config.HrmInsuranceSchemeService;
 import cn.iocoder.yudao.module.hrm.service.insurance.employee.HrmInsuranceEmployeeInfoService;
 import cn.iocoder.yudao.module.hrm.service.recruit.candidate.HrmRecruitCandidateService;
@@ -61,8 +62,26 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.object.ObjectUtils.cloneIgnoreId;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertPojoEquals;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.assertServiceException;
-import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.*;
-import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomEmail;
+import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomLongId;
+import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomMobile;
+import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomPojo;
+import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomString;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_CHANGE_TYPE_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_CONFIRM_ENTRY_STATUS_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_ENTRY_STATUS_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_IMPORT_LIST_IS_EMPTY;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_IMPORT_DUPLICATE_STRATEGY_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_JOB_NUMBER_DUPLICATE;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_LEADER_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_MOBILE_DUPLICATE;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_NOT_EXISTS;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_QUIT_CANCEL_STATUS_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_QUIT_STATUS_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_REHIRE_STATUS_INVALID;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.EMPLOYEE_USER_DUPLICATE;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.RECRUIT_CHANNEL_DISABLED;
+import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.RECRUIT_CHANNEL_NOT_EXISTS;
 import static cn.iocoder.yudao.module.hrm.enums.LogRecordConstants.HRM_EMPLOYEE_TYPE;
 import static java.util.Arrays.asList;
 import static java.util.Collections.*;
@@ -673,8 +692,23 @@ public class HrmEmployeeServiceImplTest extends BaseDbUnitTest {
         // 断言
         verify(adminUserApi).validateUser(reqVO.getUserId());
         verify(deptApi).validateDeptList(singleton(reqVO.getDeptId()));
-        verify(recruitChannelService).validateRecruitChannelExists(reqVO.getChannelId());
+        verify(recruitChannelService).validateRecruitChannelExistsAndEnable(reqVO.getChannelId());
         verify(recruitCandidateService).validateRecruitCandidateExists(reqVO.getCandidateId());
+    }
+
+    @Test
+    public void testCreateEmployee_channelDisabled() {
+        // 准备参数
+        HrmEmployeeSaveReqVO reqVO = randomEmployeeSaveReqVO(o -> o
+                .setJobNumber("HRM_CHANNEL_DISABLED").setChannelId(10L));
+        // mock 方法
+        when(recruitChannelService.validateRecruitChannelExistsAndEnable(reqVO.getChannelId()))
+                .thenThrow(new ServiceException(RECRUIT_CHANNEL_DISABLED));
+
+        // 调用，并断言异常
+        assertServiceException(() -> employeeService.createEmployee(reqVO), RECRUIT_CHANNEL_DISABLED);
+        // 断言
+        assertNull(employeeMapper.selectByJobNumber(reqVO.getJobNumber()));
     }
 
     @Test
@@ -785,6 +819,24 @@ public class HrmEmployeeServiceImplTest extends BaseDbUnitTest {
         assertEquals(dbEmployee.getProbation(), employee.getProbation());
         assertEquals(dbEmployee.getRegularTime(), employee.getRegularTime());
         assertEquals(2, employee.getCompanyAge());
+    }
+
+    @Test
+    public void testUpdateEmployee_unchangedChannelDisabled() {
+        // mock 数据
+        HrmEmployeeDO dbEmployee = randomEmployeeDO(o -> o.setChannelId(10L));
+        employeeMapper.insert(dbEmployee);
+        // 准备参数
+        HrmEmployeeSaveReqVO reqVO = randomEmployeeSaveReqVO(o -> o
+                .setId(dbEmployee.getId()).setChannelId(dbEmployee.getChannelId()));
+        // mock 方法
+        when(recruitChannelService.validateRecruitChannelExistsAndEnable(reqVO.getChannelId()))
+                .thenThrow(new ServiceException(RECRUIT_CHANNEL_DISABLED));
+
+        // 调用，并断言异常
+        assertServiceException(() -> employeeService.updateEmployee(reqVO), RECRUIT_CHANNEL_DISABLED);
+        // 断言
+        assertPojoEquals(dbEmployee, employeeMapper.selectById(dbEmployee.getId()));
     }
 
     @Test
@@ -1235,7 +1287,7 @@ public class HrmEmployeeServiceImplTest extends BaseDbUnitTest {
     public void testImportEmployeeList_resolveRecruitChannelOption() {
         // mock 数据
         HrmRecruitChannelDO recruitChannel = randomPojo(HrmRecruitChannelDO.class,
-                o -> o.setId(10L).setName("BOSS直聘"));
+                o -> o.setId(10L).setName("BOSS直聘").setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(recruitChannelService.getRecruitChannelSimpleList()).thenReturn(singletonList(recruitChannel));
         // 准备参数
         HrmEmployeeImportExcelVO importEmployee = randomEmployeeImportExcelVO(o -> o
@@ -1249,7 +1301,30 @@ public class HrmEmployeeServiceImplTest extends BaseDbUnitTest {
         assertEquals(singletonList("IMPORT006"), respVO.getCreateJobNumbers());
         assertTrue(respVO.getFailureJobNumbers().isEmpty());
         assertEquals(recruitChannel.getId(), employeeMapper.selectByJobNumber("IMPORT006").getChannelId());
-        verify(recruitChannelService).validateRecruitChannelExists(recruitChannel.getId());
+        verify(recruitChannelService).validateRecruitChannelExistsAndEnable(recruitChannel.getId());
+    }
+
+    @Test
+    public void testImportEmployeeList_recruitChannelDisabled() {
+        // mock 数据
+        HrmRecruitChannelDO recruitChannel = randomPojo(HrmRecruitChannelDO.class,
+                o -> o.setId(10L).setName("停用渠道").setStatus(CommonStatusEnum.DISABLE.getStatus()));
+        when(recruitChannelService.getRecruitChannelSimpleList()).thenReturn(singletonList(recruitChannel));
+        when(recruitChannelService.validateRecruitChannelExistsAndEnable(recruitChannel.getId()))
+                .thenThrow(new ServiceException(RECRUIT_CHANNEL_DISABLED));
+        // 准备参数
+        HrmEmployeeImportExcelVO importEmployee = randomEmployeeImportExcelVO(o -> o
+                .setName("停用渠道员工").setJobNumber("IMPORT010").setMobile("15601691512")
+                .setChannelName(HrmRecruitChannelExcelColumnSelectFunction.formatOption(recruitChannel)));
+
+        // 调用
+        HrmEmployeeImportRespVO respVO = employeeService.importEmployeeList(
+                singletonList(importEmployee), HrmEmployeeImportDuplicateStrategyEnum.UPDATE.getStrategy());
+        // 断言
+        assertTrue(respVO.getCreateJobNumbers().isEmpty());
+        assertNull(employeeMapper.selectByJobNumber("IMPORT010"));
+        assertEquals(RECRUIT_CHANNEL_DISABLED.getMsg(),
+                respVO.getFailureJobNumbers().get("第 2 行（IMPORT010）"));
     }
 
     @Test
@@ -1287,9 +1362,9 @@ public class HrmEmployeeServiceImplTest extends BaseDbUnitTest {
     public void testImportEmployeeList_resolveRecruitChannelOptionWithDuplicateNames() {
         // mock 数据
         HrmRecruitChannelDO firstChannel = randomPojo(HrmRecruitChannelDO.class,
-                o -> o.setId(10L).setName("内部推荐"));
+                o -> o.setId(10L).setName("内部推荐").setStatus(CommonStatusEnum.ENABLE.getStatus()));
         HrmRecruitChannelDO secondChannel = randomPojo(HrmRecruitChannelDO.class,
-                o -> o.setId(20L).setName("内部推荐"));
+                o -> o.setId(20L).setName("内部推荐").setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(recruitChannelService.getRecruitChannelSimpleList()).thenReturn(asList(firstChannel, secondChannel));
         // 准备参数
         HrmEmployeeImportExcelVO importEmployee = randomEmployeeImportExcelVO(o -> o
@@ -1303,7 +1378,7 @@ public class HrmEmployeeServiceImplTest extends BaseDbUnitTest {
         assertEquals(singletonList("IMPORT007"), respVO.getCreateJobNumbers());
         assertTrue(respVO.getFailureJobNumbers().isEmpty());
         assertEquals(secondChannel.getId(), employeeMapper.selectByJobNumber("IMPORT007").getChannelId());
-        verify(recruitChannelService).validateRecruitChannelExists(secondChannel.getId());
+        verify(recruitChannelService).validateRecruitChannelExistsAndEnable(secondChannel.getId());
     }
 
     @Test

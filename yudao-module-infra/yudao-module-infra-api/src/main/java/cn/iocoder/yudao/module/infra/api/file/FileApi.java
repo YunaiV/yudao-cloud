@@ -69,7 +69,7 @@ public interface FileApi {
     @GetMapping(PREFIX + "/presigned-url")
     @Operation(summary = "生成文件预签名地址，用于读取")
     CommonResult<String> presignGetUrl(@NotEmpty(message = "URL 不能为空") @RequestParam("url") String url,
-                                       Integer expirationSeconds);
+                                       @RequestParam(value = "expirationSeconds", required = false) Integer expirationSeconds);
 
     /**
      * 生成文件预签名地址，用于读取
@@ -81,8 +81,26 @@ public interface FileApi {
      * @return 文件预签名地址
      */
     default String presignGetUrlQuietly(String url) {
-        CommonResult<String> result = presignGetUrl(url, null);
-        return result != null && result.isSuccess() ? result.getData() : url;
+        return presignGetUrlQuietly(url, null);
+    }
+
+    /**
+     * 生成文件预签名地址，用于读取
+     *
+     * 本地存储不支持预签名，或远程调用返回失败结果时，直接返回原地址
+     *
+     * @param url 完整的文件访问地址
+     * @param expirationSeconds 访问有效期，单位秒
+     * @return 文件预签名地址
+     */
+    default String presignGetUrlQuietly(@NotEmpty(message = "URL 不能为空") String url,
+                                        Integer expirationSeconds) {
+        try {
+            CommonResult<String> result = presignGetUrl(url, expirationSeconds);
+            return result != null && result.isSuccess() ? result.getData() : url;
+        } catch (UnsupportedOperationException e) {
+            return url;
+        }
     }
 
     @GetMapping(PREFIX + "/registered-file-content")

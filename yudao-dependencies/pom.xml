@@ -85,7 +85,7 @@
         <reflections.version>0.10.2</reflections.version>
         <netty.version>4.2.21.Final</netty.version>
         <mqtt.version>1.2.5</mqtt.version>
-        <vertx.version>5.2.3</vertx.version>
+        <vertx.version>5.2.5</vertx.version>
         <okhttp.version>5.5.1</okhttp.version>
         <okio.version>3.18.1</okio.version>
         <californium.version>3.14.0</californium.version>

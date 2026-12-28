@@ -102,9 +102,9 @@
         <jimureport.version>2.6.0</jimureport.version>
         <jimubi.version>2.6.0</jimubi.version>
         <ureport2.version>3.0.1</ureport2.version>
-        <weixin-java.version>4.8.6-20261108.214338</weixin-java.version>
+        <weixin-java.version>4.8.6-20261202.222756</weixin-java.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <alipay-sdk-java.version>4.40.1067.ALL</alipay-sdk-java.version>
+        <alipay-sdk-java.version>4.40.1125.ALL</alipay-sdk-java.version>
         <!-- AI 相关 -->
         <spring-ai.version>2.1.2-jdk17-preview-20261218</spring-ai.version>
         <spring-ai-alibaba.version>2.1.0.2-jdk17-preview-20261218</spring-ai-alibaba.version>
@@ -121,7 +121,7 @@
         <volc-sdk.version>1.0.221</volc-sdk.version>
         <!-- https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java -->
         <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
-        <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
+        <dashscope-sdk.version>2.23.8</dashscope-sdk.version>
     </properties>
 
     <dependencyManagement>

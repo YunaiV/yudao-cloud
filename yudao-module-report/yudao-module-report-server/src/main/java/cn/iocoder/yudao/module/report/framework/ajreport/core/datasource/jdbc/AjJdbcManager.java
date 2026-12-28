@@ -19,10 +19,10 @@ import com.alibaba.druid.pool.DruidDataSource;
 import com.alibaba.druid.pool.GetConnectionTimeoutException;
 import com.alibaba.druid.wall.WallFilter;
 import com.alibaba.fastjson2.JSONObject;
+import com.baomidou.mybatisplus.extension.plugins.pagination.DialectModel;
 import com.baomidou.mybatisplus.extension.plugins.pagination.dialects.IDialect;
 import com.baomidou.mybatisplus.extension.plugins.pagination.dialects.Oracle12cDialect;
 import com.baomidou.mybatisplus.extension.plugins.pagination.dialects.PostgreDialect;
-import com.baomidou.mybatisplus.extension.plugins.pagination.dialects.SQLServerDialect;
 import javax.annotation.PreDestroy;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -225,14 +225,16 @@ public class AjJdbcManager implements AjDataSourceExecutor {
     /**
      * 分页方言：MySQL 同源把 limit 写成文本，不在这里；PostgreSQL、Oracle（12c 起的 OFFSET FETCH）用宿主 MyBatis Plus 的方言；
      * SAP HANA 同 MyBatis Plus 的 DbType.SAP_HANA，用 PostgreDialect（LIMIT ? OFFSET ?，HANA 的 limit_clause）；
-     * SQL Server 用 2012 起的 OFFSET ? ROWS FETCH NEXT ? ROWS ONLY（MyBatis Plus 的 SQLServerDialect，不补排序），
-     * 2008 及更早没有 OFFSET FETCH，不支持（MyBatis Plus 的 SQLServer2005Dialect 改写成 ROW_NUMBER 的 CTE，结果多一列 __row_number__，
-     * 无排序时补 ORDER BY CURRENT_TIMESTAMP 伪排序，不采用）；
+     * SQL Server 使用 2012 起的 OFFSET ? ROWS FETCH NEXT ? ROWS ONLY，自定义方言保留查询结果列，不补伪排序；
+     * 2008 及更早没有 OFFSET FETCH，不支持；
      * 人大金仓、openGauss 同 MyBatis Plus 的 KINGBASE_ES、OPENGAUSS（PostgreSQL 系），用 PostgreDialect（LIMIT ? OFFSET ?）；
      * 达梦同 Oracle 用 12c 写法的 Oracle12cDialect（DM 支持 OFFSET ? ROWS FETCH NEXT ? ROWS ONLY；MyBatis Plus 对 DM 用的
      * OracleDialect 是 ROWNUM 写法，结果多一列 ROW_ID，不采用）（上游跟进 UP-F16，方言单测覆盖，真库待验）；
      * 通用 jdbc 类型按连接串对应到这些类型，见 {@link #getPageType}
      */
+    private static final IDialect SQL_SERVER_DIALECT = (sql, offset, limit) ->
+            new DialectModel(sql + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY", offset, limit).setConsumerChain();
+
     private static final Map<AjDataSourceTypeEnum, IDialect> PAGE_DIALECTS;
 
     static {
@@ -240,7 +242,7 @@ public class AjJdbcManager implements AjDataSourceExecutor {
         dialects.put(AjDataSourceTypeEnum.POSTGRESQL, new PostgreDialect());
         dialects.put(AjDataSourceTypeEnum.ORACLE, new Oracle12cDialect());
         dialects.put(AjDataSourceTypeEnum.SAP_HANA, new PostgreDialect());
-        dialects.put(AjDataSourceTypeEnum.SQL_SERVER, new SQLServerDialect());
+        dialects.put(AjDataSourceTypeEnum.SQL_SERVER, SQL_SERVER_DIALECT);
         dialects.put(AjDataSourceTypeEnum.KINGBASE, new PostgreDialect());
         dialects.put(AjDataSourceTypeEnum.OPENGAUSS, new PostgreDialect());
         dialects.put(AjDataSourceTypeEnum.DAMENG, new Oracle12cDialect());

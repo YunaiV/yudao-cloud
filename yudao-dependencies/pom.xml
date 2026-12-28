@@ -354,6 +354,18 @@
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
                 <version>${redisson.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.redisson</groupId>
+                        <!-- Redisson 4.9.0 默认依赖 redisson-spring-data-42，当前 Spring Data Redis 4.1 使用 41 适配器 -->
+                        <artifactId>redisson-spring-data-42</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-data-41</artifactId>
+                <version>${redisson.version}</version>
             </dependency>
 
             <dependency>

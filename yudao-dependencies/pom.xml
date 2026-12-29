@@ -29,7 +29,7 @@
         <mybatis.version>3.5.20</mybatis.version>
         <mybatis-plus.version>3.5.19</mybatis-plus.version>
         <jsqlparser.version>5.4</jsqlparser.version>
-        <mybatis-plus-join.version>1.5.9</mybatis-plus-join.version>
+        <mybatis-plus-join.version>1.5.11</mybatis-plus-join.version>
         <easy-es.version>3.0.2</easy-es.version>
         <elasticsearch-client.version>7.17.29</elasticsearch-client.version>
         <jakarta-json.version>2.1.3</jakarta-json.version>
@@ -72,7 +72,7 @@
         <hutool-6.version>6.0.0-M22</hutool-6.version>
         <fesod.version>2.1.0-incubating</fesod.version>
         <aviator.version>5.4.4</aviator.version>
-        <velocity.version>2.4.1</velocity.version>
+        <velocity.version>2.5</velocity.version>
         <fastjson2.version>2.0.67</fastjson2.version>
         <guava.version>33.8.0-jre</guava.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
@@ -104,7 +104,7 @@
         <ureport2.version>3.0.1</ureport2.version>
         <weixin-java.version>4.8.7.B</weixin-java.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <alipay-sdk-java.version>4.40.1125.ALL</alipay-sdk-java.version>
+        <alipay-sdk-java.version>4.40.1129.ALL</alipay-sdk-java.version>
         <!-- AI 相关 -->
         <spring-ai.version>2.1.2-jdk17-preview-20261218</spring-ai.version>
         <spring-ai-alibaba.version>2.1.0.2-jdk17-preview-20261218</spring-ai-alibaba.version>
@@ -118,7 +118,7 @@
         <nacos-client.version>3.3.1</nacos-client.version>
         <volcengine-ark-runtime.version>2.0.44</volcengine-ark-runtime.version>
         <tencentcloud-sdk.version>3.1.1373</tencentcloud-sdk.version>
-        <volc-sdk.version>1.0.221</volc-sdk.version>
+        <volc-sdk.version>1.0.295</volc-sdk.version>
         <!-- https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java -->
         <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
         <dashscope-sdk.version>2.23.8</dashscope-sdk.version>

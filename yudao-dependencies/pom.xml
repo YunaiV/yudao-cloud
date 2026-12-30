@@ -51,7 +51,7 @@
         <!-- 服务保障相关 -->
         <lock4j.version>2.2.7</lock4j.version>
         <!-- 监控相关 -->
-        <skywalking.version>9.7.0</skywalking.version>
+        <skywalking.version>9.8.0</skywalking.version>
         <spring-boot-admin.version>4.2.0</spring-boot-admin.version>
         <opentelemetry.version>1.68.0</opentelemetry.version>
         <!-- Test 测试相关 -->
@@ -117,7 +117,6 @@
         <tencentcloud-sdk.version>3.1.1373</tencentcloud-sdk.version>
         <volc-sdk.version>1.0.221</volc-sdk.version>
         <!-- https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java -->
-        <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
         <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
     </properties>
 
@@ -504,7 +503,7 @@
             </dependency>
             <dependency>
                 <groupId>org.apache.skywalking</groupId>
-                <artifactId>apm-toolkit-webflux</artifactId>
+                <artifactId>apm-toolkit-webflux-6.x</artifactId>
                 <version>${skywalking.version}</version>
             </dependency>
 
@@ -938,11 +937,6 @@
                 <version>${spring-ai-alibaba.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>dev.tinyflow</groupId>
-                <artifactId>tinyflow-java-core</artifactId> <!-- AI 工作流 -->
-                <version>${tinyflow.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.spring-ai</groupId>

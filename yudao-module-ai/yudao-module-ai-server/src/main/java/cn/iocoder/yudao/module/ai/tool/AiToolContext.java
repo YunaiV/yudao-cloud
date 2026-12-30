@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -64,6 +65,16 @@ public class AiToolContext {
      */
     @Builder.Default
     private final Map<String, String> toolTitles = new ConcurrentHashMap<>();
+    /**
+     * 调用前需要用户确认的工具名，由各工具提供者登记；未登记的工具直接执行
+     */
+    @Builder.Default
+    private final Set<String> confirmToolNames = ConcurrentHashMap.newKeySet();
+    /**
+     * 延迟加载的工具名：工具较多时由提供者登记，不直接随请求发送，模型经检索工具按需取用，见 AiMcpToolSearchAdvisor
+     */
+    @Builder.Default
+    private final Set<String> deferredToolNames = ConcurrentHashMap.newKeySet();
 
     /**
      * 递增并返回指定工具在本条回复中的调用次数

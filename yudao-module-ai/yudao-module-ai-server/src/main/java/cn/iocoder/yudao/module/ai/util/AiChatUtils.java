@@ -104,13 +104,30 @@ public class AiChatUtils {
     public static ChatOptions buildChatOptions(AiPlatformEnum platform, String model, Double temperature, Integer maxTokens,
                                                List<ToolCallback> toolCallbacks, Map<String, Object> toolContext,
                                                boolean hasMedia, Map<String, Object> reasoningOptions) {
+        return buildChatOptions(platform, model, temperature, maxTokens, toolCallbacks, toolContext, hasMedia,
+                reasoningOptions, null, null);
+    }
+
+    /**
+     * 构建 ChatOptions（带思考参数、采样参数）
+     *
+     * @param hasMedia 本次 Prompt 是否含 Media，见上方同名方法
+     * @param reasoningOptions 思考参数，见上方同名方法
+     * @param topP 核采样参数 Top-P，null 表示使用厂商默认值
+     * @param topK Top-K 候选词采样参数，null 表示使用厂商默认值。只有通义、Anthropic、Ollama 发送；
+     *             OpenAI Chat Completions 协议没有 top_k，OpenAI 路由与复用 DeepSeek 客户端的平台不发送
+     */
+    public static ChatOptions buildChatOptions(AiPlatformEnum platform, String model, Double temperature, Integer maxTokens,
+                                               List<ToolCallback> toolCallbacks, Map<String, Object> toolContext,
+                                               boolean hasMedia, Map<String, Object> reasoningOptions,
+                                               Double topP, Integer topK) {
         toolCallbacks = ObjUtil.defaultIfNull(toolCallbacks, Collections.emptyList());
         toolContext = ObjUtil.defaultIfNull(toolContext, Collections.emptyMap());
         // noinspection EnhancedSwitchMigration
         switch (platform) {
             case ALIBABA:
                 DashScopeChatOptions.DashScopeChatOptionsBuilder dashScopeBuilder = DashScopeChatOptions.builder()
-                        .model(model).temperature(temperature).maxToken(maxTokens)
+                        .model(model).temperature(temperature).topP(topP).topK(topK).maxToken(maxTokens)
                         .enableThinking(true) // TODO 芋艿：默认都开启 thinking 模式，后续可以让用户配置
                         .multiModel(hasMedia || TONG_YI_MULTI_MODELS.contains(model)) // 含 Media 必须走多模态接口；纯文本按名单保持原通道
                         .toolCallbacks(toolCallbacks).toolContext(toolContext);
@@ -137,13 +154,13 @@ public class AiChatUtils {
             case STEPFUN: // 复用 DeepSeek 客户端
             case XIAOMI: // 复用 DeepSeek 客户端
                 // 思考参数整体作为 extraBody：每次请求各自携带，同步、流式、工具续调用由 SDK 在序列化前合并到请求体
-                return DeepSeekChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
+                return DeepSeekChatOptions.builder().model(model).temperature(temperature).topP(topP).maxTokens(maxTokens)
                         .extraBody(reasoningOptions)
                         .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
             case OPENAI:
             case GEMINI: // 复用 OpenAI 客户端
             case GROK: // 复用 OpenAI 客户端
-                OpenAiChatOptions.Builder openAiBuilder = OpenAiChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
+                OpenAiChatOptions.Builder openAiBuilder = OpenAiChatOptions.builder().model(model).temperature(temperature).topP(topP).maxTokens(maxTokens)
                         .streamUsage(platform == AiPlatformEnum.OPENAI) // OpenAI 流式需开启才返回用量；复用客户端的厂商保持不发送
                         .toolCallbacks(toolCallbacks).toolContext(toolContext);
                 if (reasoningOptions != null) {
@@ -162,13 +179,13 @@ public class AiChatUtils {
                 }
                 return openAiBuilder.build();
             case AZURE: // 复用 OpenAI 客户端（Azure 模式），model 为部署名
-                return OpenAiChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
+                return OpenAiChatOptions.builder().model(model).temperature(temperature).topP(topP).maxTokens(maxTokens)
                         .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
             case ANTHROPIC:
-                return AnthropicChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
+                return AnthropicChatOptions.builder().model(model).temperature(temperature).topP(topP).topK(topK).maxTokens(maxTokens)
                         .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
             case OLLAMA:
-                return OllamaChatOptions.builder().model(model).temperature(temperature).numPredict(maxTokens)
+                return OllamaChatOptions.builder().model(model).temperature(temperature).topP(topP).topK(topK).numPredict(maxTokens)
                         .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
             default:
                 throw new IllegalArgumentException(StrUtil.format("未知平台({})", platform));

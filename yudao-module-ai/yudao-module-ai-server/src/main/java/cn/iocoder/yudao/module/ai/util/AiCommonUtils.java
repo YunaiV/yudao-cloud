@@ -51,6 +51,16 @@ public class AiCommonUtils {
     private static final String API_KEY_MASK = "******";
 
     /**
+     * 获得展示用的异常消息：有消息时用消息本身（不带类名），没有消息时用异常的类名
+     *
+     * @param ex 异常
+     * @return 异常消息
+     */
+    public static String getErrorMessage(Throwable ex) {
+        return StrUtil.blankToDefault(ex.getMessage(), ex.getClass().getSimpleName());
+    }
+
+    /**
      * 密钥脱敏：保留前 3 位、后 4 位；8 位及以下全部隐藏；完整的 ${ENV} 占位符原样返回
      *
      * @param apiKey 密钥

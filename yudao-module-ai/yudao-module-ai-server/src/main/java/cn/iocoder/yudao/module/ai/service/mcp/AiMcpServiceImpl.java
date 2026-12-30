@@ -500,6 +500,24 @@ public class AiMcpServiceImpl implements AiMcpService {
 
     @Override
     public String callMcpTool(AiMcpDO mcp, String toolName, Map<String, Object> arguments) {
+        return callMcpToolResult(mcp, toolName, arguments).getValue();
+    }
+
+    @Override
+    public String callMcpToolOrThrow(AiMcpDO mcp, String toolName, Map<String, Object> arguments) {
+        Map.Entry<Boolean, String> result = callMcpToolResult(mcp, toolName, arguments);
+        if (result.getKey()) {
+            throw exception(MCP_TOOL_CALL_ERROR, toolName, StrUtil.maxLength(result.getValue(), 500));
+        }
+        return result.getValue();
+    }
+
+    /**
+     * 调用 MCP 工具
+     *
+     * @return key 为工具是否返回错误结果（isError），value 为文本结果：去掉回显的凭证，并按上限截断
+     */
+    private Map.Entry<Boolean, String> callMcpToolResult(AiMcpDO mcp, String toolName, Map<String, Object> arguments) {
         McpSyncClient client = getOrCreateClient(mcp);
         // 同一客户端的调用串行执行，避免 stdio 管道并发读写错乱
         synchronized (client) {
@@ -523,7 +541,8 @@ public class AiMcpServiceImpl implements AiMcpService {
                 throw e;
             }
             // 先去掉回显的凭证，再截断：避免秘密值被截断边界切开后漏出片段
-            return truncateResult(AiMcpUtils.redactSecrets(readText(result), collectSecrets(mcp, false)));
+            return new AbstractMap.SimpleImmutableEntry<>(result != null && Boolean.TRUE.equals(result.isError()),
+                    truncateResult(AiMcpUtils.redactSecrets(readText(result), collectSecrets(mcp, false))));
         }
     }
 

@@ -99,6 +99,18 @@ public class AiModelDO extends BaseDO {
      */
     private Integer maxTokens;
     /**
+     * 核采样参数 Top-P
+     *
+     * 为空时使用厂商默认值
+     */
+    private Double topP;
+    /**
+     * Top-K 候选词采样参数
+     *
+     * 为空时使用厂商默认值；OpenAI 协议的平台不发送
+     */
+    private Integer topK;
+    /**
      * 输入模态数组
      *
      * 枚举 {@link AiModelInputModalityEnum}，仅 {@link AiModelTypeEnum#CHAT} 使用；为空时视为仅支持 text

@@ -71,6 +71,18 @@ public interface AiAgentMapper extends BaseMapperX<AiAgentDO> {
         return selectCountByListColumn("mcp_ids", mcpIds);
     }
 
+    default Long selectCountByToolIds(Collection<Long> toolIds) {
+        return selectCountByListColumn("tool_ids", toolIds);
+    }
+
+    default List<AiAgentDO> selectListByToolIds(Collection<Long> toolIds) {
+        return selectListByListColumn("tool_ids", toolIds);
+    }
+
+    default Long selectCountByWorkflowIds(Collection<Long> workflowIds) {
+        return selectCountByListColumn("workflow_ids", workflowIds);
+    }
+
     default Long selectCountByKnowledgeIds(Collection<Long> knowledgeIds) {
         return selectCountByListColumn("knowledge_base_ids", knowledgeIds);
     }

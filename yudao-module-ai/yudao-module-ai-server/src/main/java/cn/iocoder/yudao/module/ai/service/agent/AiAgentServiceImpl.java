@@ -357,6 +357,21 @@ public class AiAgentServiceImpl implements AiAgentService {
     }
 
     @Override
+    public Long getAgentCountByToolIds(Collection<Long> toolIds) {
+        return agentMapper.selectCountByToolIds(toolIds);
+    }
+
+    @Override
+    public List<AiAgentDO> getAgentListByToolIds(Collection<Long> toolIds) {
+        return agentMapper.selectListByToolIds(toolIds);
+    }
+
+    @Override
+    public Long getAgentCountByWorkflowIds(Collection<Long> workflowIds) {
+        return agentMapper.selectCountByWorkflowIds(workflowIds);
+    }
+
+    @Override
     public List<AiAgentDO> getAgentListByKnowledgeIds(Collection<Long> knowledgeIds) {
         return agentMapper.selectListByKnowledgeIds(knowledgeIds);
     }

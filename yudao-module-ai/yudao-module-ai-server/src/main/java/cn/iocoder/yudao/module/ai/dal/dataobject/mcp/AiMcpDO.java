@@ -97,6 +97,11 @@ public class AiMcpDO extends TenantBaseDO {
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> allowedTools;
     /**
+     * 调用前需要用户确认的工具名列表，必须在 {@link #allowedTools} 内；为空表示都不需要确认；连接配置变更时清空
+     */
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> confirmTools;
+    /**
      * 工具快照：最近一次测试连接发现的工具；连接配置变更时清空
      */
     @TableField(value = "tools_snapshot", typeHandler = JacksonTypeHandler.class)

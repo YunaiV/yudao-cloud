@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.model.AiModelProviderDO;
 import cn.iocoder.yudao.module.ai.dal.dataobject.skill.AiSkillDO;
 import cn.iocoder.yudao.module.ai.enums.DictTypeConstants;
+import cn.iocoder.yudao.module.ai.enums.agent.AiAgentModeEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -159,6 +160,28 @@ public class AiAgentDO extends TenantBaseDO {
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> mcpIds;
     /**
+     * 是否启用工具：关闭时保留绑定，运行时不挂载
+     */
+    private Boolean toolEnabled;
+    /**
+     * 工具编号集合
+     *
+     * 关联 {@link cn.iocoder.yudao.module.ai.dal.dataobject.tool.AiToolDO#getId()}
+     */
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> toolIds;
+    /**
+     * 是否启用工作流：关闭时保留绑定，运行时不挂载
+     */
+    private Boolean workflowEnabled;
+    /**
+     * 工作流编号集合：已发布的工作流挂载为可调用的工具
+     *
+     * 关联 {@link cn.iocoder.yudao.module.ai.dal.dataobject.workflow.AiWorkflowDO#getId()}
+     */
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> workflowIds;
+    /**
      * 是否启用知识库：控制是否注册 knowledge_search 工具
      */
     private Boolean knowledgeEnabled;
@@ -177,5 +200,14 @@ public class AiAgentDO extends TenantBaseDO {
      * 是否开启长期记忆：开启后对话时注入记忆，并由 Job 归档已完成的消息
      */
     private Boolean memoryEnabled;
+
+    // ========== Agent 类型 ==========
+
+    /**
+     * Agent 类型
+     *
+     * 枚举 {@link AiAgentModeEnum}
+     */
+    private Integer agentMode;
 
 }

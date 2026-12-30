@@ -11,6 +11,9 @@ import javax.validation.Valid;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
 /**
  * AI Agent Service 接口
@@ -149,6 +152,16 @@ public interface AiAgentService {
      */
     List<AiAgentDO> getAgentList(Collection<Long> ids);
 
+    /**
+     * 获得 Agent Map
+     *
+     * @param ids 编号集合
+     * @return Agent Map，key 为编号
+     */
+    default Map<Long, AiAgentDO> getAgentMap(Collection<Long> ids) {
+        return convertMap(getAgentList(ids), AiAgentDO::getId);
+    }
+
     // ========== 资源引用 ==========
 
     /**
@@ -197,6 +210,30 @@ public interface AiAgentService {
      * @return Agent 列表；集合为空时为空列表
      */
     List<AiAgentDO> getAgentListByMcpIds(Collection<Long> mcpIds);
+
+    /**
+     * 查询引用指定工具的 Agent 数量
+     *
+     * @param toolIds 工具编号集合
+     * @return Agent 数量；集合为空时为 0
+     */
+    Long getAgentCountByToolIds(Collection<Long> toolIds);
+
+    /**
+     * 查询引用指定工具的 Agent 列表
+     *
+     * @param toolIds 工具编号集合
+     * @return Agent 列表；集合为空时为空列表
+     */
+    List<AiAgentDO> getAgentListByToolIds(Collection<Long> toolIds);
+
+    /**
+     * 查询引用指定工作流的 Agent 数量
+     *
+     * @param workflowIds 工作流编号集合
+     * @return Agent 数量；集合为空时为 0
+     */
+    Long getAgentCountByWorkflowIds(Collection<Long> workflowIds);
 
     /**
      * 获得引用指定知识库的 Agent 列表

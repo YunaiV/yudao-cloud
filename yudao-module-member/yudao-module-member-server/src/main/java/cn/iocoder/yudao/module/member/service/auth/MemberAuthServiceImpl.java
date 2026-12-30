@@ -79,7 +79,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
         // 校验并消费注册验证码
         String userIp = getClientIP();
-        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_REGISTER.getScene(), userIp)).checkError();
+        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_REGISTER.getScene(), userIp));
 
         // 创建会员并登录
         MemberUserDO user = userService.createUserForRegister(reqVO.getMobile(), reqVO.getNickname(),
@@ -110,7 +110,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     public AppAuthLoginRespVO smsLogin(AppAuthSmsLoginReqVO reqVO) {
         // 校验验证码
         String userIp = getClientIP();
-        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_LOGIN.getScene(), userIp)).checkError();
+        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_LOGIN.getScene(), userIp));
 
         // 获得或创建注册用户
         MemberUserDO user = userService.createUserIfAbsent(reqVO.getMobile(), userIp, getTerminal());
@@ -133,7 +133,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     @Override
     @Transactional
     public AppAuthLoginRespVO socialLogin(AppAuthSocialLoginReqVO reqVO) {
-        // 使用 code 授权码，进行登录。然后，获得到绑定的用户编号
+        // 使用 code 授权码，进行登录。然后，获得到绑定的用户编号；网页授权使用发起授权时的回调地址换取令牌
         SocialUserRespDTO socialUser = socialUserApi.getSocialUserByCode(UserTypeEnum.MEMBER.getValue(), reqVO.getType(),
                 reqVO.getCode(), reqVO.getState(), reqVO.getRedirectUri()).getCheckedData();
         if (socialUser == null) {
@@ -148,7 +148,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         } else {
             user = userService.createUser(socialUser.getNickname(), socialUser.getAvatar(), getClientIP(), getTerminal());
             socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
-                    reqVO.getType(), reqVO.getCode(), reqVO.getState(), reqVO.getRedirectUri())).checkError();
+                    reqVO.getType(), reqVO.getCode(), reqVO.getState(), reqVO.getRedirectUri())).getCheckedData();
         }
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
@@ -243,16 +243,15 @@ public class MemberAuthServiceImpl implements MemberAuthService {
      */
     private void createLoginLog(Long userId, String mobile, LoginLogTypeEnum logType, LoginResultEnum loginResult) {
         // 插入登录日志
-        LoginLogCreateReqDTO reqDTO = new LoginLogCreateReqDTO();
-        reqDTO.setLogType(logType.getType());
-        reqDTO.setTraceId(TracerUtils.getTraceId());
-        reqDTO.setUserId(userId);
-        reqDTO.setUserType(getUserType().getValue());
-        reqDTO.setUsername(mobile);
-        reqDTO.setUserAgent(ServletUtils.getUserAgent());
-        reqDTO.setUserIp(getClientIP());
-        reqDTO.setResult(loginResult.getResult());
-        loginLogApi.createLoginLog(reqDTO).checkError();
+        LoginLogCreateReqDTO reqDTO = new LoginLogCreateReqDTO()
+                .setLogType(logType.getType())
+                .setTraceId(TracerUtils.getTraceId())
+                .setUserId(userId).setUserType(getUserType().getValue())
+                .setUsername(mobile)
+                .setUserAgent(ServletUtils.getUserAgent())
+                .setUserIp(getClientIP())
+                .setResult(loginResult.getResult());
+        loginLogApi.createLoginLog(reqDTO);
         // 更新最后登录时间
         if (userId != null && ObjUtil.equals(LoginResultEnum.SUCCESS.getResult(), loginResult.getResult())) {
             userService.updateUserLogin(userId, getClientIP());
@@ -301,12 +300,12 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         }
 
         // 执行发送
-        smsCodeApi.sendSmsCode(AuthConvert.INSTANCE.convert(reqVO).setCreateIp(getClientIP())).checkError();
+        smsCodeApi.sendSmsCode(AuthConvert.INSTANCE.convert(reqVO).setCreateIp(getClientIP()));
     }
 
     @Override
     public void validateSmsCode(Long userId, AppAuthSmsValidateReqVO reqVO) {
-        smsCodeApi.validateSmsCode(AuthConvert.INSTANCE.convert(reqVO)).checkError();
+        smsCodeApi.validateSmsCode(AuthConvert.INSTANCE.convert(reqVO));
     }
 
     @Override
@@ -320,16 +319,15 @@ public class MemberAuthServiceImpl implements MemberAuthService {
      * 记录主动登出的日志
      */
     private void createLogoutLog(Long userId) {
-        LoginLogCreateReqDTO reqDTO = new LoginLogCreateReqDTO();
-        reqDTO.setLogType(LoginLogTypeEnum.LOGOUT_SELF.getType());
-        reqDTO.setTraceId(TracerUtils.getTraceId());
-        reqDTO.setUserId(userId);
-        reqDTO.setUserType(getUserType().getValue());
-        reqDTO.setUsername(getMobile(userId));
-        reqDTO.setUserAgent(ServletUtils.getUserAgent());
-        reqDTO.setUserIp(getClientIP());
-        reqDTO.setResult(LoginResultEnum.SUCCESS.getResult());
-        loginLogApi.createLoginLog(reqDTO).checkError();
+        LoginLogCreateReqDTO reqDTO = new LoginLogCreateReqDTO()
+                .setLogType(LoginLogTypeEnum.LOGOUT_SELF.getType())
+                .setTraceId(TracerUtils.getTraceId())
+                .setUserId(userId).setUserType(getUserType().getValue())
+                .setUsername(getMobile(userId))
+                .setUserAgent(ServletUtils.getUserAgent())
+                .setUserIp(getClientIP())
+                .setResult(LoginResultEnum.SUCCESS.getResult());
+        loginLogApi.createLoginLog(reqDTO);
     }
 
     /**

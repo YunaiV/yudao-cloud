@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.oa.dal.dataobject.vehicle;
 
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.bpm.enums.task.BpmProcessInstanceStatusEnum;
+import org.flowable.engine.history.HistoricProcessInstance;
 import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
@@ -90,7 +91,7 @@ public class OaVehicleReturnDO extends BaseDO {
     /**
      * BPM 流程实例编号
      *
-     * 关联 BPM 流程实例编号
+     * 关联 {@link HistoricProcessInstance#getId()}
      */
     private String processInstanceId;
     /**

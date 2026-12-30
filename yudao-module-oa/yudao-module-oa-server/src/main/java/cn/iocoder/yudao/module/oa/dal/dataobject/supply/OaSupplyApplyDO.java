@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import cn.iocoder.yudao.module.bpm.enums.task.BpmProcessInstanceStatusEnum;
 import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import org.flowable.engine.history.HistoricProcessInstance;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 
 import java.time.LocalDateTime;
@@ -69,7 +70,7 @@ public class OaSupplyApplyDO extends BaseDO {
     /**
      * BPM 流程实例编号
      *
-     * 关联 BPM 流程实例编号
+     * 关联 {@link HistoricProcessInstance#getId()}
      */
     private String processInstanceId;
     /**

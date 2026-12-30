@@ -1,8 +1,5 @@
 package cn.iocoder.yudao.module.bpm.controller.admin.task;
 
-import cn.iocoder.yudao.module.bpm.service.task.BpmTaskQueryService;
-import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceUpdateService;
-import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceQueryService;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
@@ -24,6 +21,9 @@ import cn.iocoder.yudao.module.bpm.dal.dataobject.definition.BpmCategoryDO;
 import cn.iocoder.yudao.module.bpm.dal.dataobject.definition.BpmProcessDefinitionInfoDO;
 import cn.iocoder.yudao.module.bpm.service.definition.BpmCategoryService;
 import cn.iocoder.yudao.module.bpm.service.definition.BpmProcessDefinitionService;
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceQueryService;
+import cn.iocoder.yudao.module.bpm.service.task.BpmProcessInstanceUpdateService;
+import cn.iocoder.yudao.module.bpm.service.task.BpmTaskQueryService;
 import cn.iocoder.yudao.module.system.api.dept.DeptApi;
 import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
@@ -73,6 +74,9 @@ public class BpmProcessInstanceController {
     private BpmProcessDefinitionService processDefinitionService;
     @Resource
     private BpmCategoryService categoryService;
+
+    @Resource
+    private SecurityFrameworkService securityFrameworkService;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -190,9 +194,10 @@ public class BpmProcessInstanceController {
     @GetMapping("/get-approval-detail")
     @Operation(summary = "查询审批详情")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
-    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    @PreAuthorize("@ss.hasAnyPermissions('bpm:process-instance:query', 'bpm:task:query')")
     @SuppressWarnings("unchecked")
     public CommonResult<BpmApprovalDetailRespVO> getApprovalDetail(@Valid BpmApprovalDetailReqVO reqVO) {
+        validateApprovalDetailReadable(reqVO.getProcessInstanceId(), reqVO.getTaskId());
         if (StrUtil.isNotEmpty(reqVO.getProcessVariablesStr())) {
             reqVO.setProcessVariables(JsonUtils.parseObject(reqVO.getProcessVariablesStr(), Map.class));
         }
@@ -213,10 +218,30 @@ public class BpmProcessInstanceController {
     @GetMapping("/get-bpmn-model-view")
     @Operation(summary = "查询流程实例的 BPMN 模型视图", description = "在【流程详细】界面中，进行调用")
     @Parameter(name = "id", description = "流程实例的编号", required = true)
-    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    @PreAuthorize("@ss.hasAnyPermissions('bpm:process-instance:query', 'bpm:task:query')")
     public CommonResult<BpmProcessInstanceBpmnModelViewRespVO> getProcessInstanceBpmnModelView(
             @RequestParam(value = "id") String id) {
+        validateApprovalDetailReadable(id, null);
         return success(processInstanceQueryService.getProcessInstanceBpmnModelView(id));
+    }
+
+    /**
+     * 校验是否可以读取流程实例的审批详情（包括流程图）
+     * <p>
+     * 拥有【流程实例查询】权限时，可以读取；否则，仅拥有【任务查询】权限时，只有当前用户是该流程实例的修改人（退回修改中），
+     * 才可以读取，用于【待我修改】的修改、重新提交，不放宽其它流程实例的读取
+     *
+     * @param processInstanceId 流程实例编号
+     * @param taskId            任务编号，可以为空
+     */
+    private void validateApprovalDetailReadable(String processInstanceId, String taskId) {
+        if (securityFrameworkService.hasPermission("bpm:process-instance:query")) {
+            return;
+        }
+        if (StrUtil.isEmpty(processInstanceId)
+                || taskQueryService.getRevisionTask(getLoginUserId(), processInstanceId, taskId) == null) {
+            throw exception(FORBIDDEN);
+        }
     }
 
     @GetMapping("/get-print-data")
@@ -232,8 +257,9 @@ public class BpmProcessInstanceController {
         AdminUserRespDTO startUser = adminUserApi.getUser(Long.valueOf(historicProcessInstance.getStartUserId())).getCheckedData();
         DeptRespDTO dept = deptApi.getDept(startUser.getDeptId()).getCheckedData();
         List<HistoricTaskInstance> tasks = taskQueryService.getFinishedTaskListByProcessInstanceIdWithoutCancel(processInstanceId);
+        // 处理人：优先 assignee；向前加签后被跳过等场景，assignee 为空，使用 owner
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(
-                convertSet(tasks, item -> Long.valueOf(item.getAssignee())));
+                convertSet(tasks, item -> NumberUtils.parseLong(StrUtil.blankToDefault(item.getAssignee(), item.getOwner()))));
         return success(BpmProcessInstanceConvert.INSTANCE.buildProcessInstancePrintData(historicProcessInstance,
                 processDefinitionService.getProcessDefinitionInfo(historicProcessInstance.getProcessDefinitionId()),
                 tasks, userMap,

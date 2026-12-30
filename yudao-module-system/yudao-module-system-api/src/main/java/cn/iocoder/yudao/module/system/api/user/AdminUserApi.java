@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.api.user;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
@@ -75,6 +76,9 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
      * @return 用户 Map
      */
     default Map<Long, AdminUserRespDTO> getUserMap(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyMap();
+        }
         List<AdminUserRespDTO> users = getUserList(ids).getCheckedData();
         return CollectionUtils.convertMap(users, AdminUserRespDTO::getId);
     }

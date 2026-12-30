@@ -5,32 +5,26 @@ import cn.iocoder.yudao.module.bpm.api.event.BpmProcessInstanceStatusEventListen
 import cn.iocoder.yudao.module.oa.enums.BpmModelConstants;
 import cn.iocoder.yudao.module.oa.service.regular.OaRegularApplyService;
 import jakarta.annotation.Resource;
-import cn.iocoder.yudao.module.oa.enums.ApiConstants;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /**
  * 转正申请审批结果监听器
  *
  * @author 芋道源码
  */
-@RestController
-@Validated
+@Component
 public class OaRegularApplyStatusListener extends BpmProcessInstanceStatusEventListener {
 
     @Resource
     private OaRegularApplyService regularApplyService;
 
     @Override
-    public String getProcessDefinitionKey() {
+    protected String getProcessDefinitionKey() {
         return BpmModelConstants.REGULAR_APPLY;
     }
 
     @Override
-    @PostMapping(ApiConstants.PREFIX + "/regular-apply/update-audit-status") // 提供给 bpm-server RPC 调用
-    protected void onEvent(@RequestBody BpmProcessInstanceStatusEvent event) {
+    protected void onEvent(BpmProcessInstanceStatusEvent event) {
         regularApplyService.updateRegularApplyStatus(Long.valueOf(event.getBusinessKey()), event.getStatus());
     }
 

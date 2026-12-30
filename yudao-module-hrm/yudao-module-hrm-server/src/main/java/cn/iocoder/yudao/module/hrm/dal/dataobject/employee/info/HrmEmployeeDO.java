@@ -9,8 +9,8 @@ import cn.iocoder.yudao.module.hrm.enums.employee.info.HrmEmployeeTypeEnum;
 import cn.iocoder.yudao.module.hrm.enums.employee.info.HrmEmployeeEntryStatusEnum;
 import cn.iocoder.yudao.module.hrm.enums.employee.info.HrmEmployeeIdTypeEnum;
 import cn.iocoder.yudao.module.hrm.enums.employee.info.HrmEmployeeStatusEnum;
-import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
-import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import cn.iocoder.yudao.module.system.enums.common.SexEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -51,7 +51,7 @@ public class HrmEmployeeDO extends BaseDO {
     /**
      * 后台用户编号
      *
-     * 关联 {@link AdminUserRespDTO#getId()}
+     * 关联 {@link AdminUserDO#getId()}
      * 允许为空，用于待入职、离职历史等没有登录账号的员工档案
      */
     private Long userId;
@@ -113,7 +113,7 @@ public class HrmEmployeeDO extends BaseDO {
     /**
      * 部门编号
      *
-     * 关联 {@link DeptRespDTO#getId()}
+     * 关联 {@link DeptDO#getId()}
      */
     private Long deptId;
     /**

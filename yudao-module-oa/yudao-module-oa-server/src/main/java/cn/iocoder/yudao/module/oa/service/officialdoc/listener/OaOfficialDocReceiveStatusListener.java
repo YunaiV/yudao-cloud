@@ -5,32 +5,26 @@ import cn.iocoder.yudao.module.bpm.api.event.BpmProcessInstanceStatusEventListen
 import cn.iocoder.yudao.module.oa.enums.BpmModelConstants;
 import cn.iocoder.yudao.module.oa.service.officialdoc.OaOfficialDocReceiveService;
 import jakarta.annotation.Resource;
-import cn.iocoder.yudao.module.oa.enums.ApiConstants;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /**
  * 公文收文审批结果监听器
  *
  * @author 芋道源码
  */
-@RestController
-@Validated
+@Component
 public class OaOfficialDocReceiveStatusListener extends BpmProcessInstanceStatusEventListener {
 
     @Resource
     private OaOfficialDocReceiveService officialDocReceiveService;
 
     @Override
-    public String getProcessDefinitionKey() {
+    protected String getProcessDefinitionKey() {
         return BpmModelConstants.OFFICIAL_DOC_RECEIVE;
     }
 
     @Override
-    @PostMapping(ApiConstants.PREFIX + "/official-doc-receive/update-audit-status") // 提供给 bpm-server RPC 调用
-    protected void onEvent(@RequestBody BpmProcessInstanceStatusEvent event) {
+    protected void onEvent(BpmProcessInstanceStatusEvent event) {
         officialDocReceiveService.updateOfficialDocReceiveStatus(Long.parseLong(event.getBusinessKey()), event.getStatus());
     }
 

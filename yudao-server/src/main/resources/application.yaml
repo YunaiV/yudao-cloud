@@ -7,7 +7,6 @@ spring:
 
   main:
     allow-circular-references: true # 允许循环依赖，因为项目是三层架构，无法避免这个情况。
-#    allow-bean-definition-overriding: false # 允许 Bean 覆盖，例如说 Feign 等会存在重复定义的服务
 
   # Servlet 配置
   servlet:
@@ -36,20 +35,6 @@ server:
       enabled: true
       charset: UTF-8 # 必须设置 UTF-8，避免 WebFlux 流式返回（AI 场景）会乱码问题
       force: true
-
---- #################### Spring Cloud 禁用配置 ####################
-
-spring:
-  cloud:
-    nacos:
-      discovery:
-        enabled: false # 禁用 Nacos 的注册发现
-      config:
-        enabled: false # 禁用 Nacos 的配置中心
-#    openfeign:
-#      lazy-attributes-resolution: true
-#      client:
-#        refresh-enabled: false
 
 --- #################### 接口文档配置 ####################
 
@@ -114,15 +99,6 @@ spring:
 easy-trans:
   is-enable-global: false # 【默认禁用，对性能确认压力大】启用全局翻译（拦截所有 SpringMVC ResponseBody 进行自动翻译 )。如果对于性能要求很高可关闭此配置，或通过 @IgnoreTrans 忽略某个接口
 
---- #################### 定时任务相关配置 ####################
-
-xxl:
-  job:
-    executor:
-      appname: ${spring.application.name} # 执行器 AppName
-      logpath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
-    accessToken: default_token # 执行器通讯TOKEN
-
 --- #################### 验证码相关配置 ####################
 
 aj:
@@ -167,6 +143,12 @@ spring:
     # Kafka Consumer Listener 监听器配置
     listener:
       missing-topics-fatal: false # 消费监听接口监听的主题不存在时，默认会报错。所以通过设置为 false ，解决报错
+  # RabbitMQ 配置项，对应 RabbitProperties 配置类（服务地址见 application-{profile}.yaml）
+  rabbitmq:
+    publisher-confirm-type: correlated # 开启 publisher confirm：IoT 消息总线为 rabbitmq 时，补传 pack 拆出的消息需要确认发送
+    publisher-returns: true # 开启 return：同上，判断消息是否无法路由
+    template:
+      mandatory: false # 普通发送保持不开启 mandatory（publisher-returns 开启时默认为 true）；确认发送使用独立的 RabbitTemplate
 
 --- #################### AI 相关配置 ####################
 
@@ -176,6 +158,7 @@ spring:
       client:
         enabled: false # 关闭 ChatClient.Builder 自动配置：它要求唯一的 ChatModel Bean，而项目会创建多个，导致 ai + report 模块同时引入时启动报错
     vectorstore: # 向量存储
+      type: none # 关闭 VectorStore 自动配置：知识库会按配置的向量模型，自行创建 VectorStore
       redis:
         initialize-schema: true
         index-name: knowledge_index # Redis 中向量索引的名称：用于存储和检索向量数据的索引标识符，所有相关的向量搜索操作都会基于这个索引进行
@@ -240,7 +223,7 @@ yudao:
       chat:
         enable: true
         api-key: ${GEMINI_API_KEY:sk-xxxx}
-        model: gemini-2.5-flash
+        model: gemini-4-neon
     bytedance: # 字节跳动：豆包
       chat:
         enable: true
@@ -291,6 +274,11 @@ yudao:
         enable: false
         api-key: ${STEPFUN_API_KEY:sk-xxxx}
         model: step-3.7-flash
+    xiaomi: # 小米：MiMo
+      chat:
+        enable: false
+        api-key: ${MIMO_API_KEY:sk-xxxx}
+        model: mimo-v2.6-flash
     grok: # Grok
       chat:
         enable: false
@@ -305,8 +293,34 @@ yudao:
         notify-url: http://java.nat300.top/admin-api/ai/image/midjourney/notify
     web-search:
       enable: true
-      platform: bocha # 联网搜索平台：bocha（默认）、parallel（匿名访问 mcp.parallel.ai，无需 API Key）、keenable（未配置 API Key 时匿名访问 api.keenable.ai，有使用限额）
-      api-key: ${WEB_SEARCH_API_KEY:sk-xxxx} # 对应平台的 API Key：博查；Keenable 可选
+      platform: deepseek # 联网搜索平台：deepseek（默认）、bocha、baidu、parallel（匿名访问 mcp.parallel.ai，无需 API Key）、keenable（未配置 API Key 时匿名访问 api.keenable.ai，有使用限额）
+      api-key: ${WEB_SEARCH_API_KEY:sk-xxxx} # 对应平台的 API Key：DeepSeek、博查、百度千帆；Keenable 可选
+    mcp: # MCP 服务
+      stdio-enabled: false # 是否允许本地进程（STDIO）MCP
+      placeholder-prefixes: [MCP_] # 配置里 ${NAME} 只允许引用 MCP_ 前缀的变量
+      max-request-timeout-ms: 600000 # 单次请求超时上限
+      max-result-length: 100000 # 工具结果返回给模型的最大字符数，超出截断
+    knowledge: # 知识库：Docling 独立解析服务、文档图片、Elasticsearch 全文检索（均为部署级配置，默认关闭；启动方式见 script/ai-knowledge/README.md）
+      docling:
+        enabled: false # 总开关；关闭时知识库“解析引擎”不能选 Docling，内置解析（Tika / PDFBox）不受影响
+        url: http://localhost:5001 # docling-serve 地址，可以是内网地址；yudao-server 与它在同一个 Docker 网络时用 http://docling-serve:5001
+        api-key: ${DOCLING_API_KEY:} # 可选，与 docling-serve 的 DOCLING_SERVE_API_KEY 一致；只来自环境变量 / Secret，不写明文
+        connect-timeout: 5s # 所有请求建连
+        read-timeout: 30s # 提交、轮询、取结果的单个请求
+        timeout: 5m # 任务总超时：提交到取回结果；docling-serve 的 DOCLING_SERVE_MAX_DOCUMENT_TIMEOUT 应不小于该值
+        concurrency: 3 # 同时提交给 Docling 的文档数；生产上不宜超过“副本数 × 每副本线程数”
+        pdf-backend: # 可空：为空不传，使用所部署版本的默认后端（例如 dlparse_v4）
+        ocr-lang: [ch_sim, en] # 扫描页 OCR 语言代码，取决于 Docling 部署时选用的 OCR 引擎（EasyOCR 为 ch_sim、en）
+      image:
+        max-count: 100 # 单份文档保存图片数上限（内置解析与 Docling 共用），超出的不保存
+        max-bytes: 10485760 # 单张图片最大字节数，默认 10 MB
+      elasticsearch:
+        enabled: false # 总开关；关闭时知识库的全文、混合检索不可用，向量检索不受影响
+        uris: http://127.0.0.1:9200 # 多个用逗号分隔，仅使用第一个
+        username: ${ELASTICSEARCH_USERNAME:}
+        password: ${ELASTICSEARCH_PASSWORD:}
+        index-prefix: yudao_ai_knowledge # 实际索引为 {index-prefix}_chunk，全部知识库共用，按 tenant_id + knowledge_id 过滤隔离
+        analyzer: AUTO # AUTO：已装 analysis-ik 插件则用 ik，否则 standard；也可强制 IK、STANDARD
 
 --- #################### 芋道相关配置 ####################
 
@@ -330,8 +344,8 @@ yudao:
     algorithm: AES # 加密算法，支持 AES、RSA 等
     request-key: 52549111389893486934626385991395 # 【AES 案例】请求加密的秘钥，，必须 16、24、32 位
     response-key: 96103715984234343991809655248883 # 【AES 案例】响应加密的秘钥，AES 案例，必须 16、24、32 位
-  #    request-key: MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAKWzasimcZ1icsWDPVdTXcZs1DkOWjI+m9bTQU8aOqflnomkr6QO1WWeSHBHzuJGsTlV/ZY2pFfq/NstKC94hBjx7yioYJvzb2bKN/Uy4j5nM3iCF//u0RiFkkY8j0Bt/EWoFTOb6RHf8cHIAjbYYtP3pYzbpCIwryfe0g//KIuzAgMBAAECgYADDjZrYcpZjR2xr7RbXmGtzYbyUGXwZEAqa3XaWBD51J2iSyOkAlQEDjGmxGQ3vvb4qDHHadWI+3/TKNeDXJUO+xTVJrnismK5BsHyC6dfxlIK/5BAuknryTca/3UoA1yomS9ZlF3Q0wcecaDoEnSmZEaTrp9T3itPAz4KnGjv5QJBAN5mNcfu6iJ5ktNvEdzqcxkKwbXb9Nq1SLnmTvt+d5TPX7eQ9fCwtOfVu5iBLhhZzb5PJ7pSN3Zt6rl5/jPOGv0CQQC+vETX9oe1wbxZSv6/RBGy0Xow6GndbJwvd89PcAJ2h+OJXWtg/rRHB3t9EQm7iis0XbZTapj19E4U6l8EibhvAkEA1CvYpRwmHKu1SqdM+GBnW/2qHlBwwXJvpoK02TOm674HR/4w0+YRQJfkd7LOAgcyxJuJgDTNmtt0MmzS+iNoFQJAMVSUIZ77XoDq69U/qcw7H5qaFcgmiUQr6QL9tTftCyb+LGri+MUnby96OtCLSdvkbLjIDS8GvKYhA7vSM2RDNQJBAKGyVVnFFIrbK3yuwW71yvxQEGoGxlgvZSezZ4vGgqTxrr9HvAtvWLwR6rpe6ybR/x8uUtoW7NRBWgpiIFwjvY4= # 【RSA 案例】请求解密的私钥
-  #    response-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDh/CHyBcS/zEfVyINVA7+c9Xxl0CPdxPMK1OIjxaLy/7BLfbkoEpI8onQtjuzfpuxCraDem9bu3BMF0pMH95HytI3Vi0kGjaV+WLIalwgc2w37oA2sbsmKzQOP7SDLO5s2QJNAD7kVwd+Q5rqaLu2MO0xVv+0IUJhn83hClC0L5wIDAQAB # 【RSA 案例】响应加密的公钥
+#    request-key: MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAKWzasimcZ1icsWDPVdTXcZs1DkOWjI+m9bTQU8aOqflnomkr6QO1WWeSHBHzuJGsTlV/ZY2pFfq/NstKC94hBjx7yioYJvzb2bKN/Uy4j5nM3iCF//u0RiFkkY8j0Bt/EWoFTOb6RHf8cHIAjbYYtP3pYzbpCIwryfe0g//KIuzAgMBAAECgYADDjZrYcpZjR2xr7RbXmGtzYbyUGXwZEAqa3XaWBD51J2iSyOkAlQEDjGmxGQ3vvb4qDHHadWI+3/TKNeDXJUO+xTVJrnismK5BsHyC6dfxlIK/5BAuknryTca/3UoA1yomS9ZlF3Q0wcecaDoEnSmZEaTrp9T3itPAz4KnGjv5QJBAN5mNcfu6iJ5ktNvEdzqcxkKwbXb9Nq1SLnmTvt+d5TPX7eQ9fCwtOfVu5iBLhhZzb5PJ7pSN3Zt6rl5/jPOGv0CQQC+vETX9oe1wbxZSv6/RBGy0Xow6GndbJwvd89PcAJ2h+OJXWtg/rRHB3t9EQm7iis0XbZTapj19E4U6l8EibhvAkEA1CvYpRwmHKu1SqdM+GBnW/2qHlBwwXJvpoK02TOm674HR/4w0+YRQJfkd7LOAgcyxJuJgDTNmtt0MmzS+iNoFQJAMVSUIZ77XoDq69U/qcw7H5qaFcgmiUQr6QL9tTftCyb+LGri+MUnby96OtCLSdvkbLjIDS8GvKYhA7vSM2RDNQJBAKGyVVnFFIrbK3yuwW71yvxQEGoGxlgvZSezZ4vGgqTxrr9HvAtvWLwR6rpe6ybR/x8uUtoW7NRBWgpiIFwjvY4= # 【RSA 案例】请求解密的私钥
+#    response-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDh/CHyBcS/zEfVyINVA7+c9Xxl0CPdxPMK1OIjxaLy/7BLfbkoEpI8onQtjuzfpuxCraDem9bu3BMF0pMH95HytI3Vi0kGjaV+WLIalwgc2w37oA2sbsmKzQOP7SDLO5s2QJNAD7kVwd+Q5rqaLu2MO0xVv+0IUJhn83hClC0L5wIDAQAB # 【RSA 案例】响应加密的公钥
   websocket:
     enable: true # websocket的开关
     path: /infra/ws # 路径
@@ -380,7 +394,8 @@ yudao:
     vo-type: 10 # VO 的类型，参见 CodegenVOTypeEnum 枚举类
     delete-batch-enable: true # 是否生成批量删除接口
     unit-test-enable: false # 是否生成单元测试
-    import-enable: false # 是否生成 Excel 导入接口
+    import-enable: false # 是否生成 Excel 导入功能
+    export-enable: false # 是否生成 Excel 导出功能
   tenant: # 多租户相关配置项
     enable: true
     ignore-urls:
@@ -424,6 +439,6 @@ yudao:
     message-bus:
       type: redis # 消息总线的类型
     storage:
-      type: tdengine # 时序存储的类型：tdengine、iotdb，需要配置同名的 spring.datasource.dynamic.datasource 数据源
+      type: tdengine # 时序存储的类型：tdengine、iotdb、questdb，需要配置同名的 spring.datasource.dynamic.datasource 数据源
 
 debug: false

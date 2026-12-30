@@ -478,6 +478,25 @@ public class FileServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
+    public void testPresignGetUrlList() {
+        // 准备参数
+        String first = "https://example.com/docs/a,b.jpg";
+        String second = "https://example.com/docs/c.png";
+        List<String> urls = Arrays.asList(first, second, first);
+        // mock 方法
+        FileClient client = mock(FileClient.class);
+        when(fileConfigService.getMasterFileClient()).thenReturn(client);
+        when(client.presignGetUrl(first, 300)).thenReturn("signed-first");
+        when(client.presignGetUrl(second, 300)).thenReturn("signed-second");
+
+        // 调用
+        List<String> result = fileService.presignGetUrlList(urls, 300);
+        // 断言
+        assertEquals(Arrays.asList("signed-first", "signed-second", "signed-first"), result);
+        verify(fileConfigService).getMasterFileClient();
+    }
+
+    @Test
     public void testDeleteFile_success() throws Exception {
         // mock 数据
         FileDO dbFile = randomPojo(FileDO.class, o -> o.setConfigId(10L).setPath("tudou.jpg"));

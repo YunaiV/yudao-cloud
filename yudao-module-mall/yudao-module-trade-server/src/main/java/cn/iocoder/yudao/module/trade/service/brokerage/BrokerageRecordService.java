@@ -10,8 +10,8 @@ import cn.iocoder.yudao.module.trade.enums.brokerage.BrokerageRecordBizTypeEnum;
 import cn.iocoder.yudao.module.trade.enums.brokerage.BrokerageRecordStatusEnum;
 import cn.iocoder.yudao.module.trade.service.brokerage.bo.BrokerageAddReqBO;
 import cn.iocoder.yudao.module.trade.service.brokerage.bo.UserBrokerageSummaryRespBO;
-import jakarta.validation.Valid;
 
+import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -45,12 +45,13 @@ public interface BrokerageRecordService {
     /**
      * 增加佣金【多级分佣】
      *
-     * @param userId  会员编号 （下单人）
+     * @param userId  会员编号（下单人）
      * @param brokerageUserId 订单推广人
      * @param bizType 业务类型
      * @param addReqBOs 请求参数列表
      */
-    void addBrokerage(Long userId, Long brokerageUserId, BrokerageRecordBizTypeEnum bizType, @Valid List<BrokerageAddReqBO> addReqBOs);
+    void addBrokerage(Long userId, Long brokerageUserId, BrokerageRecordBizTypeEnum bizType,
+                      @Valid List<BrokerageAddReqBO> addReqBOs);
 
     /**
      * 增加佣金【只针对自己】

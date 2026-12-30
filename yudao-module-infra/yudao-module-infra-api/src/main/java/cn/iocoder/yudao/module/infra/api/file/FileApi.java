@@ -7,11 +7,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 @FeignClient(name = ApiConstants.NAME) // TODO 芋艿：fallbackFactory =
 @Tag(name = "RPC 服务 - 文件")
@@ -69,6 +72,19 @@ public interface FileApi {
     @Operation(summary = "生成文件预签名地址，用于读取")
     CommonResult<String> presignGetUrl(@NotEmpty(message = "URL 不能为空") @RequestParam("url") String url,
                                        @RequestParam(value = "expirationSeconds", required = false) Integer expirationSeconds);
+
+    /**
+     * 批量生成文件预签名地址，用于读取
+     *
+     * @param urls 完整的文件访问地址列表
+     * @param expirationSeconds 访问有效期，单位秒
+     * @return 按输入顺序返回的文件预签名地址列表
+     */
+    @PostMapping(PREFIX + "/presigned-url-list")
+    @Operation(summary = "批量生成文件预签名地址，用于读取")
+    CommonResult<List<String>> presignGetUrlList(
+            @NotNull(message = "URL 列表不能为空") @RequestBody List<@NotEmpty(message = "URL 不能为空") String> urls,
+            @RequestParam(value = "expirationSeconds", required = false) Integer expirationSeconds);
 
     /**
      * 生成文件预签名地址，用于读取

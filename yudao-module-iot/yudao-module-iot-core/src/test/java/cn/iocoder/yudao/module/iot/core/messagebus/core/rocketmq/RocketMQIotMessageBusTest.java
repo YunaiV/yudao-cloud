@@ -30,10 +30,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(classes = RocketMQIotMessageBusTest.class)
 @Import({RocketMQAutoConfiguration.class, IotMessageBusAutoConfiguration.class})
 @TestPropertySource(properties = {
-    "yudao.iot.message-bus.type=rocketmq",
-    "rocketmq.name-server=127.0.0.1:9876",
-    "rocketmq.producer.group=test-rocketmq-group",
-    "rocketmq.producer.send-message-timeout=10000"
+        "yudao.iot.message-bus.type=rocketmq",
+        "rocketmq.name-server=127.0.0.1:9876",
+        "rocketmq.producer.group=test-rocketmq-group",
+        "rocketmq.producer.send-message-timeout=10000"
 })
 @Slf4j
 @Disabled("集成测试，需要本地启动 RocketMQ（127.0.0.1:9876）")

@@ -65,7 +65,7 @@
         </dependency>
         <dependency>
             <groupId>org.apache.skywalking</groupId>
-            <artifactId>apm-toolkit-webflux</artifactId>
+            <artifactId>apm-toolkit-webflux-6.x</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.skywalking</groupId>

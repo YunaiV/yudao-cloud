@@ -2,8 +2,8 @@ package cn.iocoder.yudao.gateway.util;
 
 import cn.hutool.core.util.StrUtil;
 import org.apache.skywalking.apm.toolkit.trace.TraceContext;
-import org.apache.skywalking.apm.toolkit.webflux.WebFluxSkyWalkingOperators;
-import org.apache.skywalking.apm.toolkit.webflux.WebFluxSkyWalkingTraceContext;
+import org.apache.skywalking.apm.toolkit.webflux.v6.WebFluxSkyWalkingOperators;
+import org.apache.skywalking.apm.toolkit.webflux.v6.WebFluxSkyWalkingTraceContext;
 import org.slf4j.MDC;
 import org.springframework.web.server.ServerWebExchange;
 

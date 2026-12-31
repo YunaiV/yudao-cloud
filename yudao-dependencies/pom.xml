@@ -563,7 +563,6 @@
                 <groupId>cn.iocoder.cloud</groupId>
                 <artifactId>yudao-spring-boot-starter-test</artifactId>
                 <version>${revision}</version>
-                <scope>test</scope>
             </dependency>
 
             <dependency>

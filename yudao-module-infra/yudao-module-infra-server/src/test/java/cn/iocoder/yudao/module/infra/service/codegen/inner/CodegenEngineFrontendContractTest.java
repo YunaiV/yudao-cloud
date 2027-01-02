@@ -254,7 +254,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
                 + "        studentTeacherFormRef.value!.load(data.id),"));
         String teacherForm = findFile(result, "/student-teacher-form.vue");
         // 断言：一对一子表查不到时保留空表单，不把 null 写进表单数据
-        assertTrue(teacherForm.contains("if (!data) return;"));
+        assertTrue(Pattern.compile("if \\(!data\\) \\{\\s+return;\\s+}").matcher(teacherForm).find());
         assertFalse(parentForm.contains("TODO 列表值校验"));
         // 断言：父表单等待各子表校验，一对多按 boolean、一对一按 Promise<boolean> 或 reject 拦截并切到对应页签
         if (frontType.name().endsWith("SCHEMA")) {
@@ -413,7 +413,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
             String form = findFile(result, "/student-contact-form.vue");
             assertFalse(form.contains("?.validate()"), form);
             assertTrue(form.contains(frontType == CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL
-                    ? "const valid = await formRef.value!.validate(() => undefined);\n      if (!valid) return;"
+                    ? "const valid = await formRef.value!.validate(() => undefined);\n      if (!valid) {\n        return;\n      }"
                     : "await formRef.value!.validate();"), form);
         }
     }
@@ -585,10 +585,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"), null, null);
         // 断言：后端导入 VO、Controller 接口、Service 方法和菜单按钮权限只随导入开关生成
-        String infraModuleRoot = result.keySet().stream()
-                .anyMatch(path -> path.startsWith("yudao-module-infra/yudao-module-infra-server/"))
-                ? "yudao-module-infra/yudao-module-infra-server/" : "yudao-module-infra/";
-        String voRoot = infraModuleRoot + "src/main/java/cn/iocoder/yudao/module/infra/controller/admin/demo/vo/";
+        String voRoot = "yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/demo/vo/";
         assertEquals(importEnabled, result.containsKey(voRoot + "InfraStudentImportExcelVO.java"));
         assertEquals(importEnabled, result.containsKey(voRoot + "InfraStudentImportRespVO.java"));
         String controller = findFile(result, "/InfraStudentController.java");
@@ -1078,8 +1075,8 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertTrue(form.contains("// 校验表单"));
         // 断言：schema 表单按 Vben 表单 API 返回值判断；general 的 ele 用 validate 回调入口取 boolean，
         // antd 系沿用组件库 validate 的抛错中断；实例不用 ?. 跳过校验
-        assertTrue(form.contains(schema ? "const { valid } = await formApi.validate();\n    if (!valid) return;"
-                : ele ? "const valid = await formRef.value!.validate(() => undefined);\n    if (!valid) return;"
+        assertTrue(form.contains(schema ? "const { valid } = await formApi.validate();\n    if (!valid) {\n      return;\n    }"
+                : ele ? "const valid = await formRef.value!.validate(() => undefined);\n    if (!valid) {\n      return;\n    }"
                 : "await formRef.value!.validate();"));
         assertFalse(form.contains("formRef.value?.validate()"), "主表单不能在实例为空时跳过校验");
         assertTrue(form.contains("// 提交请求"));

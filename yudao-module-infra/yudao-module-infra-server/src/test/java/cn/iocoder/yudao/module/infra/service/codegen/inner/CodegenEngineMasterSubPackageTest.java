@@ -57,7 +57,7 @@ public class CodegenEngineMasterSubPackageTest extends CodegenEngineAbstractTest
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,
                 Arrays.asList(contactTable, teacherTable), Arrays.asList(contactColumns, teacherColumns));
         // 断言：子表 DO、Mapper 仍生成在主表的 module/businessName 下
-        String javaRoot = "yudao-module-infra/yudao-module-infra-server/src/main/java/cn/iocoder/yudao/module/infra/";
+        String javaRoot = "yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/";
         for (String path : Arrays.asList("dal/dataobject/demo/InfraStudentContactDO.java",
                 "dal/dataobject/demo/InfraStudentTeacherDO.java",
                 "dal/mysql/demo/InfraStudentContactMapper.java",

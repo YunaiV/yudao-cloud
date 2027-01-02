@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.pms.dal.dataobject.kb.library;
 
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.pms.enums.kb.content.PmsKnowledgeDocumentStatusEnum;
-import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -50,7 +50,7 @@ public class PmsKnowledgeLibraryDO extends BaseDO {
     /**
      * 删除人用户编号
      *
-     * 关联 {@link AdminUserRespDTO#getId()}
+     * 关联 {@link AdminUserDO#getId()}
      */
     private Long deleteUserId;
     /**

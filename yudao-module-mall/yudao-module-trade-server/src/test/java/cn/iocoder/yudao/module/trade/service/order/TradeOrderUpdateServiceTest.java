@@ -522,8 +522,17 @@ public class TradeOrderUpdateServiceTest {
     @Nested
     class MockitoTest extends BaseMockitoUnitTest {
 
+        /**
+         * 订单编号
+         */
         private static final long ORDER_ID = 1L;
+        /**
+         * 下单用户编号
+         */
         private static final long ORDER_USER_ID = 10L;
+        /**
+         * 订单项编号
+         */
         private static final long ORDER_ITEM_ID = 50L;
         /**
          * 订单绑定的支付单编号
@@ -533,7 +542,13 @@ public class TradeOrderUpdateServiceTest {
          * 其它支付单编号，例如说其它支付应用中，相同商户订单编号、金额的支付单
          */
         private static final long OTHER_PAY_ORDER_ID = 200L;
+        /**
+         * 订单支付金额，单位：分
+         */
         private static final int ORDER_PAY_PRICE = 500;
+        /**
+         * 支付渠道编码
+         */
         private static final String PAY_CHANNEL_CODE = "wx_lite";
 
         @InjectMocks
@@ -548,6 +563,9 @@ public class TradeOrderUpdateServiceTest {
         @Mock
         private PayOrderApi payOrderApi;
 
+        /**
+         * 订单日志工具类的静态 Mock
+         */
         private MockedStatic<TradeOrderLogUtils> tradeOrderLogUtilsMockedStatic;
 
         @BeforeEach

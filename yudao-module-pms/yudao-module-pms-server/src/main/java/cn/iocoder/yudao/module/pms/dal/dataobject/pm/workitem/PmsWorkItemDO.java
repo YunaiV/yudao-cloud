@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.pms.enums.pm.workitem.PmsWorkItemLifecycleStatusE
 import cn.iocoder.yudao.module.pms.enums.pm.workitem.PmsWorkItemPriorityEnum;
 import cn.iocoder.yudao.module.pms.enums.pm.workitem.PmsWorkItemStatusTypeEnum;
 import cn.iocoder.yudao.module.pms.enums.pm.workitem.PmsWorkItemTypeEnum;
-import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -67,7 +67,7 @@ public class PmsWorkItemDO extends BaseDO {
     /**
      * 负责人用户编号
      *
-     * 关联 {@link AdminUserRespDTO#getId()}
+     * 关联 {@link AdminUserDO#getId()}
      */
     private Long assigneeUserId;
     /**

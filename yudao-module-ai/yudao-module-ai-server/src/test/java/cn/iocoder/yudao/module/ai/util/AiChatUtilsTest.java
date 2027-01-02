@@ -46,6 +46,9 @@ public class AiChatUtilsTest {
      */
     private static final String LISTED_MODEL = "qwen3-vl-plus";
 
+    /**
+     * OpenAI 平台标识
+     */
     private static final String OPENAI = AiPlatformEnum.OPENAI.getPlatform();
 
     @Test

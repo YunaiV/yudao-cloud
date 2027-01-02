@@ -40,9 +40,9 @@ import cn.iocoder.yudao.module.hrm.enums.performance.plan.HrmPerformanceRaterTyp
 import cn.iocoder.yudao.module.hrm.enums.performance.plan.HrmPerformanceStageTypeEnum;
 import cn.iocoder.yudao.module.hrm.enums.performance.config.HrmPerformanceUpperLimitTypeEnum;
 import cn.iocoder.yudao.module.hrm.service.employee.info.HrmEmployeeService;
-import com.google.common.annotations.VisibleForTesting;
 import cn.iocoder.yudao.module.hrm.util.HrmPerformanceUtils;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.google.common.annotations.VisibleForTesting;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import javax.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -919,7 +919,8 @@ public class HrmPerformanceAssessmentReviewServiceImpl
         return HrmPerformanceUtils.calculateCompletionRateScore(targetValue, actualValue, maximumScore);
     }
 
-    private void validateQuotaTargetValues(List<HrmPerformanceAssessmentQuotaDO> quotas) {
+    @VisibleForTesting
+    void validateQuotaTargetValues(List<HrmPerformanceAssessmentQuotaDO> quotas) {
         for (HrmPerformanceAssessmentQuotaDO quota : quotas) {
             if (HrmPerformanceQuotaScoreTypeEnum.isCompletionRate(quota.getScoreType())
                     && HrmPerformanceUtils.parseTargetValue(quota.getTargetValue()) == null) {

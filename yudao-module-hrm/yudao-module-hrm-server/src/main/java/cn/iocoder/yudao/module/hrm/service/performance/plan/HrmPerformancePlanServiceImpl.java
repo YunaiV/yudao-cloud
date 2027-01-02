@@ -609,7 +609,8 @@ public class HrmPerformancePlanServiceImpl implements HrmPerformancePlanService 
      * @param quotaSettingType 指标设置类型
      * @param assessmentTemplate 考核模板
      */
-    private void validatePlanQuotaTargetValues(Integer quotaSettingType, HrmPerformanceAssessmentTemplateDO assessmentTemplate) {
+    @VisibleForTesting
+    void validatePlanQuotaTargetValues(Integer quotaSettingType, HrmPerformanceAssessmentTemplateDO assessmentTemplate) {
         if (CollUtil.isEmpty(assessmentTemplate.getDimensions())) {
             return;
         }

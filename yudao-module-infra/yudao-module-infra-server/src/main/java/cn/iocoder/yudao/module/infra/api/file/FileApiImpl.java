@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 
+import java.util.List;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @RestController // 提供 RESTful API 接口，给 Feign 调用
@@ -32,6 +34,11 @@ public class FileApiImpl implements FileApi {
     @Override
     public CommonResult<String> presignGetUrl(String url, Integer expirationSeconds) {
         return success(fileService.presignGetUrl(url, expirationSeconds));
+    }
+
+    @Override
+    public CommonResult<List<String>> presignGetUrlList(List<String> urls, Integer expirationSeconds) {
+        return success(fileService.presignGetUrlList(urls, expirationSeconds));
     }
 
     @Override

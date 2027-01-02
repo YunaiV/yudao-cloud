@@ -34,6 +34,9 @@ import static java.util.Arrays.asList;
  */
 public class TongYiChatModelTests {
 
+    /**
+     * DashScope API Key，从环境变量读取
+     */
     private static final String API_KEY = SystemUtil.get("DASHSCOPE_API_KEY",
             "sk-xxxx"); // 按需改成你的 DashScope API Key
 

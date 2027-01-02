@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.hrm.enums.attendance.config.HrmAttendanceAbsentee
 import cn.iocoder.yudao.module.hrm.enums.attendance.config.HrmAttendanceLateEarlyDeductMethodEnum;
 import cn.iocoder.yudao.module.hrm.enums.attendance.config.HrmAttendanceHolidayTypeEnum;
 import cn.iocoder.yudao.module.hrm.enums.attendance.config.HrmAttendanceMisscardDeductMethodEnum;
-import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -49,7 +49,7 @@ public class HrmAttendanceGroupDO extends BaseDO {
     /**
      * 适用部门编号
      *
-     * 关联 {@link DeptRespDTO#getId()}
+     * 关联 {@link DeptDO#getId()}
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> deptIds;

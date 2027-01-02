@@ -79,6 +79,9 @@ public class AiWebSearchToolProvider implements AiToolProvider {
      */
     static final String RESULT_CITE_TIP = "回答时用到上面的内容，请用 Markdown 链接标注对应的网址。";
 
+    /**
+     * 入参 JSON Schema
+     */
     private static final String INPUT_SCHEMA = "{\n"
             + "  \"type\": \"object\",\n"
             + "  \"properties\": {\n"
@@ -87,6 +90,9 @@ public class AiWebSearchToolProvider implements AiToolProvider {
             + "  \"required\": [\"query\"]\n"
             + "}";
 
+    /**
+     * 工具定义：名称、描述与入参 Schema
+     */
     private static final ToolDefinition TOOL_DEFINITION = ToolDefinition.builder().name(NAME)
             .description("联网搜索最新信息，返回网页标题、链接与摘要。需要实时、最新或知识范围外的信息时调用。")
             .inputSchema(INPUT_SCHEMA).build();
@@ -226,6 +232,9 @@ public class AiWebSearchToolProvider implements AiToolProvider {
      */
     private class WebSearchToolCallback implements ToolCallback {
 
+        /**
+         * 工具上下文
+         */
         private final AiToolContext context;
 
         WebSearchToolCallback(AiToolContext context) {

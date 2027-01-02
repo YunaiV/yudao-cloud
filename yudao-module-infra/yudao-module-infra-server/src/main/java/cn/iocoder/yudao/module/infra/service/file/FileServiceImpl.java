@@ -39,6 +39,7 @@ import java.util.Set;
 
 import static cn.hutool.core.date.DatePattern.PURE_DATE_PATTERN;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
@@ -311,6 +312,15 @@ public class FileServiceImpl implements FileService {
     public String presignGetUrl(String url, Integer expirationSeconds) {
         FileClient fileClient = fileConfigService.getMasterFileClient();
         return fileClient.presignGetUrl(url, expirationSeconds);
+    }
+
+    @Override
+    public List<String> presignGetUrlList(List<String> urls, Integer expirationSeconds) {
+        if (CollUtil.isEmpty(urls)) {
+            return Collections.emptyList();
+        }
+        FileClient fileClient = fileConfigService.getMasterFileClient();
+        return convertList(urls, url -> fileClient.presignGetUrl(url, expirationSeconds));
     }
 
     @Override

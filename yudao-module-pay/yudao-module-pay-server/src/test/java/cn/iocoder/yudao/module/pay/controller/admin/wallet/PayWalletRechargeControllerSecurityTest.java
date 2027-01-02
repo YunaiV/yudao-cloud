@@ -41,12 +41,21 @@ import static org.mockito.Mockito.*;
 @SpringJUnitConfig(PayWalletRechargeControllerSecurityTest.Config.class)
 public class PayWalletRechargeControllerSecurityTest {
 
+    /**
+     * 发起钱包充值退款所需的权限标识
+     */
     private static final String PERMISSION = "pay:wallet:update-balance";
+    /**
+     * 用户编号
+     */
     private static final Long USER_ID = 1L;
     /**
      * 无权限用例的用户：{@link SecurityFrameworkServiceImpl} 按用户、权限缓存判断结果，所以与 {@link #USER_ID} 区分，避免用例间相互影响
      */
     private static final Long NO_PERMISSION_USER_ID = 2L;
+    /**
+     * 充值记录编号
+     */
     private static final Long RECHARGE_ID = 1024L;
 
     @Resource

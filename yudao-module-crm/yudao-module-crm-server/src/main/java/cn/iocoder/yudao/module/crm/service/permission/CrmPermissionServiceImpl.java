@@ -157,7 +157,7 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
         // 1. 需要考虑，被添加人，是不是应该有对应的权限了；
         CrmPermissionDO permission = getPermissionByBizAndUserId(type, bizId, reqVO.getUserId());
         if (ObjUtil.isNotNull(permission)) {
-            AdminUserRespDTO user = adminUserApi.getUser(reqVO.getUserId()).getCheckedData();
+            AdminUserRespDTO user = adminUserApi.getUser(reqVO.getUserId());
             throw exception(CRM_PERMISSION_CREATE_FAIL_EXISTS, user.getNickname(), CrmBizTypeEnum.getNameByType(type),
                     name, CrmPermissionLevelEnum.getNameByLevel(permission.getLevel()));
         }
@@ -181,8 +181,9 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
     private Long createPermission0(CrmPermissionCreateReqBO createReqBO) {
         // 1.1 校验数据权限不存在
         validatePermissionNotExists(Collections.singletonList(createReqBO));
-        // 1. 校验用户是否存在
-        adminUserApi.validateUserList(Collections.singletonList(createReqBO.getUserId())).checkError();
+        // 1.2 校验用户是否存在
+        adminUserApi.validateUserList(Collections.singletonList(createReqBO.getUserId()));
+
         // 2. 插入权限
         CrmPermissionDO permission = BeanUtils.toBean(createReqBO, CrmPermissionDO.class);
         permissionMapper.insert(permission);
@@ -193,8 +194,8 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
     public void createPermissionList(List<CrmPermissionCreateReqBO> createReqBOs) {
         // 1.1 校验数据权限不存在
         validatePermissionNotExists(createReqBOs);
-        // 1. 校验用户是否存在
-        adminUserApi.validateUserList(convertSet(createReqBOs, CrmPermissionCreateReqBO::getUserId)).checkError();
+        // 1.2 校验用户是否存在
+        adminUserApi.validateUserList(convertSet(createReqBOs, CrmPermissionCreateReqBO::getUserId));
 
         // 2. 创建
         List<CrmPermissionDO> permissions = BeanUtils.toBean(createReqBOs, CrmPermissionDO.class);
@@ -272,7 +273,7 @@ public class CrmPermissionServiceImpl implements CrmPermissionService {
             throw exception(CRM_PERMISSION_MODEL_TRANSFER_FAIL_OWNER_USER_EXISTS, bizTypeName);
         }
         // 1.5 校验新负责人是否存在
-        adminUserApi.validateUserList(Collections.singletonList(transferReqBO.getNewOwnerUserId())).checkError();
+        adminUserApi.validateUserList(Collections.singletonList(transferReqBO.getNewOwnerUserId()));
 
         // 2. 修改新负责人的权限：已在团队中时，提升为负责人，不重复新增
         CrmPermissionDO newOwnerPermission = CollUtil.findOne(permissions,

@@ -139,11 +139,11 @@ public class CrmStatisticsPerformanceServiceImpl implements CrmStatisticsPerform
         // 情况二：选中某个部门
         // 2.1 查询部门列表
         final Long deptId = reqVO.getDeptId();
-        List<DeptRespDTO> childDepts = deptApi.getChildDeptList(deptId).getCheckedData();
+        List<DeptRespDTO> childDepts = deptApi.getChildDeptList(deptId);
         List<Long> deptIds = convertList(childDepts, DeptRespDTO::getId);
         deptIds.add(deptId);
-        // 2.2 获得用户编号
-        List<AdminUserRespDTO> users = adminUserApi.getUserListByDeptIds(deptIds).getCheckedData();
+        // 2.2 查询用户编号
+        List<AdminUserRespDTO> users = adminUserApi.getUserListByDeptIds(deptIds);
         return convertList(users, AdminUserRespDTO::getId);
     }
 

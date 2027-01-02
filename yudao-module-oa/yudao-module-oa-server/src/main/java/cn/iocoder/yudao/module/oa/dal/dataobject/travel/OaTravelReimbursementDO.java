@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
+import org.flowable.engine.history.HistoricProcessInstance;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -85,7 +86,7 @@ public class OaTravelReimbursementDO extends BaseDO {
     /**
      * BPM 流程实例编号
      *
-     * 关联 BPM 流程实例编号
+     * 关联 {@link HistoricProcessInstance#getId()}
      */
     private String processInstanceId;
     /**

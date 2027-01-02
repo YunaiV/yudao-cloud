@@ -77,28 +77,22 @@ public class DefaultController {
                 "[MES 系统 yudao-module-mes - 已禁用][参考 https://doc.iocoder.cn/mes/build/ 开启]");
     }
 
-    @RequestMapping("/admin-api/hrm/**")
-    public CommonResult<Boolean> hrm404() {
-        return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                "[HRM 人力资源管理系统 yudao-module-hrm - 已禁用][参考 https://cloud.iocoder.cn/hrm/build/ 开启]");
-    }
-
     @RequestMapping("/admin-api/fms/**")
     public CommonResult<Boolean> fms404() {
         return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                "[FMS 财务管理系统 yudao-module-fms - 已禁用][参考 https://cloud.iocoder.cn/fms/build/ 开启]");
+                "[FMS 财务管理系统 yudao-module-fms - 已禁用][参考 https://doc.iocoder.cn/fms/build/ 开启]");
     }
 
     @RequestMapping("/admin-api/pms/**")
     public CommonResult<Boolean> pms404() {
         return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                "[PMS 项目管理系统 yudao-module-pms - 已禁用][参考 https://cloud.iocoder.cn/pms/build/ 开启]");
+                "[PMS 项目管理系统 yudao-module-pms - 已禁用][参考 https://doc.iocoder.cn/pms/build/ 开启]");
     }
 
     @RequestMapping("/admin-api/oa/**")
     public CommonResult<Boolean> oa404() {
         return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                "[OA 协同办公 yudao-module-oa - 已禁用][参考 https://cloud.iocoder.cn/oa/build/ 开启]");
+                "[OA 协同办公 yudao-module-oa - 已禁用][参考 https://doc.iocoder.cn/oa/build/ 开启]");
     }
 
     @RequestMapping(value = { "/admin-api/ai/**"})

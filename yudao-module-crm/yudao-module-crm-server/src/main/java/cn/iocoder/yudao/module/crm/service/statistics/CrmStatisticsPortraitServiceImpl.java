@@ -127,12 +127,12 @@ public class CrmStatisticsPortraitServiceImpl implements CrmStatisticsPortraitSe
             return ListUtil.of(reqVO.getUserId());
         }
         // 情况二：选中某个部门
-        // 2.1 获得部门列表
-        List<DeptRespDTO> childDepts = deptApi.getChildDeptList(reqVO.getDeptId()).getCheckedData();
+        // 2.1 查询部门列表
+        List<DeptRespDTO> childDepts = deptApi.getChildDeptList(reqVO.getDeptId());
         List<Long> deptIds = convertList(childDepts, DeptRespDTO::getId);
         deptIds.add(reqVO.getDeptId());
-        // 2.2 获得用户编号
-        List<AdminUserRespDTO> users = adminUserApi.getUserListByDeptIds(deptIds).getCheckedData();
+        // 2.2 查询用户编号
+        List<AdminUserRespDTO> users = adminUserApi.getUserListByDeptIds(deptIds);
         return convertList(users, AdminUserRespDTO::getId);
     }
 

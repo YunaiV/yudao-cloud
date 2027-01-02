@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.hrm.enums.performance.plan.HrmPerformanceRaterTyp
 import cn.iocoder.yudao.module.hrm.enums.performance.plan.HrmPerformanceReviewScoringTypeEnum;
 import cn.iocoder.yudao.module.hrm.enums.performance.plan.HrmPerformanceReviewVisibleContentEnum;
 import cn.iocoder.yudao.module.hrm.enums.performance.plan.HrmPerformanceStageTypeEnum;
-import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -225,7 +225,7 @@ public class HrmPerformancePlanDO extends BaseDO {
         /**
          * 部门编号列表
          *
-         * 关联 {@link DeptRespDTO#getId()}
+         * 关联 {@link DeptDO#getId()}
          */
         private List<Long> deptIds;
         /**

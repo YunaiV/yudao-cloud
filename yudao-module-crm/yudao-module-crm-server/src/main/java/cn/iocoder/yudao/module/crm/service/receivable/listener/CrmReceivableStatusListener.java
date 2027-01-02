@@ -2,25 +2,18 @@ package cn.iocoder.yudao.module.crm.service.receivable.listener;
 
 import cn.iocoder.yudao.module.bpm.api.event.BpmProcessInstanceStatusEvent;
 import cn.iocoder.yudao.module.bpm.api.event.BpmProcessInstanceStatusEventListener;
-import cn.iocoder.yudao.module.crm.enums.ApiConstants;
 import cn.iocoder.yudao.module.crm.service.receivable.CrmReceivableService;
 import cn.iocoder.yudao.module.crm.service.receivable.CrmReceivableServiceImpl;
 import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Component;
 
 /**
  * 回款审批结果的监听器实现类
  *
  * @author HUIHUI
  */
-@RestController
-@Validated
+@Component
 public class CrmReceivableStatusListener extends BpmProcessInstanceStatusEventListener {
-
-    private static final String PREFIX = ApiConstants.PREFIX + "/receivable";
 
     @Resource
     private CrmReceivableService receivableService;
@@ -31,8 +24,7 @@ public class CrmReceivableStatusListener extends BpmProcessInstanceStatusEventLi
     }
 
     @Override
-    @PostMapping(PREFIX + "/update-audit-status") // 目的：提供给 bpm-server rpc 调用
-    public void onEvent(@RequestBody BpmProcessInstanceStatusEvent event) {
+    protected void onEvent(BpmProcessInstanceStatusEvent event) {
         receivableService.updateReceivableAuditStatus(Long.parseLong(event.getBusinessKey()), event.getStatus());
     }
 

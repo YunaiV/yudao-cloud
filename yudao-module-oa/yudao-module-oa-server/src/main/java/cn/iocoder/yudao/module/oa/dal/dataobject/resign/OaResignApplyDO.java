@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import org.flowable.engine.history.HistoricProcessInstance;
 
 /**
  * OA 离职申请 DO
@@ -71,7 +72,7 @@ public class OaResignApplyDO extends BaseDO {
     /**
      * BPM 流程实例编号
      *
-     * 关联 BPM 流程实例编号
+     * 关联 {@link HistoricProcessInstance#getId()}
      */
     private String processInstanceId;
 

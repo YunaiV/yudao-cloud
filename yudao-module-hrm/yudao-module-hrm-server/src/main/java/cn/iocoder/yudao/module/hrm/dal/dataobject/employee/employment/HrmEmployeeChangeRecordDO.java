@@ -4,7 +4,7 @@ import cn.iocoder.yudao.module.hrm.dal.dataobject.employee.info.HrmEmployeeDO;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.hrm.enums.employee.employment.HrmEmployeeChangeReasonEnum;
 import cn.iocoder.yudao.module.hrm.enums.employee.employment.HrmEmployeeChangeTypeEnum;
-import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -54,13 +54,13 @@ public class HrmEmployeeChangeRecordDO extends BaseDO {
     /**
      * 原部门编号
      *
-     * 关联 {@link DeptRespDTO#getId()}
+     * 关联 {@link DeptDO#getId()}
      */
     private Long oldDeptId;
     /**
      * 新部门编号
      *
-     * 关联 {@link DeptRespDTO#getId()}
+     * 关联 {@link DeptDO#getId()}
      */
     private Long newDeptId;
     /**

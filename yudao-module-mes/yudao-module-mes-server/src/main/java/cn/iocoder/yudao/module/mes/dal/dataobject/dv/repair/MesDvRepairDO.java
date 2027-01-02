@@ -69,16 +69,15 @@ public class MesDvRepairDO extends BaseDO {
     /**
      * 维修人用户编号
      *
-     * 关联 {@link cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO#getId()}
+     * 关联 AdminUserDO 的 id 字段
      */
     private Long acceptedUserId;
     /**
      * 验收人用户编号
      *
-     * 关联 {@link cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO#getId()}
+     * 关联 AdminUserDO 的 id 字段
      */
     private Long confirmUserId;
-    // DONE @芋艿：sourceDocType、sourceDocId、sourceDocCode 为预留字段，对齐：暂未使用
     /**
      * 来源单据类型
      */

@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.hrm.dal.dataobject.salary.config;
 
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.hrm.dal.dataobject.employee.info.HrmEmployeeDO;
-import cn.iocoder.yudao.module.system.api.dept.dto.DeptRespDTO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -58,7 +58,7 @@ public class HrmSalaryGroupDO extends BaseDO {
     /**
      * 适用部门编号列表
      *
-     * 关联 {@link DeptRespDTO#getId()}
+     * 关联 {@link DeptDO#getId()}
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<Long> deptIds;

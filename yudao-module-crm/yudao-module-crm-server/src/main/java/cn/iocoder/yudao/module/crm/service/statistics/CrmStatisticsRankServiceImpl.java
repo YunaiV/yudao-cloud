@@ -124,12 +124,12 @@ public class CrmStatisticsRankServiceImpl implements CrmStatisticsRankService {
      * @return 用户编号数组
      */
     private List<Long> getUserIds(Long deptId) {
-        // 1. 获得部门列表
-        List<DeptRespDTO> childDepts = deptApi.getChildDeptList(deptId).getCheckedData();
+        // 1. 查询部门列表
+        List<DeptRespDTO> childDepts = deptApi.getChildDeptList(deptId);
         List<Long> deptIds = convertList(childDepts, DeptRespDTO::getId);
         deptIds.add(deptId);
-        // 2. 获得用户编号
-        List<AdminUserRespDTO> users = adminUserApi.getUserListByDeptIds(deptIds).getCheckedData();
+        // 2. 查询用户编号
+        List<AdminUserRespDTO> users = adminUserApi.getUserListByDeptIds(deptIds);
         return convertList(users, AdminUserRespDTO::getId);
     }
 

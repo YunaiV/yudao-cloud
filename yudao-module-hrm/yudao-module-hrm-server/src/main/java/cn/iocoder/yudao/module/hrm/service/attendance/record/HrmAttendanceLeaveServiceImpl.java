@@ -45,6 +45,9 @@ import static cn.iocoder.yudao.module.hrm.enums.ErrorCodeConstants.ATTENDANCE_LE
 @Validated
 public class HrmAttendanceLeaveServiceImpl implements HrmAttendanceLeaveService {
 
+    /**
+     * 请假审批对应的 BPM 流程定义 KEY
+     */
     public static final String LEAVE_PROCESS_KEY = "hrm_attendance_leave";
 
     @Resource
@@ -87,12 +90,11 @@ public class HrmAttendanceLeaveServiceImpl implements HrmAttendanceLeaveService 
         variables.put("endTime", reqVO.getEndTime().toString());
         variables.put("day", reqVO.getDay());
         variables.put("reason", reqVO.getReason());
-        BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO();
-        processInstanceCreateReqDTO.setProcessDefinitionKey(LEAVE_PROCESS_KEY);
-        processInstanceCreateReqDTO.setBusinessKey(String.valueOf(attendanceLeave.getId()));
-        processInstanceCreateReqDTO.setVariables(variables);
-        String processInstanceId = processInstanceApi.createProcessInstance(userId, processInstanceCreateReqDTO)
-                .getCheckedData();
+        BpmProcessInstanceCreateReqDTO processInstanceCreateReqDTO = new BpmProcessInstanceCreateReqDTO()
+                .setProcessDefinitionKey(LEAVE_PROCESS_KEY)
+                .setBusinessKey(String.valueOf(attendanceLeave.getId()))
+                .setVariables(variables);
+        String processInstanceId = processInstanceApi.createProcessInstance(userId, processInstanceCreateReqDTO);
         attendanceLeaveMapper.updateById(new HrmAttendanceLeaveDO().setId(attendanceLeave.getId())
                 .setProcessInstanceId(processInstanceId));
         return attendanceLeave.getId();
@@ -114,7 +116,7 @@ public class HrmAttendanceLeaveServiceImpl implements HrmAttendanceLeaveService 
 
         // 2. 取消审批流程并更新请假审批状态
         processInstanceApi.cancelProcessInstanceByStartUser(
-                userId, attendanceLeave.getProcessInstanceId(), reqVO.getReason()).checkError();
+                userId, attendanceLeave.getProcessInstanceId(), reqVO.getReason());
         updateLeaveApprovalStatus(attendanceLeave.getId(), attendanceLeave.getProcessInstanceId(),
                 BpmProcessInstanceStatusEnum.CANCEL.getStatus(), reqVO.getReason());
     }

@@ -585,10 +585,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         // 调用
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"), null, null);
         // 断言：后端导入 VO、Controller 接口、Service 方法和菜单按钮权限只随导入开关生成
-        String infraModuleRoot = result.keySet().stream()
-                .anyMatch(path -> path.startsWith("yudao-module-infra/yudao-module-infra-server/"))
-                ? "yudao-module-infra/yudao-module-infra-server/" : "yudao-module-infra/";
-        String voRoot = infraModuleRoot + "src/main/java/cn/iocoder/yudao/module/infra/controller/admin/demo/vo/";
+        String voRoot = "yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/demo/vo/";
         assertEquals(importEnabled, result.containsKey(voRoot + "InfraStudentImportExcelVO.java"));
         assertEquals(importEnabled, result.containsKey(voRoot + "InfraStudentImportRespVO.java"));
         String controller = findFile(result, "/InfraStudentController.java");
@@ -791,7 +788,7 @@ public class CodegenEngineFrontendContractTest extends CodegenEngineAbstractTest
         assertTrue(api.contains("params: InfraStudentPageReqVO"));
         String list = result.entrySet().stream()
                 .filter(entry -> entry.getKey().endsWith("/index.vue") && entry.getValue().contains("<z-paging"))
-                .findFirst().orElseThrow().getValue();
+                .findFirst().get().getValue();
         assertTrue(list.contains("completeByTotal(data.list, data.total)"));
         assertTrue(list.contains("complete(false)"));
         assertTrue(list.contains("uni.$off("));
